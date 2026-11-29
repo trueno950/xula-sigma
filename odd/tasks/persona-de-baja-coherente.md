@@ -21,7 +21,7 @@ integration contra Postgres) y Playwright.
 - [x] **T3** (S3) ficha de persona de baja — inline — commit: `4f06776`
 - [x] **T4** (S4, S5, S6 fusión) fusión coherente — inline — commit: `fc33230`
 - [x] **T5** (S6) bloqueo de la fila de persona — inline — commit: `34e120c`
-- [ ] **T6** E2E y suite completa — inline
+- [x] **T6** E2E y suite completa — inline — sin commit propio (verificación)
 
 ## Log
 
@@ -37,3 +37,4 @@ integration contra Postgres) y Playwright.
 - **L10** (2026-11-29) — T4: la fusión bloquea las dos filas en orden de id (dos fusiones cruzadas no se esperan entre sí), rechaza si alguna está de baja (`PersonaDadaDeBajaError` con mensaje de fusión) o si las dos tienen CURP distintas (`CurpsDistintasError`), y traslada la CURP a la ganadora que no tenía (`trasladarCurpSql`: primero vacía la perdedora por el índice único no diferible). Texto de `FusionarPersonas` corregido. RED de integración (4) y del borde (2) observados.
 - **L11** (2026-11-29) — T5: `emitirConstancia` bloquea al titular con el `tx` de la emisión (`LecturaDeTitularesParaEmitir.bloquear` → `personaParaEscribirEnTransaccion`) y vuelve a mirar la baja antes de tomar folio. Carreras con Postgres real: emisión vs baja (`emisionConBajaConcurrente`) y mudanza vs baja (`bajaYMudanzaConcurrentes`, advertencia 2 de L8). RED de la emisión observado; mutación que quita `FOR NO KEY UPDATE` de `bloquearPorId` hace fallar las dos carreras.
 - **L12** (2026-11-29) — Revisión RDD de `bd33403..34e120c` (lineage `review-1c0041d9d51e3618`): aprobada y acusada, autoridad quemada. Advertencias no bloqueantes: el orden de locks de la fusión es por id de entrada y el lock cae en el terminal (con ids ya fusionados puede invertirse; Postgres aborta una por deadlock, sin corrupción) → comentario corregido, sin cambio de código; la fusión concurrente no tiene prueba propia; `bloquear` nulo en la emisión sin prueba; la carrera de emisión usa temporizador de 300 ms como las existentes.
+- **L13** (2026-11-29) — T6: `pnpm test` con Postgres 831 archivos / 4616 tests en verde; `pnpm check` en verde; E2E de padrón, mudanza y constancias 46/46. Pendiente de decisión del usuario: las personas dadas de baja antes de este cambio pueden conservar una residencia abierta (advertencias 3/4 de L8). Push y PR sin autorizar.
