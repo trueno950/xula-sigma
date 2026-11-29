@@ -1,35 +1,46 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
-  enTransaccionParalela,
-  limpiar,
-  motul,
-  owner,
-} from "@/shared/tenancy/municipiosDePrueba";
-import { cerrarConexion } from "@/shared/tenancy/withTenant";
-import { crearCambiarEstadoDeReporte } from "./application/cambiarEstadoDeReporte";
-import { comoReporteId, ReporteConObrasAbiertasError } from "./domain";
-import { obrasAbiertasDeReporteSql } from "./infrastructure/obrasAbiertasDeReporteSql";
-import { registroDeMovimientosSql } from "./infrastructure/registroDeMovimientosSql";
-import { repositorioDeReportesSql } from "./infrastructure/repositorioDeReportesSql";
-import {
-  admin,
-  estadoDe,
-  moverObra,
-  prepararReporteConObras,
-  reporteConObra,
-} from "./obrasDeReporteDePrueba";
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 /**
  * S4 de `reportes-y-obras-coherentes`: cerrar un reporte mientras se le
- * programa una obra. Sin bloquear la fila antes de contar, el cierre cuenta
- * cero obras -la nueva no confirmo-, su UPDATE espera a la otra transaccion y
- * despues pasa: queda una obra planificada bajo un reporte resuelto.
+ * programa una obra, con los dos casos de uso reales. Sin que programar
+ * bloquee la fila del reporte, el cierre cuenta cero obras -la nueva todavia
+ * no se inserto-, resuelve y confirma; la obra entra despues, planificada bajo
+ * un reporte resuelto.
  *
- * El pool de integracion tiene una sola conexion (`vitest.config.ts`), asi que
- * la programacion corre en `enTransaccionParalela`: toma la fila del reporte
- * como la toma `programarObraDeReporte`, inserta la obra y confirma recien
- * cuando el cierre ya pidio el reporte.
+ * Las dos operaciones necesitan su propia conexion del pool, y el de
+ * integracion tiene una (`vitest.config.ts`): este archivo pide dos antes de
+ * que `withTenant` arme el suyo. Para detener la programacion justo despues
+ * de tomar el reporte, una tercera conexion (`enTransaccionParalela`) sostiene
+ * un `LOCK TABLE intervenciones IN SHARE MODE`: deja leer -el conteo del
+ * cierre- y frena el INSERT de la obra. `owner`, que tiene una sola conexion,
+ * queda libre para mirar `pg_locks`.
  */
+vi.hoisted(() => {
+  process.env.DB_POOL_MAX = "2";
+});
+
+const { enTransaccionParalela, limpiar, motul, owner } = await import(
+  "@/shared/tenancy/municipiosDePrueba"
+);
+const { cerrarConexion } = await import("@/shared/tenancy/withTenant");
+const { ReporteConObrasAbiertasError } = await import("./domain");
+const {
+  cerrar,
+  estadoDe,
+  moverObra,
+  prepararReporteConObras,
+  programarOtraObra,
+  reporteConObra,
+} = await import("./obrasDeReporteDePrueba");
+
 beforeAll(prepararReporteConObras);
 
 beforeEach(async () => {
@@ -42,8 +53,6 @@ afterAll(async () => {
   await cerrarConexion();
 });
 
-const MARGEN_PARA_QUEDAR_ESPERANDO_MS = 200;
-
 const senial = () => {
   let dar = () => {};
   const recibida = new Promise<void>((resolver) => {
@@ -52,53 +61,46 @@ const senial = () => {
   return { dar, recibida };
 };
 
+/** Cuantas transacciones esperan un lock que otra tiene. */
+const esperandoUnLock = async () => {
+  const [fila] = await owner<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM pg_locks WHERE NOT granted`;
+  return fila?.n ?? 0;
+};
+
+const hasta = async (condicion: () => Promise<boolean>) => {
+  while (!(await condicion())) await new Promise((r) => setTimeout(r, 10));
+};
+
 describe("S4: cerrar el reporte mientras se le programa una obra", () => {
   it("el cierre espera a la obra nueva, la cuenta y se rechaza", async () => {
     const { reporteId, obraId } = await reporteConObra("Comisaria Cruce");
     await moverObra(obraId, "CANCELADA");
 
-    const programacionTieneElReporte = senial();
-    const cierrePidioElReporte = senial();
-    const cerrar = crearCambiarEstadoDeReporte({
-      repositorio: {
-        ...repositorioDeReportesSql,
-        buscarPorId(tx, id, opciones) {
-          cierrePidioElReporte.dar();
-          return repositorioDeReportesSql.buscarPorId(tx, id, opciones);
-        },
-      },
-      movimientos: registroDeMovimientosSql,
-      obras: obrasAbiertasDeReporteSql,
+    const tablaTomada = senial();
+    const soltarTabla = senial();
+    const candado = enTransaccionParalela(motul, async (tx) => {
+      await tx`LOCK TABLE intervenciones IN SHARE MODE`;
+      tablaTomada.dar();
+      await soltarTabla.recibida;
     });
+    await tablaTomada.recibida;
 
-    const programacion = enTransaccionParalela(motul, async (tx) => {
-      await tx`SELECT id FROM reportes WHERE id = ${reporteId} FOR UPDATE`;
-      await tx`
-        INSERT INTO intervenciones (ayuntamiento_id, tipo, estado,
-          fecha_de_ocurrencia, lugar_id, reporte_id, descripcion,
-          registrado_por_usuario_id)
-        SELECT ayuntamiento_id, tipo, 'PLANIFICADA', fecha_de_ocurrencia,
-               lugar_id, reporte_id, descripcion, registrado_por_usuario_id
-          FROM intervenciones
-         WHERE id = ${obraId}`;
-      programacionTieneElReporte.dar();
-      await cierrePidioElReporte.recibida;
-      await new Promise((r) => setTimeout(r, MARGEN_PARA_QUEDAR_ESPERANDO_MS));
+    const programacion = programarOtraObra(reporteId);
+    await hasta(async () => (await esperandoUnLock()) >= 1);
+
+    let cierreTermino = false;
+    const cierre = cerrar(reporteId, "RESUELTO").finally(() => {
+      cierreTermino = true;
     });
+    cierre.catch(() => {});
+    await hasta(async () => cierreTermino || (await esperandoUnLock()) >= 2);
 
-    await programacionTieneElReporte.recibida;
-    const cierre = cerrar(
-      {
-        id: comoReporteId(reporteId),
-        estadoNuevo: "RESUELTO",
-        motivoDeRechazo: null,
-        folioDelOriginal: null,
-      },
-      admin(),
-    );
+    soltarTabla.dar();
+    await candado;
+    await programacion;
 
     await expect(cierre).rejects.toBeInstanceOf(ReporteConObrasAbiertasError);
-    await programacion;
     await expect(estadoDe(reporteId)).resolves.toBe("EN_ATENCION");
   });
 });

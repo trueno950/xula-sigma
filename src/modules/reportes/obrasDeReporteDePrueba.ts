@@ -49,12 +49,15 @@ export const reporteConObra = async (nombre: string) => {
     },
     admin(),
   );
-  const obraId = await programarObraDeReporte(
+  const obraId = await programarOtraObra(reporteId);
+  return { reporteId, obraId };
+};
+
+export const programarOtraObra = (reporteId: string) =>
+  programarObraDeReporte(
     { reporteId, tipo: "BACHE", descripcion: "Bacheo frente al parque" },
     admin(),
   );
-  return { reporteId, obraId };
-};
 
 export const moverObra = (
   id: string,
