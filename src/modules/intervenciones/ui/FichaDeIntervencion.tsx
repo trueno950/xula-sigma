@@ -33,9 +33,17 @@ const enlaceAlReporte = (
   if (reporte === null) return NO_DISPONIBLE;
 
   return (
-    <Link href={`/reportes/detalle/${reporte.id}`} className={CLASES_DE_ENLACE}>
-      {reporte.folio}
-    </Link>
+    <>
+      <Link
+        href={`/reportes/detalle/${reporte.id}`}
+        className={CLASES_DE_ENLACE}
+      >
+        {reporte.folio}
+      </Link>
+      <span className={CLASES_DE_ETIQUETA}>
+        {` · Reporte ${reporte.estado.toLowerCase()}`}
+      </span>
+    </>
   );
 };
 

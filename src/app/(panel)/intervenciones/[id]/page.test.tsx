@@ -154,3 +154,21 @@ describe("acciones (S12 y S13)", () => {
     expect(pagina).not.toContain("Corregir intervención…");
   });
 });
+
+describe("el reporte de origen con su estado (S6 de reportes-y-obras-coherentes)", () => {
+  it("junto al folio dice en que va el reporte", async () => {
+    const REPORTE = "66666666-6666-4666-8666-666666666666";
+    intervencionConReferenciasMock.mockResolvedValue({
+      intervencion: intervencion({ reporteId: REPORTE }),
+      referencias: referencias({
+        reporte: { id: REPORTE, folio: "REP-2026-000123", estado: "Rechazado" },
+      }),
+    });
+
+    const pagina = await html();
+
+    expect(pagina).toContain(`href="/reportes/detalle/${REPORTE}"`);
+    expect(pagina).toContain("REP-2026-000123");
+    expect(pagina).toContain("Reporte rechazado");
+  });
+});

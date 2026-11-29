@@ -3,7 +3,10 @@ export type {
   RevisionVisible,
 } from "./application/historialDeIntervencion";
 export type { ObraDeReporte } from "./application/obrasDeReporte";
-export { obraConfirmada } from "./application/obrasDeReporte";
+export {
+  hayObrasAbiertas,
+  obraConfirmada,
+} from "./application/obrasDeReporte";
 export type { EntradaDeProgramacionDeObra } from "./application/programarObraDeReporte";
 export type {
   DatosDeRegistroDeIntervencion,
@@ -40,6 +43,7 @@ export { FormularioDeCorreccion } from "./ui/FormularioDeCorreccion";
 export { HistorialDeIntervenciones } from "./ui/HistorialDeIntervenciones";
 export { InsigniaDeIntervencion } from "./ui/InsigniaDeIntervencion";
 export { identificadorDeIntervencion } from "./ui/identificadorDeIntervencion";
+export { ListaDeObrasDelReporte } from "./ui/ListaDeObrasDelReporte";
 export { ListadoDeIntervenciones } from "./ui/ListadoDeIntervenciones";
 export { PanelDeAcciones } from "./ui/PanelDeAcciones";
 export { ProgramarObra } from "./ui/ProgramarObra";
