@@ -9,17 +9,24 @@ import type { ObrasDelReporte } from "../application/puertosDeObras";
  * Actions. Corre en la misma transaccion, asi que la politica de tenant de
  * `intervenciones` sigue poniendo el limite entre municipios.
  *
- * Los dos estados son los no terminales de `intervenciones/domain/estado.ts`.
- * Si ese cuadro cambia, el test de integracion
- * `cierreConObrasAbiertas.integration.test.ts` es el que se entera.
+ * Los estados de la lista los cruza con el dominio de `intervenciones`
+ * `obrasAbiertasDeReporteSql.test.ts`.
  */
+export const ESTADOS_ABIERTOS_DE_OBRA = [
+  "PLANIFICADA",
+  "EN_EJECUCION",
+] as const;
+
 export const obrasAbiertasDeReporteSql: ObrasDelReporte = {
   async contarAbiertas(tx, reporteId) {
     const [fila] = await tx.execute<{ abiertas: number }>(sql`
       SELECT count(*)::int AS abiertas
         FROM intervenciones
        WHERE reporte_id = ${reporteId}
-         AND estado IN ('PLANIFICADA', 'EN_EJECUCION')
+         AND estado IN (${sql.join(
+           ESTADOS_ABIERTOS_DE_OBRA.map((estado) => sql`${estado}`),
+           sql`, `,
+         )})
     `);
 
     return fila?.abiertas ?? 0;
