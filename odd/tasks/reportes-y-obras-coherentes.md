@@ -15,10 +15,10 @@ contra Postgres) y Playwright.
 
 ## Tasks
 
-- [ ] **T1** (S1, S2, S4 obras) cierre del reporte desde la obra — inline — commit:
-- [ ] **T2** (S3, S4 reporte) bloqueo de cierre con obras abiertas — inline — commit:
-- [ ] **T3** (S5, S6) visibilidad del otro lado — inline — commit:
-- [ ] **T4** E2E y suite completa — inline — commit:
+- [x] **T1** (S1, S2, S4 obras) cierre del reporte desde la obra — inline — commit: `e90c2a7`
+- [x] **T2** (S3, S4 reporte) bloqueo de cierre con obras abiertas — inline — commit: `547e633`
+- [x] **T3** (S5, S6) visibilidad del otro lado — inline — commit: `0937e1a`
+- [x] **T4** E2E y suite completa — inline — commit: `67df444`
 
 ## Log
 
@@ -26,3 +26,4 @@ contra Postgres) y Playwright.
 - **L2** (2026-11-28) — Auditoría (read-only) del flujo reporte → obra → cierre. E2E existentes 23/23 en verde. Huecos confirmados en código: `cerrarReporteLigado` (`intervenciones/application/cambiarEstadoDeIntervencion.ts:63`) cierra el reporte sin mirar otras obras; `cambiarEstadoDeReporte` no consulta obras; el detalle del reporte oculta las obras si está cerrado o si el rol no administra (`app/(panel)/reportes/detalle/[id]/page.tsx:77-89`) y nunca muestra su estado; la ficha de la obra muestra solo el folio del reporte.
 - **L3** (2026-11-28) — Reporte con obras abiertas: «Bloquear (Recommended)».
 - **L4** (2026-11-28) — Decisión técnica: `reportes` cuenta las obras abiertas con un adaptador SQL propio sobre la tabla `intervenciones`, no importando `@/modules/intervenciones`: `intervenciones` ya depende de `reportes` y el import inverso abriría un ciclo entre los dos `index.ts`, que además exportan componentes y Server Actions. RLS sigue poniendo el límite (misma transacción). S2 es supuesto del agente: sin él, finalizar una obra y cancelar la otra dejaba el reporte abierto con el trabajo hecho.
+- **L5** (2026-11-28) — Evidencia. RED observado antes de cada regla (unit, integración y página). Los dos tests de concurrencia fallan sin el `FOR UPDATE` o sin la regla y pasan con ambos. `pnpm test` con Postgres: 822 archivos, 4597 tests en verde; `pnpm check` en verde; E2E de reportes, intervenciones y programar obra 23/23. T3: la lista de obras sale de «Programar obra…» y va arriba del panel (`ListaDeObrasDelReporte`); `ProgramarObra` conserva la prop `obras`, ya sin uso desde la página. La ficha de la obra recibe el estado del reporte ya en palabras, para no depender del tipo de `reportes`.
