@@ -20,13 +20,15 @@ const GRUPO = "flex flex-col gap-1";
 
 /**
  * El pin lleva hasta cuatro senales (`htmlDeMarcador.ts`) y dos son numeros:
- * sin esta clave, el orden de la fila y el total de hechos se leen igual.
+ * sin esta clave, el orden de la fila y el total de hechos se leen igual, y
+ * la burbuja (`htmlDeBurbuja.ts`) se confunde con un pin.
  */
 const LECTURA_DEL_PIN = [
   "Número negro: su fila en el panel.",
   "Número blanco: hechos en la calle.",
   "Aro de colores: los estados de la calle.",
   "Marca de obra: hay reportes y obras en la misma calle.",
+  "Círculo negro: varias calles cercanas; haga clic para acercarse.",
 ] as const;
 
 const conteoDeHechos = (total: number) =>

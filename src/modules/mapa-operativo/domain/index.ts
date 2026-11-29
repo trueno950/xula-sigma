@@ -1,5 +1,6 @@
 export * from "./agrupacion";
 export * from "./cajaDelMapa";
+export * from "./cercania";
 export * from "./coloresDeEstado";
 export * from "./etiquetasDeFiltro";
 export * from "./iconos";

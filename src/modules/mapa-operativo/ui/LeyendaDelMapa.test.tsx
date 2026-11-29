@@ -72,6 +72,9 @@ describe("LeyendaDelMapa", () => {
     expect(texto).toContain("Número blanco: hechos en la calle");
     expect(texto).toContain("Aro de colores: los estados de la calle");
     expect(texto).toContain("Marca de obra: hay reportes y obras");
+    expect(texto).toContain(
+      "Círculo negro: varias calles cercanas; haga clic para acercarse",
+    );
   });
 
   it("no dibuja una leyenda vacia", () => {

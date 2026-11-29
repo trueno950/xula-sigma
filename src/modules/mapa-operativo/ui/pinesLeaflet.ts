@@ -1,7 +1,14 @@
 import type { LayerGroup, Map as LeafletMap, Marker } from "leaflet";
-import type { MarcadorDeMapa } from "../domain";
+import { agruparPorCercania, type MarcadorDeMapa } from "../domain";
+import {
+  htmlDeBurbuja,
+  TAMANO_DE_BURBUJA,
+  tituloDeBurbuja,
+} from "./htmlDeBurbuja";
 import { htmlDeLaVentana, htmlDeMarcador } from "./htmlDeMarcador";
+import { PADDING, ZOOM_DE_CALLE } from "./vistaLeaflet";
 
+/** Solo los pines sueltos: una calle dentro de una burbuja no tiene pin. */
 export type PinesDelMapa = ReadonlyMap<string, Marker>;
 
 export type DatosDePines = {
@@ -29,29 +36,91 @@ const iconoDe = (
     popupAnchor: [0, -19],
   });
 
+function pinDe(datos: DatosDePines, marcador: MarcadorDeMapa): Marker {
+  return datos.leaflet
+    .marker([marcador.punto.latitud, marcador.punto.longitud], {
+      icon: iconoDe(datos.leaflet, marcador),
+      title: marcador.hechos.map((hecho) => hecho.etiqueta).join(", "),
+    })
+    .bindPopup(htmlDeLaVentana(marcador))
+    .on("click", () => datos.onSeleccion(marcador.clave))
+    .addTo(datos.capa);
+}
+
+type Limites = [[number, number], [number, number]];
+
+const limitesDeCalles = (marcadores: readonly MarcadorDeMapa[]): Limites => {
+  const latitudes = marcadores.map((m) => m.punto.latitud);
+  const longitudes = marcadores.map((m) => m.punto.longitud);
+  return [
+    [Math.min(...latitudes), Math.min(...longitudes)],
+    [Math.max(...latitudes), Math.max(...longitudes)],
+  ];
+};
+
+/**
+ * La burbuja se planta en el punto de su primera calle -la de menor orden,
+ * que es la que abrio el grupo- y no en un promedio: un promedio puede caer
+ * en medio de una manzana donde no hay ninguna calle. Un clic encuadra sus
+ * calles, como mucho hasta el zoom de calle, donde ya no se agrupa.
+ */
+function burbujaDe(
+  datos: DatosDePines,
+  marcadores: readonly MarcadorDeMapa[],
+): void {
+  const [primera] = marcadores;
+  if (!primera) return;
+  const mitad = TAMANO_DE_BURBUJA / 2;
+  datos.leaflet
+    .marker([primera.punto.latitud, primera.punto.longitud], {
+      icon: datos.leaflet.divIcon({
+        className: "mapa-operativo-pin",
+        html: htmlDeBurbuja(marcadores),
+        iconSize: [TAMANO_DE_BURBUJA, TAMANO_DE_BURBUJA],
+        iconAnchor: [mitad, mitad],
+      }),
+      title: tituloDeBurbuja(marcadores),
+    })
+    .on("click", () =>
+      datos.mapa.fitBounds(limitesDeCalles(marcadores), {
+        padding: PADDING,
+        maxZoom: ZOOM_DE_CALLE,
+      }),
+    )
+    .addTo(datos.capa);
+}
+
+/** S9: los grupos al zoom actual; al zoom de calle, cada calle sola. */
+function gruposDe({ mapa, marcadores }: DatosDePines): MarcadorDeMapa[][] {
+  const zoom = mapa.getZoom();
+  if (zoom >= ZOOM_DE_CALLE) return marcadores.map((marcador) => [marcador]);
+  const porClave = new Map(marcadores.map((m) => [m.clave, m]));
+  const enPantalla = marcadores.map((marcador) => {
+    const { x, y } = mapa.project(
+      [marcador.punto.latitud, marcador.punto.longitud],
+      zoom,
+    );
+    return { clave: marcador.clave, x, y };
+  });
+  return agruparPorCercania(enPantalla, TAMANO_DE_BURBUJA).map((claves) =>
+    claves.flatMap((clave) => porClave.get(clave) ?? []),
+  );
+}
+
 /**
  * Vacia la capa y la vuelve a llenar. Los pines viven en su propia capa y no
  * en el mapa para que un refresco con datos nuevos cambie solo los pines y
- * no la vista (S1).
+ * no la vista (S1), y se redibujan con cada cambio de zoom porque las
+ * burbujas dependen de el (S9).
  */
-export function dibujarPines({
-  leaflet,
-  capa,
-  marcadores,
-  onSeleccion,
-}: DatosDePines): PinesDelMapa {
-  capa.clearLayers();
+export function dibujarPines(datos: DatosDePines): PinesDelMapa {
+  datos.capa.clearLayers();
   const pines = new Map<string, Marker>();
-  for (const marcador of marcadores) {
-    const pin = leaflet
-      .marker([marcador.punto.latitud, marcador.punto.longitud], {
-        icon: iconoDe(leaflet, marcador),
-        title: marcador.hechos.map((hecho) => hecho.etiqueta).join(", "),
-      })
-      .bindPopup(htmlDeLaVentana(marcador))
-      .on("click", () => onSeleccion(marcador.clave))
-      .addTo(capa);
-    pines.set(marcador.clave, pin);
+  for (const grupo of gruposDe(datos)) {
+    const [unica] = grupo;
+    if (grupo.length === 1 && unica)
+      pines.set(unica.clave, pinDe(datos, unica));
+    else burbujaDe(datos, grupo);
   }
   return pines;
 }
