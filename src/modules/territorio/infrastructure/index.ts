@@ -1,3 +1,4 @@
+export { bajaDePersonasPorPadron } from "./bajaDePersonasPorPadron";
 export { lectorDeCallesSinPuntoSql } from "./callesSinPuntoSql";
 export { lectorDeCallesDeMapaSql } from "./lectorDeCallesDeMapaSql";
 export { lectorDeContenidoDeLugaresSql } from "./lectorDeContenidoDeLugaresSql";

@@ -1,3 +1,4 @@
+import type { ContextoActual } from "@/shared/auth/contexto";
 import type { AyuntamientoId } from "@/shared/tenancy/ayuntamientoId";
 import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
 import type { CalleId, DomicilioId, LugarId, ResidenciaId } from "../domain";
@@ -116,4 +117,17 @@ export type ResidenteDeDomicilio = {
  */
 export type LecturaDeResidentes = {
   residenteDe(id: string): Promise<ResidenteDeDomicilio | null>;
+};
+
+/**
+ * La baja de una persona del padron con el `tx` de este modulo, para cerrar
+ * su residencia en la misma transaccion (S1 de `persona-de-baja-coherente`).
+ * A diferencia de `LecturaDePersonas`, recibe el `tx`: es la unica forma de
+ * que la baja y el cierre confirmen o fallen juntos.
+ */
+export type BajaDePersonas = {
+  darDeBaja(
+    tx: TransaccionTenant,
+    datos: { id: string; contexto: ContextoActual },
+  ): Promise<{ bajaEn: Date; identidades: readonly string[] }>;
 };

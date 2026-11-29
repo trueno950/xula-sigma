@@ -333,7 +333,7 @@ que devuelva, y devolverlo sería código muerto.
 | `altaDePersonaAction` | `padron` | Server Component, `<form action={...}>` |
 | `fusionarPersonasAction` | `padron` | Server Component, `<form action={...}>` |
 | `editarPersonaAction` | `padron` | Server Component, `<form action={...}>` |
-| `darDeBajaPersonaAction` | `padron` | Server Component, `<form action={...}>` |
+| `darDeBajaPersonaAction` | `territorio` | Server Component, `<form action={...}>` |
 | `cambiarColoresAction` | `marca` | Server Component, `<form action={...}>` |
 | `restablecerColoresAction` | `marca` | Server Component, `<form action={...}>` |
 | `cambiarEscudoAction` | `marca` | Server Component, `<form action={...}>` con archivo |
@@ -395,8 +395,13 @@ Notas que no caben en la tabla, una por fila que las necesita:
   plegados en el acordeón de «Administrar» de la ficha. La corrección
   redacta `NoAutorizadoError`, `NoEncontradoError`, `PersonaInvalidaError`
   y `CurpInvalidaError` y vuelve a la ficha con `?pestana=administrar`; la
-  baja redacta `NoAutorizadoError` y `NoEncontradoError`, vuelve a la ficha
-  si el rechazo es de negocio y al listado cuando termina. Sin un id
+  baja redacta `NoAutorizadoError`, `NoEncontradoError` y
+  `PersonaDadaDeBajaError` -una segunda baja, que no reescribe la fecha-,
+  vuelve a la ficha si el rechazo es de negocio y al listado cuando termina.
+  Desde S1 de `persona-de-baja-coherente` la baja vive en `territorio`
+  (`darDeBajaPersonaDelPadron`): cierra la residencia abierta en la misma
+  transaccion, y `padron` no escribe `residencias`; la ficha recibe el
+  formulario armado. Sin un id
   reconocible no hay ficha a la cual volver y las dos caen a `/padron`,
   mismo criterio que `registrarMudanzaAction`. Ninguna de las dos lee
   `ayuntamientoId` del formulario: sale del contexto del servidor.

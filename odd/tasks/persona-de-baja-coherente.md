@@ -1,0 +1,33 @@
+# Persona de baja y fusión coherentes
+
+Objetivo: una persona dada de baja o fusionada no queda contradiciéndose con
+sus residencias, la ficha ni las acciones que se le ofrecen. Rama
+`feat/persona-de-baja-coherente`, un PR (`ask-on-risk`). Runner: Vitest (unit +
+integration contra Postgres) y Playwright.
+
+## Specs
+
+- **S1** — «Cerrarla en la baja (Recommended)»: dar de baja a una persona cierra, en la misma transacción, su residencia abierta (de todas sus identidades de fusión) con la fecha de la baja. El historial se conserva, deja de contar como residente y el domicilio se puede dar de baja.
+- **S2** — No se registra una mudanza de una persona dada de baja: el servidor la rechaza con un mensaje para la operadora y no abre residencia.
+- **S3** — La ficha de una persona dada de baja lo dice, con la fecha, y no ofrece emitir constancia, registrar mudanza, corregir, dar de baja ni fusionar. Una segunda baja no reescribe la fecha.
+- **S4** — Supuesto del agente: fusionar ya no promete algo que no hace. Si la persona que se conserva no tiene CURP y la elegida sí, la CURP pasa a la que se conserva; si las dos tienen CURP distintas, la fusión se rechaza con un mensaje.
+- **S5** — No se fusiona con una persona dada de baja, ni a una persona dada de baja: el servidor lo rechaza aunque el POST se arme a mano.
+- **S6** — Concurrencia: la baja, la fusión, la emisión de constancia y la mudanza bloquean la fila de la persona antes de decidir, y la emisión y la mudanza vuelven a mirar la baja dentro de su transacción. Una baja simultánea nunca deja una constancia nueva ni una residencia abierta a nombre de una persona de baja.
+
+## Tasks
+
+- [x] **T1** (S1, S3 idempotencia) la baja cierra la residencia — inline — commit: ver L6
+- [ ] **T2** (S2) mudanza rechaza persona de baja — inline
+- [ ] **T3** (S3) ficha de persona de baja — inline
+- [ ] **T4** (S4, S5) fusión coherente — inline
+- [ ] **T5** (S6) bloqueo de la fila de persona — inline
+- [ ] **T6** E2E y suite completa — inline
+
+## Log
+
+- **L1** (2026-11-29) — «Otro flujo que podamos mejorar»
+- **L2** (2026-11-29) — Auditoría read-only del ciclo de vida de una persona entre módulos (padrón ↔ territorio/constancias/reportes). Confirmado en código: `darDeBajaPersona` solo llama a `marcarBaja` (`padron/application/darDeBajaPersona.ts:28`); `terminalDe` no mira `bajaEn` (`territorio/infrastructure/lectorDePersonasPorPadron.ts:28-31`); `FusionarPersonas.tsx:70-72` promete fusionar la CURP y `fusionarSql` no la copia; ningún camino bloquea `personas`. Ya correcto: emitir constancia y registrar reporte rechazan bajas, fusión colapsa residencias, snapshot de la constancia inmutable.
+- **L3** (2026-11-29) — Residencia abierta al dar de baja: «Cerrarla en la baja (Recommended)».
+- **L4** (2026-11-29) — Decisión técnica (corregida en L5). Fuera de alcance: reportante en el detalle del reporte (la UI no captura reportante), listado de constancias por persona.
+- **L5** (2026-11-29) — L4 contradecía la decisión de producto del padrón (Engram `architecture/padron-decisiones-producto`): `padron` no escribe en tablas de otros módulos. Nueva ruta: `padron` expone `bajaDePersonaEnTransaccion(tx, …)` y `territorio` -que ya depende de `padron`- orquesta `darDeBajaPersonaDelPadron`: baja + `cerrarAbiertas` en un solo `withTenant`. El formulario y su acción pasan a `territorio/ui` y la ficha los recibe como slot de `AdministrarPersona`. Fuera de alcance: reportante en el detalle del reporte (la UI no lo captura), listado de constancias por persona.
+- **L6** (2026-11-29) — T1: RED de integración (S1 x2, S3); mutación sin `cerrarAbiertas` hace fallar los dos de S1. `fechaCivilEnMerida` nueva en `shared/lib/fecha` (la residencia guarda fecha civil). Unit de padrón/territorio/ficha 1158 en verde, `pnpm reglas` y dependency-cruiser en verde.

@@ -5,7 +5,6 @@
 export * from "./AdministrarPersona";
 export * from "./BuscadorDePersonas";
 export * from "./CorregirDatos";
-export * from "./DarDeBaja";
 export * from "./FichaDePersona";
 export * from "./FilaDePersona";
 export * from "./FormularioDeAltaDePersona";

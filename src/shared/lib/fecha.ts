@@ -7,7 +7,11 @@ const formateador = new Intl.DateTimeFormat("en-CA", {
  * locale que `Intl.DateTimeFormat` formatea en ese orden sin necesitar
  * reordenar las partes a mano.
  */
-export const hoyEnMerida = (): string => formateador.format(new Date());
+export const hoyEnMerida = (): string => fechaCivilEnMerida(new Date());
+
+/** El dia civil en `America/Merida` de un instante, `"YYYY-MM-DD"`. */
+export const fechaCivilEnMerida = (instante: Date): string =>
+  formateador.format(instante);
 
 const formateadorDeAnio = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Merida",

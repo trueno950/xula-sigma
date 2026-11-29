@@ -1,6 +1,7 @@
 import type { PorcionExportable } from "@/shared/exportacion/exportar";
 import {
   crearAltaDePersona,
+  crearBajaDePersonaEnTransaccion,
   crearBuscarPersonas,
   crearDarDeBajaPersona,
   crearEditarPersona,
@@ -32,6 +33,10 @@ export const editarPersona = crearEditarPersona(
   catalogoDeAbreviaturasSql,
 );
 export const darDeBajaPersona = crearDarDeBajaPersona(repositorioDePersonasSql);
+/** La baja con el `tx` de quien llama: ver `bajaDePersonaEnTransaccion.ts`. */
+export const bajaDePersonaEnTransaccion = crearBajaDePersonaEnTransaccion(
+  repositorioDePersonasSql,
+);
 export const listarPersonas = crearListarPersonas(repositorioDePersonasSql);
 export const buscarPersonas = crearBuscarPersonas(
   repositorioDePersonasSql,

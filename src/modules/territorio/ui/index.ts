@@ -4,6 +4,7 @@ export {
   type ClaveDeConfirmacion,
 } from "./acciones";
 export { ContenidoDeLugar } from "./ContenidoDeLugar";
+export { DarDeBajaPersona } from "./DarDeBajaPersona";
 export { FormularioDeAltaDeCalle } from "./FormularioDeAltaDeCalle";
 export { FormularioDeAltaDeLugar } from "./FormularioDeAltaDeLugar";
 export { FormularioDeBajaDeCalle } from "./FormularioDeBajaDeCalle";

@@ -4,6 +4,7 @@ import {
   crearAltaDeDomicilio,
   crearCorregirDomicilio,
   crearDarDeBajaDomicilio,
+  crearDarDeBajaPersonaDelPadron,
   crearDomicilioPorId,
   crearListarDomicilios,
   crearRegistroDeDomicilios,
@@ -12,6 +13,7 @@ import {
 } from "./application";
 import { crearDomiciliosDeZona } from "./application/crearDomiciliosDeZona";
 import {
+  bajaDePersonasPorPadron,
   crearLectorDeResidentesPorPadron,
   repositorioDeCallesDeZonasSql,
   repositorioDeCallesSql,
@@ -75,3 +77,9 @@ export const residentesDeDomicilio = crearResidentesDeDomicilio(
   repositorioDeResidenciasSql,
   crearLectorDeResidentesPorPadron,
 );
+
+/** S1 de `persona-de-baja-coherente`: ver `darDeBajaPersonaDelPadron.ts`. */
+export const darDeBajaPersonaDelPadron = crearDarDeBajaPersonaDelPadron({
+  residencias: repositorioDeResidenciasSql,
+  padron: bajaDePersonasPorPadron,
+});

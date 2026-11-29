@@ -19,6 +19,7 @@ export {
   comoPersonaId,
   esPersonaId,
   nombreCompletoDe,
+  PersonaDadaDeBajaError,
   type PersonaId,
 } from "./domain";
 export type * from "./types";

@@ -9,6 +9,7 @@ import {
   PestanasDeFicha,
 } from "@/modules/padron";
 import {
+  DarDeBajaPersona,
   HistorialDeResidencias,
   historialDeResidencias,
   listarDomicilios,
@@ -147,6 +148,7 @@ export default async function PaginaDeDetalleDePersona({
             persona={persona}
             contexto={contexto}
             candidatos={candidatos}
+            darDeBaja={<DarDeBajaPersona persona={persona} />}
           />
         ) : (
           <section className="flex flex-col gap-3">

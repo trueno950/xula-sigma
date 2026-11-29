@@ -4,7 +4,6 @@ import type { ContextoActual } from "@/shared/auth/contexto";
 import { puedeFusionarPersonas } from "@/shared/auth/roles";
 import { CLASES_DE_TARJETA } from "@/shared/ui";
 import { CorregirDatos, type PersonaCorregible } from "./CorregirDatos";
-import { DarDeBaja } from "./DarDeBaja";
 import { type CandidatoAFusionar, FusionarPersonas } from "./FusionarPersonas";
 
 type Props = {
@@ -12,6 +11,11 @@ type Props = {
   contexto: ContextoActual;
   /** Las personas parecidas que la página ya buscó para la fusión. */
   candidatos: readonly CandidatoAFusionar[];
+  /**
+   * El formulario de baja, armado por la página: es `DarDeBajaPersona` de
+   * `territorio`, que también cierra la residencia, y `padron` no lo importa.
+   */
+  darDeBaja: ReactNode;
 };
 
 const CLASES_DE_SUMMARY =
@@ -65,7 +69,12 @@ function Pliegue({
  * nunca puede quedar al lado del paso siguiente, mismo criterio que el
  * rechazo de un reporte.
  */
-export function AdministrarPersona({ persona, contexto, candidatos }: Props) {
+export function AdministrarPersona({
+  persona,
+  contexto,
+  candidatos,
+  darDeBaja,
+}: Props) {
   return (
     <section className={`flex flex-col gap-3 ${CLASES_DE_TARJETA}`}>
       <h2 className="text-[1.25rem] leading-[1.3] font-semibold tracking-[-0.01em] text-caliza-tinta">
@@ -91,7 +100,7 @@ export function AdministrarPersona({ persona, contexto, candidatos }: Props) {
 
       <div className="mt-1 border-t border-caliza-divisor pt-4">
         <Pliegue etiqueta="Dar de baja…" peligro>
-          <DarDeBaja persona={persona} />
+          {darDeBaja}
         </Pliegue>
       </div>
     </section>

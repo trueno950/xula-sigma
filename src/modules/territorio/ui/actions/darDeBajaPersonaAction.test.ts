@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PersonaDadaDeBajaError } from "@/modules/padron";
 import type { ContextoActual } from "@/shared/auth/contexto";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
 
@@ -7,7 +8,7 @@ const darDeBajaPersonaMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/shared/auth", () => ({ contextoActual: contextoActualMock }));
 vi.mock("../../composicion", () => ({
-  darDeBajaPersona: darDeBajaPersonaMock,
+  darDeBajaPersonaDelPadron: darDeBajaPersonaMock,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -16,7 +17,7 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-const { darDeBajaPersonaAction } = await import("./darDeBajaPersona.action");
+const { darDeBajaPersonaAction } = await import("./darDeBajaPersonaAction");
 
 const contexto: ContextoActual = {
   ayuntamientoId: "motul" as ContextoActual["ayuntamientoId"],
@@ -70,6 +71,11 @@ describe("darDeBajaPersonaAction", () => {
       "la persona ya no existe",
       new NoEncontradoError(),
       "El recurso no existe.",
+    ],
+    [
+      "la persona ya estaba dada de baja",
+      new PersonaDadaDeBajaError(),
+      "Esta persona ya está dada de baja del padrón.",
     ],
   ])(
     "un rechazo por %s vuelve a la ficha con su mensaje redactado",
