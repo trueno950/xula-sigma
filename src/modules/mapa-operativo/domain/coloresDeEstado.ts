@@ -5,16 +5,29 @@
  * se puede repetir color, porque el pin es lo unico que distingue uno de
  * otro a primera vista; entre recursos si se repite, y la leyenda los separa
  * por su etiqueta.
+ *
+ * El color dice el avance y no el estado de un recurso: el mapa existe para
+ * ver lo abierto, asi que lo que nadie atiende resalta en azul y lo cerrado
+ * sin hacerse se apaga en gris. En curso y terminado son las senales de aviso
+ * y de exito de `DESIGN.md` -las mismas de sus insignias-, en hex porque
+ * `colorVerificado` solo deja pasar esa forma a una hoja de estilo. Rechazado
+ * y cancelado son rojos en su insignia y aca no: en un mapa el rojo llama la
+ * atencion hacia lo que ya no pide ninguna.
  */
+const SIN_ATENDER = "#1e4798";
+const EN_CURSO = "#945000";
+const TERMINADO = "#1d6835";
+const CERRADO_SIN_HACERSE = "#66635e";
+
 const COLOR_DE_ESTADO: Readonly<Record<string, string>> = {
-  RECIBIDO: "#b45309",
-  EN_ATENCION: "#1d4ed8",
-  RESUELTO: "#15803d",
-  RECHAZADO: "#6b7280",
-  PLANIFICADA: "#7c3aed",
-  EN_EJECUCION: "#0e7490",
-  FINALIZADA: "#15803d",
-  CANCELADA: "#6b7280",
+  RECIBIDO: SIN_ATENDER,
+  EN_ATENCION: EN_CURSO,
+  RESUELTO: TERMINADO,
+  RECHAZADO: CERRADO_SIN_HACERSE,
+  PLANIFICADA: SIN_ATENDER,
+  EN_EJECUCION: EN_CURSO,
+  FINALIZADA: TERMINADO,
+  CANCELADA: CERRADO_SIN_HACERSE,
 };
 
 /** Un estado que el mapa no conoce no hereda el color de otro. */
