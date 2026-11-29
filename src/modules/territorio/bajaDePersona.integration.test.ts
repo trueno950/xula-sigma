@@ -19,6 +19,7 @@ import {
   registrarMudanza,
   residentesDeDomicilio,
 } from "./composicion";
+import { ResidenteDadoDeBajaError } from "./domain";
 import { residencias } from "./infrastructure/esquema";
 import { contextoDe, crearDomicilio, crearLugar } from "./lugarDePrueba";
 
@@ -119,5 +120,18 @@ describe("S3: una segunda baja no reescribe la fecha", () => {
     expect((await personaPorId(personaId, contextoDe()))?.bajaEn).toEqual(
       primera,
     );
+  });
+});
+
+describe("S2: no se registra una mudanza de una persona de baja", () => {
+  it("se rechaza y no abre residencia", async () => {
+    const { personaId } = await vecinaEn("Calle Mudanza De Baja");
+    await darDeBajaPersonaDelPadron(personaId, contextoDe());
+    const { domicilioId: otraCasa } = await vecinaEn("Calle Otra Casa");
+
+    await expect(
+      registrarMudanza(personaId, otraCasa, contextoDe()),
+    ).rejects.toBeInstanceOf(ResidenteDadoDeBajaError);
+    await expect(abiertasDe(personaId)).resolves.toEqual([]);
   });
 });

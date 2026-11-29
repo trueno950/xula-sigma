@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextoActual } from "@/shared/auth/contexto";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
-import { comoDomicilioId, comoResidenciaId } from "../domain";
+import {
+  comoDomicilioId,
+  comoResidenciaId,
+  ResidenteDadoDeBajaError,
+} from "../domain";
 import type {
   DomicilioGuardado,
   RepositorioDeDomicilios,
 } from "./puertosDeDomicilios";
 import type {
-  LecturaDePersonas,
+  PersonasParaEscribir,
   RepositorioDeResidencias,
 } from "./puertosDeResidencias";
 
@@ -70,8 +74,7 @@ describe("registrarMudanza", () => {
   };
 
   let ordenDeLlamadas: string[];
-  let lecturaDePersonas: LecturaDePersonas;
-  let crearLecturaDePersonas: (contexto: ContextoActual) => LecturaDePersonas;
+  let personas: PersonasParaEscribir;
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -83,45 +86,42 @@ describe("registrarMudanza", () => {
         return trabajo({});
       },
     );
-    vi.mocked(repositorioDeDomicilios.bloquearPorId).mockResolvedValue(
-      domicilioGuardado,
+    vi.mocked(repositorioDeDomicilios.bloquearPorId).mockImplementation(
+      async () => {
+        ordenDeLlamadas.push("domicilio");
+        return domicilioGuardado;
+      },
     );
-    lecturaDePersonas = {
-      terminalDe: vi.fn(async (id: string) => {
-        ordenDeLlamadas.push("terminalDe");
-        return id === personaId ? terminal : null;
+    personas = {
+      bloquear: vi.fn(async (_tx: unknown, id: string) => {
+        ordenDeLlamadas.push("persona");
+        return id === personaId
+          ? { terminal, dadaDeBaja: false, identidades: [terminal] }
+          : null;
       }),
-      identidadesDe: vi.fn(async () => [terminal]),
     };
-    crearLecturaDePersonas = vi.fn(() => lecturaDePersonas);
   });
 
   const registrarMudanza = () =>
-    crearRegistrarMudanza(
-      repositorio,
-      repositorioDeDomicilios,
-      crearLecturaDePersonas,
-    );
+    crearRegistrarMudanza(repositorio, repositorioDeDomicilios, personas);
 
   it("rechaza sin puedeEscribir y no consulta el terminal ni abre transaccion", async () => {
     await expect(
       registrarMudanza()(personaId, domicilioId, contextoCon("CONSULTA")),
     ).rejects.toBeInstanceOf(NoAutorizadoError);
 
-    expect(crearLecturaDePersonas).not.toHaveBeenCalled();
+    expect(personas.bloquear).not.toHaveBeenCalled();
     expect(withTenantMock).not.toHaveBeenCalled();
     expect(registrarMock).not.toHaveBeenCalled();
   });
 
-  it("terminalDe null rechaza como NoEncontradoError antes de abrir withTenant", async () => {
-    vi.mocked(lecturaDePersonas.terminalDe).mockResolvedValue(null);
-
+  it("una persona que el padron no resuelve rechaza como NoEncontradoError sin abrir ni cerrar", async () => {
     await expect(
       registrarMudanza()("no-existe", domicilioId, contextoCon("OPERADOR")),
     ).rejects.toBeInstanceOf(NoEncontradoError);
 
-    expect(withTenantMock).not.toHaveBeenCalled();
     expect(repositorio.abrir).not.toHaveBeenCalled();
+    expect(repositorio.cerrarAbiertas).not.toHaveBeenCalled();
     expect(registrarMock).not.toHaveBeenCalled();
   });
 
@@ -152,13 +152,31 @@ describe("registrarMudanza", () => {
     expect(registrarMock).not.toHaveBeenCalled();
   });
 
-  it("el orden de llamada es: primero terminalDe, despues withTenant", async () => {
+  /** S2 de `persona-de-baja-coherente`. */
+  it("una persona dada de baja rechaza con ResidenteDadoDeBajaError sin abrir ni cerrar", async () => {
+    vi.mocked(personas.bloquear).mockResolvedValue({
+      terminal,
+      dadaDeBaja: true,
+      identidades: [terminal],
+    });
+
+    await expect(
+      registrarMudanza()(personaId, domicilioId, contextoCon("OPERADOR")),
+    ).rejects.toBeInstanceOf(ResidenteDadoDeBajaError);
+
+    expect(repositorio.abrir).not.toHaveBeenCalled();
+    expect(repositorio.cerrarAbiertas).not.toHaveBeenCalled();
+    expect(registrarMock).not.toHaveBeenCalled();
+  });
+
+  /** S6: la persona se bloquea dentro de la transaccion y antes que el domicilio. */
+  it("bloquea a la persona dentro de la transaccion y antes que el domicilio", async () => {
     vi.mocked(repositorio.cerrarAbiertas).mockResolvedValue([]);
     vi.mocked(repositorio.abrir).mockResolvedValue(residenciaAbiertaId);
 
     await registrarMudanza()(personaId, domicilioId, contextoCon("OPERADOR"));
 
-    expect(ordenDeLlamadas).toEqual(["terminalDe", "withTenant"]);
+    expect(ordenDeLlamadas).toEqual(["withTenant", "persona", "domicilio"]);
   });
 
   it("mudanza sin residencia previa abierta: una sola traza ABRIR_RESIDENCIA", async () => {

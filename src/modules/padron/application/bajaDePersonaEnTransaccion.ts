@@ -27,7 +27,8 @@ export function crearBajaDePersonaEnTransaccion(
     { id, contexto }: { id: PersonaId; contexto: ContextoActual },
   ): Promise<BajaDePersona> {
     // `existente.id` y no `id` crudo: `id` puede ser un perdedor de fusion.
-    const existente = await repositorio.buscarPorId(tx, id);
+    // Con lock: ver `bloquearPorId` en `puertos.ts`.
+    const existente = await repositorio.bloquearPorId(tx, id);
     if (!existente) throw new NoEncontradoError();
     if (existente.bajaEn) throw new PersonaDadaDeBajaError();
 

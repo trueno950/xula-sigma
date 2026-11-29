@@ -7,6 +7,7 @@ export * from "./fusionarPersonas";
 export * from "./identidadesDePersona";
 export * from "./identidadesDePersonas";
 export * from "./listarPersonas";
+export * from "./personaParaEscribirEnTransaccion";
 export * from "./personaPorId";
 export type * from "./puertos";
 export * from "./sugerirDuplicados";

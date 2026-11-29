@@ -131,6 +131,15 @@ export type RepositorioDePersonas = {
    */
   marcarBaja(tx: TransaccionTenant, id: PersonaId, bajaEn: Date): Promise<void>;
   /**
+   * `buscarPorId` con `FOR NO KEY UPDATE` sobre la fila terminal: la baja, la fusion,
+   * la emision y la mudanza lo toman antes de decidir, asi que se serializan
+   * sobre la misma persona (S6 de `persona-de-baja-coherente`).
+   */
+  bloquearPorId(
+    tx: TransaccionTenant,
+    id: PersonaId,
+  ): Promise<PersonaGuardada | null>;
+  /**
    * Listado para la pantalla de padron de esta rebanada. Excluye `bajaEn`
    * no nulo por defecto (mismo criterio que exige el spec para la busqueda
    * de la rebanada 3): una persona dada de baja no vuelve a aparecer sola,

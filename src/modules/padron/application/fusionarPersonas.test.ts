@@ -39,6 +39,7 @@ describe("fusionarPersonas", () => {
     guardar: vi.fn(),
     actualizar: vi.fn(),
     buscarPorId: vi.fn(),
+    bloquearPorId: vi.fn(),
     marcarBaja: vi.fn(),
     listar: vi.fn(),
     buscar: vi.fn(),

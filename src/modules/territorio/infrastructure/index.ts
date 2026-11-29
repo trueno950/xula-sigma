@@ -9,6 +9,7 @@ export {
   crearLectorDeResidentesPorPadron,
 } from "./lectorDePersonasPorPadron";
 export { lectorDeUbicacionesSql } from "./lectorDeUbicacionesSql";
+export { personasParaEscribirPorPadron } from "./personasParaEscribirPorPadron";
 export { repositorioDeCallesDeZonasSql } from "./repositorioDeCallesDeZonasSql";
 export { repositorioDeCallesSql } from "./repositorioDeCallesSql";
 export { repositorioDeDomiciliosSql } from "./repositorioDeDomiciliosSql";

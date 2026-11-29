@@ -11,7 +11,7 @@ import { cerrarConexion, withTenant } from "@/shared/tenancy/withTenant";
 import { crearDarDeBajaDomicilio } from "./application/darDeBajaDomicilio";
 import { crearRegistrarMudanza } from "./application/registrarMudanza";
 import { residencias } from "./infrastructure/esquema";
-import { crearLectorDePersonasPorPadron } from "./infrastructure/lectorDePersonasPorPadron";
+import { personasParaEscribirPorPadron } from "./infrastructure/personasParaEscribirPorPadron";
 import { repositorioDeDomiciliosSql } from "./infrastructure/repositorioDeDomiciliosSql";
 import { repositorioDeResidenciasSql } from "./infrastructure/repositorioDeResidenciasSql";
 import { contextoDe, crearDomicilio, crearLugar } from "./lugarDePrueba";
@@ -29,7 +29,7 @@ afterAll(async () => {
 const registrarMudanza = crearRegistrarMudanza(
   repositorioDeResidenciasSql,
   repositorioDeDomiciliosSql,
-  crearLectorDePersonasPorPadron,
+  personasParaEscribirPorPadron,
 );
 const darDeBajaDomicilio = crearDarDeBajaDomicilio(
   repositorioDeDomiciliosSql,

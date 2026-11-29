@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextoActual } from "@/shared/auth/contexto";
-import { MudanzaConcurrenteError } from "../../domain";
+import {
+  MudanzaConcurrenteError,
+  ResidenteDadoDeBajaError,
+} from "../../domain";
 
 const contextoActualMock = vi.hoisted(() => vi.fn());
 const registrarMudanzaMock = vi.hoisted(() => vi.fn());
@@ -49,6 +52,16 @@ describe("registrarMudanzaAction", () => {
     await expect(registrarMudanzaAction(formulario())).rejects.toThrow(
       alDetalleCon(
         "Ya se registró otra mudanza para esta persona al mismo tiempo. Revise el historial.",
+      ),
+    );
+  });
+
+  it("una persona dada de baja vuelve a su ficha con el motivo", async () => {
+    registrarMudanzaMock.mockRejectedValue(new ResidenteDadoDeBajaError());
+
+    await expect(registrarMudanzaAction(formulario())).rejects.toThrow(
+      alDetalleCon(
+        "No se puede registrar la mudanza: la persona está dada de baja del padrón.",
       ),
     );
   });

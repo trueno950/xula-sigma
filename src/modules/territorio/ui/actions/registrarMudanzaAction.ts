@@ -7,7 +7,11 @@ import { contextoActual } from "@/shared/auth";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
 import { datosSegurosDeError } from "@/shared/lib/registroDeError";
 import { registrarMudanza } from "../../composicion";
-import { comoDomicilioId, MudanzaConcurrenteError } from "../../domain";
+import {
+  comoDomicilioId,
+  MudanzaConcurrenteError,
+  ResidenteDadoDeBajaError,
+} from "../../domain";
 
 /** Mismo reparto que `altaDeDomicilioAction`. Formulario nativo sin `use client`. */
 
@@ -47,6 +51,7 @@ const mensajeDeError = (error: unknown): string => {
   // otro tenant/inexistente: los dos 404, nunca 403 (registrarMudanza.ts).
   if (error instanceof NoEncontradoError) return error.message;
   if (error instanceof MudanzaConcurrenteError) return error.message;
+  if (error instanceof ResidenteDadoDeBajaError) return error.message;
 
   console.error("[territorio] mudanza fallo", datosSegurosDeError(error));
 

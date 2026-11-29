@@ -10,7 +10,7 @@ import type {
   RepositorioDeDomicilios,
 } from "./puertosDeDomicilios";
 import type {
-  LecturaDePersonas,
+  PersonasParaEscribir,
   RepositorioDeResidencias,
 } from "./puertosDeResidencias";
 
@@ -51,23 +51,23 @@ describe("registrarMudanza de una persona fusionada", () => {
   const repositorioDeDomicilios = {
     bloquearPorId: vi.fn(),
   } as unknown as RepositorioDeDomicilios;
-  const lectura: LecturaDePersonas = {
-    terminalDe: vi.fn(),
-    identidadesDe: vi.fn(),
-  };
+  const personas: PersonasParaEscribir = { bloquear: vi.fn() };
 
   const registrarMudanza = crearRegistrarMudanza(
     repositorio,
     repositorioDeDomicilios,
-    () => lectura,
+    personas,
   );
 
   beforeEach(() => {
     vi.mocked(repositorio.cerrarAbiertas).mockReset();
     vi.mocked(repositorio.abrir).mockReset();
     registrarMock.mockReset();
-    vi.mocked(lectura.terminalDe).mockResolvedValue(ganadora);
-    vi.mocked(lectura.identidadesDe).mockResolvedValue([ganadora, perdedora]);
+    vi.mocked(personas.bloquear).mockResolvedValue({
+      terminal: ganadora,
+      dadaDeBaja: false,
+      identidades: [ganadora, perdedora],
+    });
     vi.mocked(repositorioDeDomicilios.bloquearPorId).mockResolvedValue({
       id: domicilioId,
       bajaEn: null,
@@ -83,7 +83,10 @@ describe("registrarMudanza de una persona fusionada", () => {
 
     await registrarMudanza(perdedora, domicilioId, contexto);
 
-    expect(lectura.identidadesDe).toHaveBeenCalledWith(ganadora);
+    expect(personas.bloquear).toHaveBeenCalledWith(
+      expect.anything(),
+      perdedora,
+    );
     expect(repositorio.cerrarAbiertas).toHaveBeenCalledWith(
       expect.anything(),
       [ganadora, perdedora],

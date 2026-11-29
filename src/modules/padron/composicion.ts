@@ -9,6 +9,7 @@ import {
   crearIdentidadesDePersona,
   crearIdentidadesDePersonas,
   crearListarPersonas,
+  crearPersonaParaEscribirEnTransaccion,
   crearPersonaPorId,
   crearSugerirDuplicados,
 } from "./application";
@@ -48,6 +49,9 @@ export const sugerirDuplicados = crearSugerirDuplicados(
   catalogoDeAbreviaturasSql,
 );
 export const personaPorId = crearPersonaPorId(repositorioDePersonasSql);
+/** La persona bloqueada, con el `tx` de quien llama: ver su archivo. */
+export const personaParaEscribirEnTransaccion =
+  crearPersonaParaEscribirEnTransaccion(repositorioDePersonasSql);
 export const identidadesDePersona = crearIdentidadesDePersona(
   repositorioDePersonasSql,
 );
