@@ -144,12 +144,6 @@ describe("la confirmacion de S16 en el detalle del reporte", () => {
 
     expect(await html()).not.toContain("La obra quedó programada.");
   });
-
-  it("las obras del reporte llegan al formulario para mostrarlas", async () => {
-    obrasDeReporteMock.mockResolvedValue([obraDe(OBRA), obraDe(OTRA_OBRA)]);
-
-    expect(await html()).toContain('data-obras="2"');
-  });
 });
 
 /**

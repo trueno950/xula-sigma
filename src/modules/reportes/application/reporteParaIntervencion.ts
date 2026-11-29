@@ -18,6 +18,10 @@ import { validarTransicion } from "./validacionDeCambioDeEstado";
  * repite el chequeo de rol: aca la autorizacion ya la decidio el caso de uso
  * de `intervenciones`, y una transaccion anidada partiria en dos lo que tiene
  * que confirmar junto.
+ *
+ * Las dos operaciones bloquean la fila del reporte: quien programa o termina
+ * una obra decide sobre el reporte mirando sus obras, y el cierre manual
+ * (`cambiarEstadoDeReporte`) bloquea la misma fila antes de contarlas.
  */
 
 export type ReporteDeOrigen = {
@@ -62,6 +66,7 @@ export function crearReporteParaIntervencion({
       const reporte = await repositorio.buscarPorId(
         tx,
         comoReporteId(reporteId),
+        { bloquear: true },
       );
       if (!reporte) return null;
 
@@ -77,6 +82,7 @@ export function crearReporteParaIntervencion({
       const reporte = await repositorio.buscarPorId(
         tx,
         comoReporteId(reporteId),
+        { bloquear: true },
       );
       if (!reporte) return "AUSENTE";
       if (reporte.estado === estadoNuevo) return "SIN_CAMBIOS";

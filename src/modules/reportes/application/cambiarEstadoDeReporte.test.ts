@@ -5,10 +5,9 @@ import { comoReporteId, DuplicadoDeSiMismoError } from "../domain";
 import type { ReporteGuardado, RepositorioDeReportes } from "./puertos";
 
 /**
- * Resolucion del original y camino feliz de `cambiarEstadoDeReporte`
- * (tasks.md 5.4). Los rechazos previos al repositorio -autorizacion,
- * existencia, estado terminal, transicion y motivo- viven en
- * `cambiarEstadoDeReporte.validaciones.test.ts`.
+ * Resolucion del original y camino feliz de `cambiarEstadoDeReporte` (tasks.md
+ * 5.4). Los rechazos previos al repositorio viven en `.validaciones.test.ts`;
+ * los de obras abiertas, en `.obras.test.ts`.
  */
 const withTenantMock = vi.hoisted(() => vi.fn());
 const registrarMock = vi.hoisted(() => vi.fn());
@@ -68,6 +67,7 @@ describe("cambiarEstadoDeReporte", () => {
     aplicarTransicion: vi.fn(),
   };
   const movimientos = { agregar: vi.fn(), historialDe: vi.fn() };
+  const obras = { contarAbiertas: vi.fn().mockResolvedValue(0) };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -77,7 +77,7 @@ describe("cambiarEstadoDeReporte", () => {
   });
 
   const cambiarEstadoDeReporte = () =>
-    crearCambiarEstadoDeReporte({ repositorio, movimientos });
+    crearCambiarEstadoDeReporte({ repositorio, movimientos, obras });
 
   it("candidatoAOriginalPorFolio se invoca dentro de withTenant, no antes", async () => {
     vi.mocked(repositorio.buscarPorId).mockResolvedValue(guardadoCon());

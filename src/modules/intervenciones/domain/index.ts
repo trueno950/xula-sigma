@@ -1,4 +1,5 @@
 export { CancelacionSinConfirmarError } from "./cancelacion";
+export { reporteQuedaResuelto } from "./cierreDelReporte";
 export {
   type ConteosDeIntervenciones,
   componerConteosDeIntervenciones,

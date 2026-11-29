@@ -120,13 +120,14 @@ describe("ficha de intervencion", () => {
   });
   it("muestra el nombre del lugar y de la calle y el folio como enlace al reporte", async () => {
     const reporteId = "55555555-5555-4555-8555-555555555555";
+    const FOLIO = "REP-2026-000007";
     intervencionConReferenciasMock.mockResolvedValue(
       ficha(
         { calleId: "44444444-4444-4444-8444-444444444444", reporteId },
         {
           lugar: "Centro (colonia)",
           calle: "Calle 20",
-          reporte: { id: reporteId, folio: "REP-2026-000007" },
+          reporte: { id: reporteId, folio: FOLIO, estado: "En atención" },
           raizId: "22222222-2222-4222-8222-222222222222",
         },
       ),
@@ -137,7 +138,7 @@ describe("ficha de intervencion", () => {
     expect(html).toContain("Centro (colonia)");
     expect(html).toContain("Calle 20");
     expect(html).toContain(
-      `<a class="${CLASES_DE_ENLACE}" href="/reportes/detalle/${reporteId}">REP-2026-000007</a>`,
+      `<a class="${CLASES_DE_ENLACE}" href="/reportes/detalle/${reporteId}">${FOLIO}</a>`,
     );
     // Los uuid solo viajan en los `href`; como texto visible van los nombres.
     expect(html).not.toMatch(/>22222222-2222-4222-8222-222222222222</);
@@ -162,10 +163,7 @@ describe("ficha de intervencion", () => {
   });
   it("sin calle ni reporte dice Sin calle y Sin reporte", async () => {
     intervencionConReferenciasMock.mockResolvedValue(
-      ficha(
-        {},
-        { lugar: "Centro (colonia)", calle: null, reporte: null, raizId: null },
-      ),
+      ficha({}, { ...SIN_REFERENCIAS, lugar: "Centro (colonia)" }),
     );
 
     const html = renderToStaticMarkup(await PaginaDeIntervencion(props()));

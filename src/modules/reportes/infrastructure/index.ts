@@ -3,6 +3,7 @@ export * from "./lectorDeNombresPorTerritorio";
 export * from "./lectorDeReportantesPorPadron";
 export * from "./lectorDeUbicacionesPorTerritorio";
 export * from "./listadoDeReportesSql";
+export * from "./obrasAbiertasDeReporteSql";
 export * from "./registroDeMovimientosSql";
 export * from "./repositorioDeConfiguracionDeReportesSql";
 export * from "./repositorioDeReportesSql";

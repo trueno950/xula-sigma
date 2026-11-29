@@ -24,6 +24,7 @@ export {
   DuplicadoSinOriginalError,
   ReportanteDadoDeBajaError,
   ReporteCerradoError,
+  ReporteConObrasAbiertasError,
   TransicionInvalidaError,
   UbicacionInvalidaError,
 } from "./errores";

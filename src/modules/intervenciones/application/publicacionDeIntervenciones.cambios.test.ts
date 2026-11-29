@@ -61,7 +61,11 @@ beforeEach(() => {
 });
 
 describe("cambiarEstadoDeIntervencion publica el estado", () => {
-  const repositorio = { buscarPorId: vi.fn(), aplicarTransicion: vi.fn() };
+  const repositorio = {
+    buscarPorId: vi.fn(),
+    aplicarTransicion: vi.fn(),
+    estadosDeObrasDelReporte: vi.fn(),
+  };
   const reportes = { de: vi.fn(), mover: vi.fn() };
   const cambiarEstado = crearCambiarEstadoDeIntervencion({
     repositorio,

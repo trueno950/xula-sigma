@@ -110,7 +110,11 @@ describe("intervencionConReferencias, contra Postgres real", () => {
     expect(resultado?.referencias).toEqual({
       lugar: "Comisaria Propia (comisaría)",
       calle: "Calle Propia",
-      reporte: { id: propias.reporteId, folio: propias.folio },
+      reporte: {
+        id: propias.reporteId,
+        folio: propias.folio,
+        estado: "Recibido",
+      },
       // Una comisaria es raiz: el enlace a Territorio y al mapa salen de aca (S15).
       raizId: propias.lugarId,
     });

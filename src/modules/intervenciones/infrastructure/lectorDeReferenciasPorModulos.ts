@@ -1,4 +1,8 @@
-import { comoReporteId, reportePorId } from "@/modules/reportes";
+import {
+  comoReporteId,
+  ETIQUETA_DE_ESTADO_DE_REPORTE,
+  reportePorId,
+} from "@/modules/reportes";
 import {
   callePorId,
   comoCalleId,
@@ -7,14 +11,17 @@ import {
   tipoDeLugarEnFrase,
 } from "@/modules/territorio";
 import type { ContextoActual } from "@/shared/auth/contexto";
-import type { LectorDeReferencias } from "../application/puertosDeLectura";
+import type {
+  LectorDeReferencias,
+  ReferenciasDeIntervencion,
+} from "../application/puertosDeLectura";
 import { raizDeLugar } from "./raizDeLugarPorTerritorio";
 
 /**
  * Cada lectura abre el `withTenant` de su modulo con el contexto del
  * servidor: RLS decide si el id es visible, y uno ajeno o inexistente vuelve
  * `null` -el mismo `null` que un id ausente-. Nunca se lee `descripcion` ni
- * nada mas que el nombre y el folio.
+ * nada mas que el nombre, el folio y el estado del reporte.
  */
 export const crearLectorDeReferenciasPorModulos = (): LectorDeReferencias => ({
   async leer(contexto, { lugarId, calleId, reporteId }) {
@@ -48,7 +55,13 @@ async function nombreDeCalle(
 async function folioDeReporte(
   contexto: ContextoActual,
   id: string,
-): Promise<{ id: string; folio: string } | null> {
+): Promise<ReferenciasDeIntervencion["reporte"]> {
   const reporte = await reportePorId(comoReporteId(id), contexto);
-  return reporte ? { id: reporte.id, folio: reporte.folio } : null;
+  return reporte
+    ? {
+        id: reporte.id,
+        folio: reporte.folio,
+        estado: ETIQUETA_DE_ESTADO_DE_REPORTE[reporte.estado],
+      }
+    : null;
 }

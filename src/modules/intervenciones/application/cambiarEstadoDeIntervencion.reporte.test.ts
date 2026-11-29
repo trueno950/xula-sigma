@@ -1,17 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ContextoActual } from "@/shared/auth/contexto";
 import { NoEncontradoError } from "@/shared/lib/errores";
-import { comoIntervencionId } from "../domain";
-import type {
-  IntervencionGuardada,
-  RepositorioDeIntervenciones,
-} from "./puertos";
-import type { ReportesParaObra } from "./puertosDeReportes";
+import {
+  contexto,
+  guardada,
+  intervencionId,
+  prepararDobles,
+  reporteId,
+  reportes,
+  repositorio,
+} from "./cierreDelReporteDePrueba";
 
 /**
- * S3 de `intervenciones-trazabilidad`: una intervencion ligada a un reporte lo
- * cierra como `RESUELTO` al finalizar, y cancelarla lo deja como esta. El
- * archivo base cubre las transiciones y sus rechazos.
+ * S3 de `intervenciones-trazabilidad` y S1 de `reportes-y-obras-coherentes`:
+ * finalizar la obra resuelve su reporte solo si ya no le queda otra abierta.
+ * El bloqueo y la cancelacion estan en `.bloqueo.test.ts`; el conteo real, en
+ * `reporteConVariasObras.integration.test.ts`.
  */
 const tx = {};
 const withTenantMock = vi.hoisted(() => vi.fn());
@@ -27,35 +30,6 @@ const { crearCambiarEstadoDeIntervencion } = await import(
   "./cambiarEstadoDeIntervencion"
 );
 
-const reporteId = "55555555-5555-4555-8555-555555555555";
-const intervencionId = "33333333-3333-4333-8333-333333333333";
-
-const contexto = (): ContextoActual => ({
-  ayuntamientoId:
-    "11111111-1111-4111-8111-111111111111" as ContextoActual["ayuntamientoId"],
-  usuario: { id: "usuario-1", rol: "ADMIN_MUNICIPAL" },
-  origen: "web",
-});
-
-const guardada = (
-  estado: IntervencionGuardada["estado"],
-  ligado: string | null,
-) =>
-  ({
-    id: comoIntervencionId(intervencionId),
-    estado,
-    reporteId: ligado,
-  }) as IntervencionGuardada;
-
-const repositorio: Pick<
-  RepositorioDeIntervenciones,
-  "buscarPorId" | "aplicarTransicion"
-> = {
-  buscarPorId: vi.fn(),
-  aplicarTransicion: vi.fn().mockResolvedValue(true),
-};
-const reportes: ReportesParaObra = { de: vi.fn(), mover: vi.fn() };
-
 const cambiar = () =>
   crearCambiarEstadoDeIntervencion({ repositorio, reportes });
 
@@ -64,8 +38,7 @@ beforeEach(() => {
   withTenantMock.mockImplementation(
     (_id: unknown, trabajo: (actualTx: unknown) => unknown) => trabajo(tx),
   );
-  vi.mocked(repositorio.aplicarTransicion).mockResolvedValue(true);
-  vi.mocked(reportes.mover).mockResolvedValue("MOVIDO");
+  prepararDobles();
 });
 
 describe("cierre del reporte ligado a la obra", () => {
@@ -87,18 +60,40 @@ describe("cierre del reporte ligado a la obra", () => {
     expect(vi.mocked(reportes.mover).mock.calls[0]?.[0]).toBe(tx);
   });
 
-  it.each(["CANCELADA", "EN_EJECUCION"] as const)(
-    "pasar a %s deja el reporte ligado como esta",
-    async (estadoNuevo) => {
-      vi.mocked(repositorio.buscarPorId).mockResolvedValue(
-        guardada("PLANIFICADA", reporteId),
-      );
+  it("pasar a en ejecucion no mira el reporte", async () => {
+    vi.mocked(repositorio.buscarPorId).mockResolvedValue(
+      guardada("PLANIFICADA", reporteId),
+    );
 
-      await cambiar()({ id: intervencionId, estadoNuevo }, contexto());
+    await cambiar()(
+      { id: intervencionId, estadoNuevo: "EN_EJECUCION" },
+      contexto(),
+    );
 
-      expect(reportes.mover).not.toHaveBeenCalled();
-    },
-  );
+    expect(reportes.de).not.toHaveBeenCalled();
+    expect(reportes.mover).not.toHaveBeenCalled();
+  });
+
+  it("con otra obra abierta, finalizar deja el reporte como esta", async () => {
+    vi.mocked(repositorio.buscarPorId).mockResolvedValue(
+      guardada("EN_EJECUCION", reporteId),
+    );
+    vi.mocked(repositorio.estadosDeObrasDelReporte).mockResolvedValue([
+      "FINALIZADA",
+      "PLANIFICADA",
+    ]);
+
+    await cambiar()(
+      { id: intervencionId, estadoNuevo: "FINALIZADA" },
+      contexto(),
+    );
+
+    expect(repositorio.estadosDeObrasDelReporte).toHaveBeenCalledWith(
+      tx,
+      reporteId,
+    );
+    expect(reportes.mover).not.toHaveBeenCalled();
+  });
 
   it("finalizar una obra sin reporte no toca ningun reporte", async () => {
     vi.mocked(repositorio.buscarPorId).mockResolvedValue(

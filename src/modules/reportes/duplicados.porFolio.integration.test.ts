@@ -20,6 +20,7 @@ import { folioDe } from "./folioDePrueba";
 import { contadorDeFoliosSql } from "./infrastructure/contadorDeFoliosSql";
 import { crearLectorDeReportantesPorPadron } from "./infrastructure/lectorDeReportantesPorPadron";
 import { crearLectorDeUbicacionesPorTerritorio } from "./infrastructure/lectorDeUbicacionesPorTerritorio";
+import { obrasAbiertasDeReporteSql } from "./infrastructure/obrasAbiertasDeReporteSql";
 import { registroDeMovimientosSql } from "./infrastructure/registroDeMovimientosSql";
 import { repositorioDeReportesSql } from "./infrastructure/repositorioDeReportesSql";
 
@@ -47,6 +48,7 @@ const registrarReporte = crearRegistrarReporte({
 const cambiarEstadoDeReporte = crearCambiarEstadoDeReporte({
   repositorio: repositorioDeReportesSql,
   movimientos: registroDeMovimientosSql,
+  obras: obrasAbiertasDeReporteSql,
 });
 
 const nuevoReporteEn = async (municipio: Municipio, lugarId: string) =>

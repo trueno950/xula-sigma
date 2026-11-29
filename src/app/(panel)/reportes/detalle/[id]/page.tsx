@@ -1,26 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { z } from "zod";
+import { obrasDeReporte } from "@/modules/intervenciones";
 import {
-  ETIQUETA_DE_TIPO_DE_INTERVENCION,
-  type ObraDeReporte,
-  obraConfirmada,
-  obrasDeReporte,
-  ProgramarObra,
-  ProgramarObraConfirmacion,
-  TIPOS_DE_INTERVENCION,
-} from "@/modules/intervenciones";
-import {
-  AccionesDeReporte,
   comoReporteId,
   DetalleDeReporte,
   detalleDeReporte,
   diasDeAtraso,
-  esTerminal,
   historialDeReporte,
   leerUmbralDeAtraso,
-  PanelDeAcciones,
   type ReporteDeDetalle,
   resumenDeUbicacion,
 } from "@/modules/reportes";
@@ -28,14 +16,8 @@ import { contextoActual } from "@/shared/auth";
 import type { ContextoActual } from "@/shared/auth/contexto";
 import { puedeAdministrarReportes } from "@/shared/auth/roles";
 import { hoyEnMerida } from "@/shared/lib/fecha";
-import {
-  Aviso,
-  AvisoDePermiso,
-  Migaja,
-  opcionesEtiquetadas,
-  PaginaDePanel,
-  PantallaDeMensaje,
-} from "@/shared/ui";
+import { Aviso, Migaja, PaginaDePanel, PantallaDeMensaje } from "@/shared/ui";
+import { accionesDe, confirmacionDe } from "./accionesDelReporte";
 
 export const metadata: Metadata = { title: "Detalle de reporte" };
 
@@ -50,11 +32,6 @@ const esquemaDeParametros = z.object({
   obra: z.string().uuid().optional(),
 });
 
-const OPCIONES_DE_OBRA = opcionesEtiquetadas(
-  TIPOS_DE_INTERVENCION,
-  ETIQUETA_DE_TIPO_DE_INTERVENCION,
-);
-
 /** Los dias de atraso con el umbral del municipio: la misma cuenta que la bandeja (S12). */
 const atrasoDe = async (
   reporte: ReporteDeDetalle,
@@ -66,58 +43,6 @@ const atrasoDe = async (
     hoy: hoyEnMerida(),
     umbral: await leerUmbralDeAtraso(contexto),
   });
-
-/**
- * Lo que va en la columna de acciones: el panel para quien administra un
- * reporte abierto, el aviso de permiso para quien no, y nada para un reporte
- * terminal -no hay transiciones que ofrecer, y la ficha ya lo dice-.
- */
-const accionesDe = (
-  reporte: ReporteDeDetalle,
-  puedeAdministrar: boolean,
-  obras: readonly ObraDeReporte[],
-): ReactNode => {
-  if (!puedeAdministrar) {
-    return (
-      <AvisoDePermiso
-        capacidad="cambiar el estado y asignar el área de un reporte"
-        requisito="el rol de administrador municipal"
-      />
-    );
-  }
-
-  if (esTerminal(reporte.estado)) return undefined;
-
-  return (
-    <PanelDeAcciones>
-      <AccionesDeReporte
-        reporteId={reporte.id}
-        estadoActual={reporte.estado}
-        programarObra={
-          <ProgramarObra
-            reporteId={reporte.id}
-            tipos={OPCIONES_DE_OBRA}
-            obras={obras}
-            embebido
-          />
-        }
-      />
-    </PanelDeAcciones>
-  );
-};
-
-/**
- * El aviso de exito de S16: el `?obra=` de la URL solo se pinta si esa obra
- * esta entre las que se leyeron bajo RLS para este reporte. Un id inventado,
- * de otro municipio o de otro reporte no produce enlace, sin error ni 404.
- */
-const confirmacionDe = (
-  pedida: string | undefined,
-  obras: readonly ObraDeReporte[],
-): ReactNode => {
-  const obra = obraConfirmada(pedida, obras);
-  return obra ? <ProgramarObraConfirmacion obra={obra} /> : null;
-};
 
 /**
  * Ficha del reporte con su historial y las transiciones (tasks.md 7.12).

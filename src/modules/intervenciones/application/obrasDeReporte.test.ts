@@ -9,7 +9,7 @@ const withTenantMock = vi.hoisted(() => vi.fn());
 vi.mock("@/shared/tenancy/withTenant", () => ({ withTenant: withTenantMock }));
 
 const { crearObrasDeReporte } = await import("./obrasDeReporte");
-const { obraConfirmada } = await import("./obrasDeReporte");
+const { hayObrasAbiertas, obraConfirmada } = await import("./obrasDeReporte");
 
 const tx = { marca: "tx-de-obras-del-reporte" };
 const REPORTE = "55555555-5555-4555-8555-555555555555";
@@ -110,5 +110,19 @@ describe("obraConfirmada", () => {
 
   it("sin obras en el reporte tampoco", () => {
     expect(obraConfirmada(obra.id, [])).toBeUndefined();
+  });
+});
+
+/** S5 de `reportes-y-obras-coherentes`: la misma regla que exige el servidor. */
+describe("hayObrasAbiertas", () => {
+  it.each([
+    ["una planificada", ["PLANIFICADA"], true],
+    ["una en ejecucion entre terminadas", ["FINALIZADA", "EN_EJECUCION"], true],
+    ["solo finalizadas y canceladas", ["FINALIZADA", "CANCELADA"], false],
+    ["ninguna obra", [], false],
+  ] as const)("%s", (_caso, estados, esperado) => {
+    expect(
+      hayObrasAbiertas(estados.map((estado) => ({ ...obra, estado }))),
+    ).toBe(esperado);
   });
 });

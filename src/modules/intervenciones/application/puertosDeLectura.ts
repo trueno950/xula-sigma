@@ -73,7 +73,12 @@ export type LectorDeIntervencionesDeMapa = {
 export type ReferenciasDeIntervencion = {
   lugar: string | null;
   calle: string | null;
-  reporte: { id: string; folio: string } | null;
+  /**
+   * `estado` llega ya en palabras («En atención»): la ficha de la obra dice en
+   * que va su reporte (S6 de `reportes-y-obras-coherentes`) sin depender del
+   * tipo de estado de otro modulo.
+   */
+  reporte: { id: string; folio: string; estado: string } | null;
   /**
    * La raiz del territorio del lugar, para las dos rutas de S15
    * (`/territorio?raiz=` y `/mapa-operativo?lugar=`). `null` cuando la

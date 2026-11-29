@@ -46,10 +46,11 @@ const guardada = (estado: IntervencionGuardada["estado"]) =>
 describe("cambiarEstadoDeIntervencion", () => {
   const repositorio: Pick<
     RepositorioDeIntervenciones,
-    "buscarPorId" | "aplicarTransicion"
+    "buscarPorId" | "aplicarTransicion" | "estadosDeObrasDelReporte"
   > = {
     buscarPorId: vi.fn(),
     aplicarTransicion: vi.fn().mockResolvedValue(true),
+    estadosDeObrasDelReporte: vi.fn().mockResolvedValue([]),
   };
 
   beforeEach(() => {
@@ -66,7 +67,7 @@ describe("cambiarEstadoDeIntervencion", () => {
   const cambiar = () =>
     crearCambiarEstadoDeIntervencion({
       repositorio,
-      reportes: { mover: vi.fn().mockResolvedValue("MOVIDO") },
+      reportes: { de: vi.fn(), mover: vi.fn().mockResolvedValue("MOVIDO") },
     });
 
   it.each([

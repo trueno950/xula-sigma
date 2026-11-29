@@ -17,6 +17,7 @@ import {
   esTerminal,
   IntervencionCerradaError,
   type IntervencionId,
+  reporteQuedaResuelto,
   TransicionInvalidaError,
   transicionValida,
 } from "../domain";
@@ -38,32 +39,47 @@ const validarEntrada = (datos: unknown) => {
 };
 
 /**
- * S3: una intervencion ligada a un reporte lo cierra como `RESUELTO` al
- * finalizar, con su movimiento, en la misma transaccion. `CANCELADA` no toca
- * el reporte -lo decide la operadora-, y un reporte que ya estaba cerrado se
- * deja como esta: la obra puede finalizarse igual.
+ * S3 de `intervenciones-trazabilidad` con S1 y S2 de
+ * `reportes-y-obras-coherentes`: cuando una obra ligada a un reporte termina o
+ * se cancela, el reporte se resuelve si ya no le queda ninguna obra abierta y
+ * alguna se finalizo (`reporteQuedaResuelto`). Un reporte que ya estaba
+ * cerrado se deja como esta: la obra puede terminar igual.
+ *
+ * `de` bloquea la fila del reporte antes de contar sus obras (S4). Sin ese
+ * bloqueo, dos obras que se finalizan a la vez se ven abiertas la una a la
+ * otra y ninguna cierra el reporte. Con el, la segunda espera a la primera y
+ * cuenta despues de su confirmacion.
  *
  * Un reporte que dejo de existir para este tenant no deberia poder pasar (el
  * FK compuesto lo impide); si pasa, `NoEncontradoError` revierte la
- * transicion en vez de dejar una obra finalizada sin su reporte.
+ * transicion en vez de dejar una obra terminada sin su reporte.
  */
 async function cerrarReporteLigado({
   tx,
   contexto,
   actual,
   estadoNuevo,
-  reportes,
+  dependencias,
 }: {
   tx: TransaccionTenant;
   contexto: ContextoActual;
   actual: IntervencionGuardada;
   estadoNuevo: EstadoDeIntervencion;
-  reportes: Pick<ReportesParaObra, "mover">;
+  dependencias: Pick<SolicitudDeCambio, "repositorio" | "reportes">;
 }): Promise<void> {
-  if (estadoNuevo !== "FINALIZADA" || !actual.reporteId) return;
+  const { reporteId } = actual;
+  if (!reporteId || !esTerminal(estadoNuevo)) return;
 
-  const movimiento = await reportes.mover(tx, {
-    reporteId: actual.reporteId,
+  const reporte = await dependencias.reportes.de(tx, reporteId);
+  if (!reporte) throw new NoEncontradoError();
+  const estados = await dependencias.repositorio.estadosDeObrasDelReporte(
+    tx,
+    reporteId,
+  );
+  if (!reporteQuedaResuelto(estados)) return;
+
+  const movimiento = await dependencias.reportes.mover(tx, {
+    reporteId,
     estadoNuevo: "RESUELTO",
     contexto,
   });
@@ -75,9 +91,9 @@ type SolicitudDeCambio = {
   contexto: ContextoActual;
   repositorio: Pick<
     RepositorioDeIntervenciones,
-    "buscarPorId" | "aplicarTransicion"
+    "buscarPorId" | "aplicarTransicion" | "estadosDeObrasDelReporte"
   >;
-  reportes: Pick<ReportesParaObra, "mover">;
+  reportes: Pick<ReportesParaObra, "de" | "mover">;
   entrada: { id: string; estadoNuevo: EstadoDeIntervencion };
   id: IntervencionId;
 };
@@ -130,7 +146,7 @@ async function aplicarElCambio(solicitud: SolicitudDeCambio): Promise<void> {
     contexto,
     actual,
     estadoNuevo: entrada.estadoNuevo,
-    reportes,
+    dependencias: { repositorio, reportes },
   });
 
   await registrar(tx, {
@@ -153,11 +169,8 @@ export function crearCambiarEstadoDeIntervencion({
   repositorio,
   reportes,
 }: {
-  repositorio: Pick<
-    RepositorioDeIntervenciones,
-    "buscarPorId" | "aplicarTransicion"
-  >;
-  reportes: Pick<ReportesParaObra, "mover">;
+  repositorio: SolicitudDeCambio["repositorio"];
+  reportes: SolicitudDeCambio["reportes"];
 }) {
   return async function cambiarEstadoDeIntervencion(
     datos: unknown,

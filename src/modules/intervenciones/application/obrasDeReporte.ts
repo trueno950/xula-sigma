@@ -3,10 +3,11 @@ import type { ContextoActual } from "@/shared/auth/contexto";
 import { ValidacionError } from "@/shared/lib/errores";
 import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
 import { withTenant } from "@/shared/tenancy/withTenant";
-import type {
-  EstadoDeIntervencion,
-  IntervencionId,
-  TipoDeIntervencion,
+import {
+  type EstadoDeIntervencion,
+  esTerminal,
+  type IntervencionId,
+  type TipoDeIntervencion,
 } from "../domain";
 
 /**
@@ -46,6 +47,15 @@ export const obraConfirmada = (
   obras: readonly ObraDeReporte[],
 ): ObraDeReporte | undefined =>
   pedida ? obras.find((obra) => obra.id === pedida) : undefined;
+
+/**
+ * Las obras que todavia impiden cerrar el reporte (S5 de
+ * `reportes-y-obras-coherentes`): la pagina las usa para no ofrecer resolver
+ * ni rechazar, la misma regla que el servidor exige con
+ * `ReporteConObrasAbiertasError`.
+ */
+export const hayObrasAbiertas = (obras: readonly ObraDeReporte[]): boolean =>
+  obras.some((obra) => !esTerminal(obra.estado));
 
 /**
  * «Las obras de este reporte», que es lo que la ficha del reporte necesita
