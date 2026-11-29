@@ -20,14 +20,16 @@ Supuesto: S11 como filtro de servidor y no como interruptor solo de cliente, par
 
 ## Tasks
 
-- [ ] **T1** (S1-S4) zoom y vista — inline — commit:
-- [ ] **T2** (S5-S8) pin de varios hechos — inline — commit:
-- [ ] **T3** (S9-S10) agrupación por cercanía, código propio — inline — commit:
-- [ ] **T4** (S11) capas por URL — inline — commit:
-- [ ] **T5** E2E del mapa y suite completa — inline — commit:
+- [x] **T1** (S1-S4) zoom y vista — inline — commit: `33a8867`
+- [x] **T2** (S5-S8) pin de varios hechos — inline — commit: `bf2cfd3`
+- [x] **T3** (S9-S10) agrupación por cercanía, código propio — inline — commit: `fad8079`
+- [x] **T4** (S11) capas por URL — inline — commit: `91a0e93`
+- [x] **T5** E2E del mapa y suite completa — inline — commit: `ba35809`
 
 ## Log
 
 - **L1** (2026-11-28) — «quiero que nos enfoquemos en mejorar mas la parte del mapa, quiero que mejores el comportamiento del zoom, agregar casos de uso en caso de que se den dos repores en la misma calle o mas como se pintan los iconos, otros ejemplos que consideres para el mapa, ya que es una herramienta que va servir para que el alcalde o admin vea el estatus de las obras, reportrs etc»
 - **L2** (2026-11-28) — Agrupación de pines cercanos: «Código propio (Recommended)» — sin dependencia nueva.
 - **L3** (2026-11-28) — Diagnóstico: un cambio real de datos desmonta el mapa (`firmaDeVista` incluye marcadores) y pierde zoom; el pin usa icono y color predominantes y esconde los otros estados; la insignia es el orden, no el conteo; elegir fila no acerca. Capas como filtro de URL por consistencia con conteos y sin-JS.
+- **L4** (2026-11-28) — RED/GREEN por tarea con Vitest. El E2E encontró dos defectos propios: «Cómo leer un pin» abierto agrandaba la leyenda y tapaba el pin (ahora va plegado), y redibujar en cada `zoomend` dejaba dos ventanas por la animación de 200 ms de Leaflet (ahora solo redibuja si cambian las burbujas). S9-S10 se prueban con el doble de Leaflet: el escenario E2E dibuja una sola calle.
+- **L5** (2026-11-28) — Evidencia: `pnpm test` 812 archivos / 4559 tests en verde con Postgres local; `pnpm check` en verde; `e2e/mapa-zoom.spec.ts` + `e2e/mapa-operativo.spec.ts` 16/16. Pendiente: push y PR, decisión del usuario.
