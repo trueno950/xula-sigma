@@ -109,7 +109,7 @@ export type Montaje = {
   control: ControlDelMapa;
   leaflet: typeof import("leaflet");
   mapa: MapaFalso;
-  capa: { addTo: () => unknown; clearLayers: () => unknown };
+  capa: { addTo: () => unknown; clearLayers: ReturnType<typeof vi.fn> };
   elemento: HTMLDivElement;
   /** Cada pin que se creo, de todos los dibujos, en orden. */
   pines: readonly MarcadorFalso[];

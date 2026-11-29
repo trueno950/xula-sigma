@@ -91,7 +91,10 @@ function burbujaDe(
 }
 
 /** S9: los grupos al zoom actual; al zoom de calle, cada calle sola. */
-function gruposDe({ mapa, marcadores }: DatosDePines): MarcadorDeMapa[][] {
+export function gruposDe({
+  mapa,
+  marcadores,
+}: Pick<DatosDePines, "mapa" | "marcadores">): MarcadorDeMapa[][] {
   const zoom = mapa.getZoom();
   if (zoom >= ZOOM_DE_CALLE) return marcadores.map((marcador) => [marcador]);
   const porClave = new Map(marcadores.map((m) => [m.clave, m]));
@@ -113,10 +116,13 @@ function gruposDe({ mapa, marcadores }: DatosDePines): MarcadorDeMapa[][] {
  * no la vista (S1), y se redibujan con cada cambio de zoom porque las
  * burbujas dependen de el (S9).
  */
-export function dibujarPines(datos: DatosDePines): PinesDelMapa {
+export function dibujarPines(
+  datos: DatosDePines,
+  grupos: readonly MarcadorDeMapa[][] = gruposDe(datos),
+): PinesDelMapa {
   datos.capa.clearLayers();
   const pines = new Map<string, Marker>();
-  for (const grupo of gruposDe(datos)) {
+  for (const grupo of grupos) {
     const [unica] = grupo;
     if (grupo.length === 1 && unica)
       pines.set(unica.clave, pinDe(datos, unica));
@@ -124,6 +130,10 @@ export function dibujarPines(datos: DatosDePines): PinesDelMapa {
   }
   return pines;
 }
+
+/** Que calles van juntas: dos zooms con la misma huella dibujan lo mismo. */
+export const firmaDeGrupos = (grupos: readonly MarcadorDeMapa[][]): string =>
+  grupos.map((grupo) => grupo.map((m) => m.clave).join("+")).join("|");
 
 /**
  * Marca el pin de la calle elegida y abre su ventana; los demas sueltan la

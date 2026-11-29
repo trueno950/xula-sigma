@@ -118,6 +118,30 @@ describe("S9: pines cercanos se juntan en una burbuja", () => {
   });
 });
 
+describe("S9: el zoom redibuja solo si cambian las burbujas", () => {
+  /**
+   * Redibujar cierra la ventana abierta y Leaflet tarda 200 ms en quitarla:
+   * con cada zoom habia un parpadeo y, por un momento, dos ventanas.
+   */
+  it("acercar sin separar ninguna burbuja no toca los pines", () => {
+    const montaje = montar(ZOOM_DE_CALLE);
+    montaje.capa.clearLayers.mockClear();
+
+    montaje.mapa.setView([20.9, -89.6], ZOOM_DE_CALLE + 1);
+
+    expect(montaje.capa.clearLayers).not.toHaveBeenCalled();
+  });
+
+  it("un refresco con datos nuevos redibuja aunque el zoom sea el mismo", () => {
+    const montaje = montar(ZOOM_DE_CALLE);
+    montaje.capa.clearLayers.mockClear();
+
+    montaje.control.dibujar(MARCADORES);
+
+    expect(montaje.capa.clearLayers).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("S10: elegir en el panel una calle que esta en una burbuja", () => {
   it("acerca hasta que su pin queda solo y abre su ventana", () => {
     const montaje = montar(13);

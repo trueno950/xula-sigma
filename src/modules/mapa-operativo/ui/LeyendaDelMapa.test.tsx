@@ -64,8 +64,12 @@ describe("LeyendaDelMapa", () => {
   });
 
   it("explica como se lee un pin con varios hechos (S5-S8)", () => {
-    const texto = textoPlano(
-      renderToStaticMarkup(<LeyendaDelMapa leyenda={LEYENDA} />),
+    const html = renderToStaticMarkup(<LeyendaDelMapa leyenda={LEYENDA} />);
+    const texto = textoPlano(html);
+
+    // Plegado: abierto, la leyenda tapaba los pines del centro del mapa.
+    expect(html).toMatch(
+      /<details class="[^"]*"><summary[^>]*>Cómo leer un pin/,
     );
 
     expect(texto).toContain("Número negro: su fila en el panel");

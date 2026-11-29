@@ -110,8 +110,16 @@ export function LeyendaDelMapa({ leyenda }: { leyenda: Leyenda }) {
               </ul>
             </div>
           ) : null}
-          <div className={GRUPO}>
-            <p className={CLASES_DE_ETIQUETA}>Cómo leer un pin</p>
+          {/*
+           * Plegado y cerrado: abierto, la leyenda crecia cinco renglones y
+           * tapaba los pines del centro del mapa (lo encontro el E2E).
+           */}
+          <details className={GRUPO}>
+            <summary
+              className={`${CLASES_DE_ETIQUETA} flex min-h-11 cursor-pointer items-center`}
+            >
+              Cómo leer un pin
+            </summary>
             <ul aria-label="Cómo leer un pin" className={GRUPO}>
               {LECTURA_DEL_PIN.map((renglon) => (
                 <li key={renglon} className="text-[13px] text-caliza-apagada">
@@ -119,7 +127,7 @@ export function LeyendaDelMapa({ leyenda }: { leyenda: Leyenda }) {
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         </div>
       </PliegueDeLeyenda>
     </section>

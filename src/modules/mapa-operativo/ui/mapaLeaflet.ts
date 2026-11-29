@@ -2,6 +2,8 @@ import type { Map as LeafletMap } from "leaflet";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
 import {
   dibujarPines,
+  firmaDeGrupos,
+  gruposDe,
   type PinesDelMapa,
   seleccionarPin,
 } from "./pinesLeaflet";
@@ -97,17 +99,26 @@ export function prepararMapaOperativo(opciones: Opciones): ControlDelMapa {
   let elegida: string | null = null;
   let pines: PinesDelMapa = new Map();
 
-  const redibujar = () => {
-    pines = dibujarPines({ leaflet, mapa, capa, marcadores, onSeleccion });
+  let firmaDibujada: string | null = null;
+
+  // Redibujar cierra la ventana abierta y Leaflet tarda 200 ms en quitarla:
+  // un zoom que no separa ni junta ninguna calle no toca los pines.
+  const redibujar = ({ forzar }: { forzar: boolean }) => {
+    const grupos = gruposDe({ mapa, marcadores });
+    const firma = firmaDeGrupos(grupos);
+    if (!forzar && firma === firmaDibujada) return;
+    firmaDibujada = firma;
+    const datos = { leaflet, mapa, capa, marcadores, onSeleccion };
+    pines = dibujarPines(datos, grupos);
     seleccionarPin(pines, elegida);
   };
-  mapa.on("zoomend", redibujar);
+  mapa.on("zoomend", () => redibujar({ forzar: false }));
 
   return {
     mapa,
     dibujar(nuevos) {
       marcadores = nuevos;
-      redibujar();
+      redibujar({ forzar: true });
     },
     elegir(clave, { acercar }) {
       elegida = clave;

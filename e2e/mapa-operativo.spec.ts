@@ -188,7 +188,11 @@ const pliegueDeFiltros = (page: Page) =>
     has: page.locator("summary", { hasText: "Filtros" }),
   });
 const pliegueDeLeyenda = (page: Page) =>
-  page.getByRole("region", { name: "Leyenda del mapa" }).locator("details");
+  page
+    .getByRole("region", { name: "Leyenda del mapa" })
+    // El primero es el pliegue de la leyenda; adentro va «Cómo leer un pin».
+    .locator("details")
+    .first();
 
 /**
  * S2: en el telefono -y sin JavaScript en cualquier ancho- los filtros
@@ -426,7 +430,7 @@ test("mapa operativo publica la leyenda dentro del mapa, con sus conteos", async
   await expect(porEstado).toContainText(/Recibido\s*1/);
   await expect(porEstado).toContainText(/Planificada\s*2/);
   // El total de la cabecera plegable es el de hechos, no el de pines.
-  await expect(leyenda.locator("summary")).toContainText("3 hechos");
+  await expect(leyenda.locator("summary").first()).toContainText("3 hechos");
 
   // La leyenda flota sobre los tiles. Medido en Chromium: con la capa sin
   // `z-index` los panes de Leaflet (400) la tapan, y `elementFromPoint` igual
