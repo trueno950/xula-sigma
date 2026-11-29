@@ -26,6 +26,12 @@ const PRESENTACION: Record<
   error: { Icono: XCircle, clases: "bg-senial-error-suave text-senial-error" },
 };
 
+/**
+ * El icono de cada tono, para quien marca un estado fuera de la pastilla -el
+ * historial de un reporte- y tiene que repetir el mismo que ve en la insignia.
+ */
+export const iconoDeTono = (tono: TonoDeInsignia) => PRESENTACION[tono].Icono;
+
 type Props = {
   tono: TonoDeInsignia;
   /** La palabra del estado, ya en español: la insignia no la traduce. */
