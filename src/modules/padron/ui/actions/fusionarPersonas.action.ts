@@ -7,7 +7,11 @@ import { contextoActual } from "@/shared/auth";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
 import { datosSegurosDeError } from "@/shared/lib/registroDeError";
 import { fusionarPersonas } from "../../composicion";
-import { comoPersonaId } from "../../domain";
+import {
+  CurpsDistintasError,
+  comoPersonaId,
+  PersonaDadaDeBajaError,
+} from "../../domain";
 
 /**
  * Mismo reparto que `altaDePersonaAction`: esta accion valida la forma del
@@ -47,6 +51,8 @@ const redirigirConError = (personaId: string | null, mensaje: string): never =>
 const mensajeDeError = (error: unknown): string => {
   if (error instanceof NoAutorizadoError) return error.message;
   if (error instanceof NoEncontradoError) return error.message;
+  if (error instanceof PersonaDadaDeBajaError) return error.message;
+  if (error instanceof CurpsDistintasError) return error.message;
 
   console.error("[padron] fusion fallo", datosSegurosDeError(error));
 

@@ -44,6 +44,7 @@ describe("fusionarPersonas", () => {
     listar: vi.fn(),
     buscar: vi.fn(),
     fusionar: vi.fn(),
+    trasladarCurp: vi.fn(),
     identidadesDe: vi.fn(),
   };
 
@@ -69,7 +70,7 @@ describe("fusionarPersonas", () => {
   });
 
   it("rechaza con NoEncontradoError cuando la perdedora no existe o es de otro tenant", async () => {
-    vi.mocked(repositorio.buscarPorId).mockResolvedValue(null);
+    vi.mocked(repositorio.bloquearPorId).mockResolvedValue(null);
     const fusionarPersonas = crearFusionarPersonas(repositorio);
 
     await expect(
@@ -85,7 +86,7 @@ describe("fusionarPersonas", () => {
   });
 
   it("rechaza con NoEncontradoError cuando la ganadora no existe o es de otro tenant", async () => {
-    vi.mocked(repositorio.buscarPorId).mockImplementation(async (_tx, id) =>
+    vi.mocked(repositorio.bloquearPorId).mockImplementation(async (_tx, id) =>
       id === ("persona-1" as PersonaId) ? personaCon("persona-1") : null,
     );
     const fusionarPersonas = crearFusionarPersonas(repositorio);
@@ -103,7 +104,7 @@ describe("fusionarPersonas", () => {
   });
 
   it("auto-fusion (los dos ids resuelven al mismo terminal) no-opera", async () => {
-    vi.mocked(repositorio.buscarPorId).mockResolvedValue(
+    vi.mocked(repositorio.bloquearPorId).mockResolvedValue(
       personaCon("persona-1"),
     );
     const fusionarPersonas = crearFusionarPersonas(repositorio);
@@ -119,7 +120,7 @@ describe("fusionarPersonas", () => {
   });
 
   it("con permiso fusiona sobre los terminales resueltos y registra FUSIONAR_PERSONA", async () => {
-    vi.mocked(repositorio.buscarPorId).mockImplementation(async (_tx, id) =>
+    vi.mocked(repositorio.bloquearPorId).mockImplementation(async (_tx, id) =>
       id === ("persona-1" as PersonaId)
         ? personaCon("terminal-perdedora")
         : personaCon("terminal-ganadora"),

@@ -387,7 +387,9 @@ Notas que no caben en la tabla, una por fila que las necesita:
   `<form action={...}>` sin `"use client"` en ningún componente de por
   medio, y `redirect(\`/padron/[id]?pestana=administrar&error=...\`)`
   redacta con la misma lista blanca (`NoAutorizadoError`,
-  `NoEncontradoError`). Desde T4 de `padron-ux` (S12) el error y el éxito
+  `NoEncontradoError`, `PersonaDadaDeBajaError` -una de las dos esta de baja-
+  y `CurpsDistintasError` -las dos tienen CURP y no coinciden-, S4 y S5 de
+  `persona-de-baja-coherente`). Desde T4 de `padron-ux` (S12) el error y el éxito
   vuelven a la ficha de la ganadora, que es la que se conserva, y no al
   listado: `/padron` no lee `?error=` y descartaba el mensaje.
 - `editarPersonaAction`/`darDeBajaPersonaAction` (`padron-ux`, S9): mismo

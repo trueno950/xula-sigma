@@ -13,7 +13,7 @@ import {
 } from "../domain";
 import { consultaDeBusqueda } from "./coincidenciasDeBusquedaSql";
 import { personas } from "./esquema";
-import { fusionarSql } from "./fusionDePersonasSql";
+import { fusionarSql, trasladarCurpSql } from "./fusionDePersonasSql";
 import {
   aPersonaGuardada,
   columnasDeLectura,
@@ -106,6 +106,7 @@ export const repositorioDePersonasSql: RepositorioDePersonas = {
   // `fusionar` vive en `fusionDePersonasSql.ts` (motivo de la separacion
   // en su comentario de cabecera).
   fusionar: fusionarSql,
+  trasladarCurp: trasladarCurpSql,
 
   async identidadesDe(tx, id): Promise<readonly PersonaId[]> {
     const terminal = terminalDe(id);

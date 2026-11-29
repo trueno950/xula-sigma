@@ -9,3 +9,16 @@ export class PersonaDadaDeBajaError extends Error {
     this.name = "PersonaDadaDeBajaError";
   }
 }
+
+/**
+ * S4 de `persona-de-baja-coherente`: dos personas con CURP distintas no son la
+ * misma, y la fusion no elige cual conservar.
+ */
+export class CurpsDistintasError extends Error {
+  constructor(
+    mensaje = "No se pueden fusionar: las dos personas tienen CURP distintas.",
+  ) {
+    super(mensaje);
+    this.name = "CurpsDistintasError";
+  }
+}

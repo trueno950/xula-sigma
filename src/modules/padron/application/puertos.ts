@@ -181,6 +181,11 @@ export type RepositorioDePersonas = {
     perdedoraId: PersonaId,
     ganadoraId: PersonaId,
   ): Promise<void>;
+  /** La CURP de la perdedora pasa a la ganadora, que no tenia (S4 de `persona-de-baja-coherente`). */
+  trasladarCurp(
+    tx: TransaccionTenant,
+    datos: { de: PersonaId; a: PersonaId; curp: string },
+  ): Promise<void>;
   /**
    * La direccion inversa de `buscarPorId`: no "id cualquiera -> terminal"
    * sino "terminal -> todos los ids que colapsan en el". El invariante de
