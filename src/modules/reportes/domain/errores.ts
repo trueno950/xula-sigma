@@ -24,6 +24,22 @@ export class ReporteCerradoError extends Error {
   }
 }
 
+/**
+ * S3 de `reportes-y-obras-coherentes`: un reporte con obras planificadas o en
+ * ejecucion no se resuelve ni se rechaza. Cerrarlo dejaba la obra viva
+ * colgando de un reporte cerrado, y su cierre ya no podia resolverlo.
+ */
+export class ReporteConObrasAbiertasError extends Error {
+  readonly codigo = "REPORTE_CON_OBRAS_ABIERTAS";
+
+  constructor(
+    mensaje = "El reporte tiene obras sin terminar. Finalícelas o cancélelas antes de cerrarlo.",
+  ) {
+    super(mensaje);
+    this.name = "ReporteConObrasAbiertasError";
+  }
+}
+
 /** `registrarReporte` rechaza un lugar o calle inexistente o de otro tenant. */
 export class UbicacionInvalidaError extends Error {
   readonly codigo = "UBICACION_INVALIDA";

@@ -59,6 +59,7 @@ describe("cambiarEstadoDeReporte, duplicado por folio", () => {
     const cambiarEstado = crearCambiarEstadoDeReporte({
       repositorio,
       movimientos,
+      obras: { contarAbiertas: vi.fn().mockResolvedValue(0) },
     });
 
     await cambiarEstado(

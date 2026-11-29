@@ -7,12 +7,15 @@ import { withTenant } from "@/shared/tenancy/withTenant";
 import {
   DuplicadoSinOriginalError,
   type EstadoDeReporte,
+  esTerminal,
   type MotivoDeRechazo,
+  ReporteConObrasAbiertasError,
   type ReporteId,
   vincularDuplicado,
 } from "../domain";
 import type { RepositorioDeReportes } from "./puertos";
 import type { RegistroDeMovimientos } from "./puertosDeMovimientos";
+import type { ObrasDelReporte } from "./puertosDeObras";
 import { aplicarTransicionConMovimiento } from "./transicionDeReporte";
 import { validarMotivo, validarTransicion } from "./validacionDeCambioDeEstado";
 
@@ -100,6 +103,28 @@ async function confirmarTransicion({
 }
 
 /**
+ * S3 de `reportes-y-obras-coherentes`: resolver o rechazar -tambien como
+ * duplicado- exige que no quede ninguna obra abierta. La fila del reporte ya
+ * esta bloqueada cuando se cuenta (S4): una obra que se programa en el medio
+ * espera a esta transaccion o la hace esperar, y nunca queda abierta bajo un
+ * reporte cerrado.
+ */
+async function exigirSinObrasAbiertas({
+  obras,
+  tx,
+  datos,
+}: {
+  obras: ObrasDelReporte;
+  tx: TransaccionTenant;
+  datos: EntradaDeCambioDeEstado;
+}): Promise<void> {
+  if (!esTerminal(datos.estadoNuevo)) return;
+  if ((await obras.contarAbiertas(tx, datos.id)) > 0) {
+    throw new ReporteConObrasAbiertasError();
+  }
+}
+
+/**
  * `cambiarEstadoDeReporte`: el orden exacto de design.md seccion 12.
  *
  * No hay caso de uso "marcar duplicado": el vinculo es un parametro mas de
@@ -109,12 +134,14 @@ async function confirmarTransicion({
 export function crearCambiarEstadoDeReporte({
   repositorio,
   movimientos,
+  obras,
 }: {
   repositorio: Pick<
     RepositorioDeReportes,
     "buscarPorId" | "candidatoAOriginalPorFolio" | "aplicarTransicion"
   >;
   movimientos: Pick<RegistroDeMovimientos, "agregar">;
+  obras: ObrasDelReporte;
 }) {
   return async function cambiarEstadoDeReporte(
     datos: EntradaDeCambioDeEstado,
@@ -125,11 +152,14 @@ export function crearCambiarEstadoDeReporte({
     }
 
     await withTenant(contexto.ayuntamientoId, async (tx) => {
-      const actual = await repositorio.buscarPorId(tx, datos.id);
+      const actual = await repositorio.buscarPorId(tx, datos.id, {
+        bloquear: true,
+      });
       if (!actual) throw new NoEncontradoError();
 
       validarTransicion(actual, datos.estadoNuevo);
       validarMotivo(datos.estadoNuevo, datos.motivoDeRechazo);
+      await exigirSinObrasAbiertas({ obras, tx, datos });
       const original = await resolverOriginal({
         repositorio,
         tx,

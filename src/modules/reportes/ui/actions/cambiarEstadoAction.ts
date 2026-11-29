@@ -20,6 +20,7 @@ import {
   MOTIVOS_DE_RECHAZO,
   normalizarFolio,
   ReporteCerradoError,
+  ReporteConObrasAbiertasError,
   TransicionInvalidaError,
 } from "../../domain";
 
@@ -54,6 +55,7 @@ const mensajeDeError = (error: unknown): string => {
   if (error instanceof NoAutorizadoError) return error.message;
   if (error instanceof NoEncontradoError) return "Ese reporte no existe.";
   if (error instanceof ReporteCerradoError) return error.message;
+  if (error instanceof ReporteConObrasAbiertasError) return error.message;
   if (error instanceof TransicionInvalidaError) return error.message;
   if (error instanceof DuplicadoSinOriginalError) return error.message;
   if (error instanceof DuplicadoDeSiMismoError) return error.message;

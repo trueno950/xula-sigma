@@ -85,6 +85,7 @@ describe("cambiarEstadoDeReporte publica el estado", () => {
   const cambiarEstado = crearCambiarEstadoDeReporte({
     repositorio,
     movimientos,
+    obras: { contarAbiertas: vi.fn().mockResolvedValue(0) },
   });
   const entrada = {
     id: reporteId,

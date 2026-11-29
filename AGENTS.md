@@ -463,7 +463,9 @@ Notas que no caben en la tabla, una por fila que las necesita:
   propio `<form>`. `cambiarEstadoAction` redacta `NoAutorizadoError`,
   `NoEncontradoError`, `ReporteCerradoError`, `TransicionInvalidaError`,
   `DuplicadoSinOriginalError` y `DuplicadoDeSiMismoError` -el vinculo de
-  duplicado, decision 14 de `reportes-ciudadanos`-; `asignarAreaAction`
+  duplicado, decision 14 de `reportes-ciudadanos`- y
+  `ReporteConObrasAbiertasError` -resolver o rechazar un reporte con obras
+  planificadas o en ejecucion, S3 de `reportes-y-obras-coherentes`-; `asignarAreaAction`
   redacta `NoAutorizadoError`, `NoEncontradoError` y `ReporteCerradoError`.
 - `corregirIntervencionAction` (`intervenciones`, rebanada 1): mismo motivo
   que `cambiarEstadoAction` —la de `reportes`, que es otra acción con el

@@ -85,7 +85,11 @@ describe("cambiarEstadoDeReporte — rechazos previos al repositorio", () => {
   });
 
   const cambiarEstadoDeReporte = () =>
-    crearCambiarEstadoDeReporte({ repositorio, movimientos });
+    crearCambiarEstadoDeReporte({
+      repositorio,
+      movimientos,
+      obras: { contarAbiertas: vi.fn().mockResolvedValue(0) },
+    });
 
   const entradaBase = {
     id: reporteId,

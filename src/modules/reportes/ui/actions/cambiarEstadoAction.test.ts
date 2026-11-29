@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NoAutorizadoError } from "@/shared/lib/errores";
+import { ReporteConObrasAbiertasError } from "../../domain";
 
 /**
  * `AccionesDeReporte` oculta cada boton de transicion si
@@ -63,5 +64,28 @@ describe("cambiarEstadoAction: el boton oculto no reemplaza la guarda", () => {
     const destino = redirectMock.mock.calls[0]?.[0] as string;
     expect(destino).toContain(`/reportes/detalle/${REPORTE_ID}`);
     expect(destino).toContain("error=");
+  });
+});
+
+describe("cambiarEstadoAction: reporte con obras abiertas (S3 de reportes-y-obras-coherentes)", () => {
+  it("vuelve al detalle con el mensaje que pide terminar las obras", async () => {
+    cambiarEstadoDeReporteMock.mockRejectedValue(
+      new ReporteConObrasAbiertasError(),
+    );
+
+    await expect(
+      cambiarEstadoAction(
+        formDataDe({ id: REPORTE_ID, estadoNuevo: "RESUELTO" }),
+      ),
+    ).rejects.toThrow("NEXT_REDIRECT");
+
+    const destino = new URL(
+      redirectMock.mock.calls[0]?.[0] as string,
+      "http://x",
+    );
+    expect(destino.pathname).toBe(`/reportes/detalle/${REPORTE_ID}`);
+    expect(destino.searchParams.get("error")).toBe(
+      "El reporte tiene obras sin terminar. Finalícelas o cancélelas antes de cerrarlo.",
+    );
   });
 });

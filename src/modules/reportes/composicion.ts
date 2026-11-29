@@ -25,6 +25,7 @@ import {
   crearLectorDeReportantesPorPadron,
   crearLectorDeUbicacionesPorTerritorio,
   lectorDeReportesDeMapaSql,
+  obrasAbiertasDeReporteSql,
   registroDeMovimientosSql,
   repositorioDeConfiguracionDeReportesSql,
   repositorioDeReportesSql,
@@ -80,6 +81,7 @@ export const contarReportes = crearContarReportes(repositorioDeReportesSql);
 export const cambiarEstadoDeReporte = crearCambiarEstadoDeReporte({
   repositorio: repositorioDeReportesSql,
   movimientos: registroDeMovimientosSql,
+  obras: obrasAbiertasDeReporteSql,
 });
 export const asignarAreaDeReporte = crearAsignarAreaDeReporte({
   repositorio: repositorioDeReportesSql,
