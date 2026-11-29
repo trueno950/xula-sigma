@@ -85,4 +85,9 @@ export type RepositorioDeIntervenciones = {
     tx: TransaccionTenant,
     calleId: string,
   ): Promise<readonly IntervencionParaHistorial[]>;
+  /** El estado de cada obra ligada al reporte, la que se esta moviendo incluida. */
+  estadosDeObrasDelReporte(
+    tx: TransaccionTenant,
+    reporteId: string,
+  ): Promise<readonly EstadoDeIntervencion[]>;
 };

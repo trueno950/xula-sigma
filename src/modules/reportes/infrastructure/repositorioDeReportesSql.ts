@@ -49,8 +49,11 @@ export const repositorioDeReportesSql: Pick<
     await tx.insert(reportes).values(datos);
   },
 
-  async buscarPorId(tx, id) {
-    const [fila] = await tx.select().from(reportes).where(eq(reportes.id, id));
+  async buscarPorId(tx, id, opciones) {
+    const consulta = tx.select().from(reportes).where(eq(reportes.id, id));
+    const [fila] = opciones?.bloquear
+      ? await consulta.for("update")
+      : await consulta;
 
     return fila ? aReporteGuardado(fila) : null;
   },

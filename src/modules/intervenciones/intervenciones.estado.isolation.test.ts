@@ -140,6 +140,8 @@ describe("estado de intervenciones", () => {
         return actual;
       },
       aplicarTransicion: repositorioDeIntervencionesSql.aplicarTransicion,
+      estadosDeObrasDelReporte:
+        repositorioDeIntervencionesSql.estadosDeObrasDelReporte,
     };
     const cambiarEstadoObsoleto = crearCambiarEstadoDeIntervencion({
       repositorio: repositorioConCarrera,

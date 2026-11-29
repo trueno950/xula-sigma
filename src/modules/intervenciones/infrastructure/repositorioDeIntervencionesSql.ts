@@ -62,6 +62,15 @@ export const repositorioDeIntervencionesSql: RepositorioDeIntervenciones = {
     return true;
   },
 
+  async estadosDeObrasDelReporte(tx, reporteId) {
+    const filas = await tx
+      .select({ estado: intervenciones.estado })
+      .from(intervenciones)
+      .where(eq(intervenciones.reporteId, reporteId));
+
+    return filas.map((fila) => fila.estado);
+  },
+
   async aplicarTransicion(tx, datos) {
     const filas = await tx
       .update(intervenciones)

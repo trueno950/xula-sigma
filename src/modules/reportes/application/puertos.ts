@@ -95,9 +95,16 @@ export type RepositorioDeReportes = {
     tx: TransaccionTenant,
     datos: DatosDeRegistroDeReporte,
   ): Promise<void>;
+  /**
+   * `bloquear` toma la fila con `FOR UPDATE` hasta el fin de la transaccion:
+   * lo piden quienes deciden el estado del reporte mirando sus obras, para
+   * que ninguna obra entre o termine entre la lectura y la escritura (S4 de
+   * `reportes-y-obras-coherentes`).
+   */
   buscarPorId(
     tx: TransaccionTenant,
     id: ReporteId,
+    opciones?: { bloquear: boolean },
   ): Promise<ReporteGuardado | null>;
   /** `folio` es el impreso: el unico identificador que el operador ve y teclea. */
   candidatoAOriginalPorFolio(
