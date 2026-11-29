@@ -39,9 +39,7 @@ vi.mock("@/modules/reportes", async (importOriginal) => ({
 }));
 vi.mock("@/modules/intervenciones", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/modules/intervenciones")>()),
-  ProgramarObra: ({ obras }: { obras?: readonly unknown[] }) => (
-    <div data-obras={obras?.length ?? 0}>formulario de programar obra</div>
-  ),
+  ProgramarObra: () => <div>formulario de programar obra</div>,
   obrasDeReporte: obrasDeReporteMock,
 }));
 

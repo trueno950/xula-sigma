@@ -527,8 +527,9 @@ Notas que no caben en la tabla, una por fila que las necesita:
   al detalle del reporte con `?obra=`, el id que devolvio el caso de uso y
   nunca uno del formulario; la pagina confirma con un `Aviso` y «Ver la
   obra» solo si ese id esta entre las obras que ya leyo bajo RLS para ese
-  reporte (S16 de `intervenciones-ux`), y el formulario muestra arriba las
-  obras que el reporte ya tiene sin dejar de ofrecer una nueva. El
+  reporte (S16 de `intervenciones-ux`). Las obras que el reporte ya tiene
+  las lista el detalle arriba del panel, y el formulario sigue ofreciendo
+  una nueva (S5 de `reportes-y-obras-coherentes`). El
   formulario dice que la fecha sera hoy y que el lugar se copia del reporte
   (S17). Si el `reporteId` del formulario no es un uuid valido no hay
   detalle al que volver y el error va a `/reportes`.
