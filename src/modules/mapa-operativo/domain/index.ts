@@ -6,6 +6,7 @@ export * from "./iconos";
 export * from "./leyenda";
 export * from "./mapaOperativo";
 export * from "./panelDeCalles";
+export * from "./porciones";
 export * from "./recursoDeMapa";
 export * from "./sinUbicar";
 export * from "./tonoDeEstado";

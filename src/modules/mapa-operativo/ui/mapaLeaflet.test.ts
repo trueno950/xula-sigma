@@ -89,11 +89,11 @@ describe("prepararMapaOperativo: iconos, colores y agrupacion", () => {
     );
   });
 
-  it("el pin del grupo lleva el numero de su fila, no el conteo de hechos", () => {
+  it("el pin del grupo lleva el numero de su fila y, aparte, el total de hechos", () => {
     const [icono] = iconosDe(montarMapa({ marcadores: [GRUPO] }));
 
     expect(icono).toContain('data-orden="1"');
-    expect(icono).not.toContain("data-hechos");
+    expect(icono).toContain('data-hechos="2"');
   });
 
   it("la ventana del grupo dice cuantos hechos lleva la calle", () => {

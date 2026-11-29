@@ -8,8 +8,10 @@ import {
   type HechoEnMarcador,
   iconoDe,
   type MarcadorDeMapa,
+  porcionesDeEstado,
   predominante,
   type RazonDeCoberturaFaltante,
+  tieneVariosTipos,
 } from "../domain";
 import type { Hecho } from "./filtrarHechos";
 import type { CalleParaMapaOperativo } from "./puertos";
@@ -61,14 +63,15 @@ function marcadorDe(
   { orden, puntos, territorioDeLugar }: DatosDelMarcador,
 ): MarcadorDeMapa {
   const visibles = hechos.map(hechoEnMarcador);
+  const iconos = visibles.map((hecho) => hecho.icono);
+  const colores = visibles.map((hecho) => hecho.color);
   return {
     clave: calleId,
     punto,
     hechos: visibles,
-    icono: predominante(visibles.map((hecho) => hecho.icono)) ?? "OTRO",
-    color:
-      predominante(visibles.map((hecho) => hecho.color)) ??
-      COLOR_DE_ESTADO_DESCONOCIDO,
+    icono: tieneVariosTipos(iconos) ? "VARIOS" : (iconos[0] ?? "OTRO"),
+    color: predominante(colores) ?? COLOR_DE_ESTADO_DESCONOCIDO,
+    porciones: porcionesDeEstado(colores),
     orden,
     calleNombre: puntos.get(calleId)?.nombre ?? "",
     territorioNombre:

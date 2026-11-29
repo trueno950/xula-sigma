@@ -15,11 +15,18 @@ export const CLAVES_DE_ICONO = [
   "MEJORA",
   "MANTENIMIENTO",
   "OTRO",
+  /**
+   * El pin de una calle con hechos de mas de un tipo (S7). Ningun tipo cae
+   * aca: lo pone el marcador, nunca `iconoDe`.
+   */
+  "VARIOS",
 ] as const;
 
 export type ClaveDeIcono = (typeof CLAVES_DE_ICONO)[number];
 
-const ICONO_POR_TIPO: Readonly<Record<string, ClaveDeIcono>> = {
+const ICONO_POR_TIPO: Readonly<
+  Record<string, Exclude<ClaveDeIcono, "VARIOS">>
+> = {
   BACHE: "BACHE",
   ALUMBRADO: "ALUMBRADO",
   FUGA: "FUGA",

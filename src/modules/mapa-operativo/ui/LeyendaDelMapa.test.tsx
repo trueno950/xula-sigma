@@ -63,6 +63,17 @@ describe("LeyendaDelMapa", () => {
     expect(textoPlano(html)).not.toContain("Atrasados");
   });
 
+  it("explica como se lee un pin con varios hechos (S5-S8)", () => {
+    const texto = textoPlano(
+      renderToStaticMarkup(<LeyendaDelMapa leyenda={LEYENDA} />),
+    );
+
+    expect(texto).toContain("Número negro: su fila en el panel");
+    expect(texto).toContain("Número blanco: hechos en la calle");
+    expect(texto).toContain("Aro de colores: los estados de la calle");
+    expect(texto).toContain("Marca de obra: hay reportes y obras");
+  });
+
   it("no dibuja una leyenda vacia", () => {
     const html = renderToStaticMarkup(
       <LeyendaDelMapa

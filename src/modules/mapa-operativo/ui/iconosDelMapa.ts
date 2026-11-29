@@ -34,6 +34,7 @@ export const TRAZOS_DE_ICONO: Readonly<
     "M14.2 2.6a5.2 5.2 0 0 0-4.7 7.2L3.4 15.9l4.7 4.7 6.1-6.1a5.2 5.2 0 0 0 7.2-4.7l-3.3 3.3-4.7-4.7z",
   ],
   OTRO: ["M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z"],
+  VARIOS: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"],
 };
 
 /**
@@ -41,8 +42,8 @@ export const TRAZOS_DE_ICONO: Readonly<
  * pin, que es quien lleva el color del estado: el icono dice que es y el
  * color dice como esta.
  */
-export const svgDeIcono = (clave: ClaveDeIcono): string =>
-  `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">${TRAZOS_DE_ICONO[
+export const svgDeIcono = (clave: ClaveDeIcono, tamano = 18): string =>
+  `<svg viewBox="0 0 24 24" width="${tamano}" height="${tamano}" fill="currentColor" aria-hidden="true" focusable="false">${TRAZOS_DE_ICONO[
     clave
   ]
     .map((trazo) => `<path d="${trazo}"/>`)
