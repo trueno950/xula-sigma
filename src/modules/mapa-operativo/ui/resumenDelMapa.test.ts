@@ -10,6 +10,31 @@ import {
 
 const MOTUL = { id: "raiz-1", nombre: "Motul" };
 
+describe("chipsDeFiltro: capas (S11)", () => {
+  it("cada capa puesta tiene su chip, y quitarlo conserva lo demas", () => {
+    const chips = chipsDeFiltro(
+      { tipo: "BACHE", recurso: "REPORTE", soloAtrasados: true },
+      MOTUL,
+    );
+
+    expect(chips.map((chip) => chip.etiqueta)).toEqual([
+      "Tipo: Bache",
+      "Mostrar: Solo reportes",
+      "Solo atrasados",
+    ]);
+    expect(chips[1]?.hrefQuitar).toBe("/mapa-operativo?tipo=BACHE&atrasados=1");
+    expect(chips[2]?.hrefQuitar).toBe(
+      "/mapa-operativo?tipo=BACHE&recurso=REPORTE",
+    );
+  });
+
+  it("«Solo obras» se nombra asi", () => {
+    expect(
+      chipsDeFiltro({ recurso: "INTERVENCION" }, MOTUL).map((c) => c.etiqueta),
+    ).toEqual(["Mostrar: Solo obras"]);
+  });
+});
+
 describe("chipsDeFiltro (S1)", () => {
   it("nombra cada filtro puesto con su etiqueta legible, no con su codigo", () => {
     const chips = chipsDeFiltro(

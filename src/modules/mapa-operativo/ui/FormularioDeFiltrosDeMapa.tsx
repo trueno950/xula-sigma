@@ -1,15 +1,17 @@
-import { Boton, CampoDeLista } from "@/shared/ui";
+import { ANILLO_DE_FOCO, Boton, CampoDeLista } from "@/shared/ui";
 import type { FiltrosDeMapa } from "../application";
 import {
   AREAS_PARA_FILTRO,
   ESTADOS_DE_INTERVENCION_PARA_FILTRO,
   ESTADOS_DE_REPORTE_PARA_FILTRO,
   etiquetaDeFiltro,
+  RECURSOS_DE_MAPA,
   type TerritorioDeMapa,
   TIPOS_DE_INTERVENCION_PARA_FILTRO,
   TIPOS_DE_REPORTE_PARA_FILTRO,
 } from "../domain";
 import { PliegueDeFiltros } from "./PliegueDeFiltros";
+import { ETIQUETA_DE_RECURSO } from "./resumenDelMapa";
 
 const opcionesDeCatalogo = (valores: readonly string[]) =>
   valores.map((valor) => ({ valor, etiqueta: etiquetaDeFiltro(valor) }));
@@ -17,7 +19,7 @@ const combinar = (...listas: readonly (readonly string[])[]) =>
   Array.from(new Set(listas.flat()));
 
 const CAMPOS =
-  "grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end";
+  "grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto_auto] lg:items-end";
 
 type Props = FiltrosDeMapa & {
   territorios: readonly TerritorioDeMapa[];
@@ -27,7 +29,9 @@ type Props = FiltrosDeMapa & {
 
 /**
  * `<form method="get">` nativo, mismo criterio que `FiltrosDeReportes`: un
- * solo submit manda tipo/estado/area/lugar a la vez, sin JavaScript. `tipo` y
+ * solo submit manda tipo/estado/area/lugar y las dos capas de S11 a la vez,
+ * sin JavaScript. Una casilla sin marcar no viaja: `?atrasados=` solo existe
+ * cuando esta puesta. `tipo` y
  * `estado` combinan el vocabulario de los dos recursos -el mapa decide a cual
  * aplica cada valor, no este formulario-. `lugar` va en el mismo formulario a
  * proposito: si viajara aparte, filtrar por tipo borraria el territorio
@@ -43,6 +47,8 @@ export function FormularioDeFiltrosDeMapa({
   estado,
   area,
   lugar,
+  recurso,
+  soloAtrasados,
   territorios,
   activos,
 }: Props) {
@@ -98,6 +104,28 @@ export function FormularioDeFiltrosDeMapa({
           defaultValue={area ?? ""}
           opciones={opcionesDeCatalogo(AREAS_PARA_FILTRO)}
         />
+        <CampoDeLista
+          id="filtro-recurso"
+          name="recurso"
+          etiqueta="Mostrar"
+          marcador="Todo"
+          opcional
+          defaultValue={recurso ?? ""}
+          opciones={RECURSOS_DE_MAPA.map((valor) => ({
+            valor,
+            etiqueta: ETIQUETA_DE_RECURSO[valor],
+          }))}
+        />
+        <label className="flex min-h-11 items-center gap-2.5 text-[15px] text-caliza-tinta">
+          <input
+            type="checkbox"
+            name="atrasados"
+            value="1"
+            defaultChecked={soloAtrasados ?? false}
+            className={`size-5 shrink-0 accent-senial-error ${ANILLO_DE_FOCO}`}
+          />
+          <span>Solo atrasados</span>
+        </label>
         <Boton type="submit" variante="secundaria">
           Filtrar
         </Boton>

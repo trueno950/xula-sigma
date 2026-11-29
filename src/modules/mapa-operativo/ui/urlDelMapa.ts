@@ -1,4 +1,4 @@
-import type { PanelDeCalles } from "../domain";
+import type { PanelDeCalles, RecursoDeMapa } from "../domain";
 
 /** La ruta de la pantalla; `?panel=` y los filtros se agregan uno por uno. */
 export const RUTA_DEL_MAPA = "/mapa-operativo";
@@ -8,6 +8,8 @@ export type ParametrosDelMapa = {
   estado?: string | undefined;
   area?: string | undefined;
   lugar?: string | undefined;
+  recurso?: RecursoDeMapa | undefined;
+  soloAtrasados?: boolean | undefined;
 };
 
 /**
@@ -21,10 +23,11 @@ export const hrefDelMapa = (
   panel?: PanelDeCalles,
 ): string => {
   const parametros = new URLSearchParams();
-  for (const clave of ["lugar", "tipo", "estado", "area"] as const) {
+  for (const clave of ["lugar", "tipo", "estado", "area", "recurso"] as const) {
     const valor = filtros[clave];
     if (valor) parametros.set(clave, valor);
   }
+  if (filtros.soloAtrasados) parametros.set("atrasados", "1");
   if (panel) parametros.set("panel", panel);
   const cadena = parametros.toString();
   return cadena === "" ? RUTA_DEL_MAPA : `${RUTA_DEL_MAPA}?${cadena}`;
