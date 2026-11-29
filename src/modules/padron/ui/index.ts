@@ -3,6 +3,7 @@
  * `superficiePublica.test.ts`.
  */
 export * from "./AdministrarPersona";
+export * from "./AvisoDePersonaDeBaja";
 export * from "./BuscadorDePersonas";
 export * from "./CorregirDatos";
 export * from "./FichaDePersona";

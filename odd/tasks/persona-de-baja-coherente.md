@@ -17,8 +17,8 @@ integration contra Postgres) y Playwright.
 ## Tasks
 
 - [x] **T1** (S1, S3 idempotencia) la baja cierra la residencia — inline — commit: `4292566`
-- [x] **T2** (S2, S6 baja y mudanza) mudanza rechaza persona de baja, lock de persona — inline — commit: ver L7
-- [ ] **T3** (S3) ficha de persona de baja — inline
+- [x] **T2** (S2, S6 baja y mudanza) mudanza rechaza persona de baja, lock de persona — inline — commit: `bd33403`
+- [x] **T3** (S3) ficha de persona de baja — inline — commit: ver L9
 - [ ] **T4** (S4, S5) fusión coherente — inline
 - [ ] **T5** (S6) bloqueo de la fila de persona — inline
 - [ ] **T6** E2E y suite completa — inline
@@ -32,3 +32,5 @@ integration contra Postgres) y Playwright.
 - **L5** (2026-11-29) — L4 contradecía la decisión de producto del padrón (Engram `architecture/padron-decisiones-producto`): `padron` no escribe en tablas de otros módulos. Nueva ruta: `padron` expone `bajaDePersonaEnTransaccion(tx, …)` y `territorio` -que ya depende de `padron`- orquesta `darDeBajaPersonaDelPadron`: baja + `cerrarAbiertas` en un solo `withTenant`. El formulario y su acción pasan a `territorio/ui` y la ficha los recibe como slot de `AdministrarPersona`. Fuera de alcance: reportante en el detalle del reporte (la UI no lo captura), listado de constancias por persona.
 - **L6** (2026-11-29) — T1: RED de integración (S1 x2, S3); mutación sin `cerrarAbiertas` hace fallar los dos de S1. `fechaCivilEnMerida` nueva en `shared/lib/fecha` (la residencia guarda fecha civil). Unit de padrón/territorio/ficha 1158 en verde, `pnpm reglas` y dependency-cruiser en verde.
 - **L7** (2026-11-29) — T2: la mudanza lee y bloquea a la persona dentro de su transacción (`PersonasParaEscribir` → `personaParaEscribirEnTransaccion` de `padron`), antes que el domicilio; la baja usa el mismo `bloquearPorId`. Lock `FOR NO KEY UPDATE`, no `FOR UPDATE`: con `FOR UPDATE` la mudanza esperaba al `KEY SHARE` que toma cualquier INSERT por `residencias_persona_tenant_fk` (visto en `pg_stat_activity`), y cambiaba el desenlace de `mudanzas.concurrencia`. RED de integración de S2 y del borde de la acción. Unit + integración de padrón/territorio en verde (278 integración), `pnpm check` en verde.
+- **L8** (2026-11-29) — Revisión RDD de `main..bd33403` (lineage `review-136e7cb6cf394484`, lentes resilience y reliability): aprobada y acusada, autoridad quemada. Advertencias no bloqueantes: (1) la baja con identidades fusionadas sin prueba → agregada y verificada por mutación; (2) carrera baja vs mudanza sin prueba → T5; (3)/(4) personas dadas de baja antes de este cambio conservan la residencia abierta y la segunda baja ya no la cierra → pendiente de decisión del usuario (backfill).
+- **L9** (2026-11-29) — T3: la ficha de una persona de baja muestra `AvisoDePersonaDeBaja` con la fecha, conserva el historial y no ofrece emitir, mudanza ni «Administrar» (`puedeActuar` falso con `bajaEn`). RED de página observado (2 tests).

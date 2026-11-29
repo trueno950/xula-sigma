@@ -2,6 +2,7 @@ import { and, inArray, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   altaDePersona,
+  fusionarPersonas,
   PersonaDadaDeBajaError,
   personaPorId,
 } from "@/modules/padron";
@@ -105,6 +106,23 @@ describe("S1: dar de baja a una persona cierra su residencia", () => {
     await expect(
       darDeBajaDomicilio(domicilioId, contextoDe()),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe("S1 con una fusion de por medio", () => {
+  it("cierra tambien la residencia que la perdedora conservaba abierta", async () => {
+    const perdedora = await vecinaEn("Calle Perdedora De Baja");
+    const ganadora = await vecinaEn("Calle Ganadora De Baja");
+    await fusionarPersonas(
+      perdedora.personaId,
+      ganadora.personaId,
+      contextoDe(),
+    );
+
+    await darDeBajaPersonaDelPadron(perdedora.personaId, contextoDe());
+
+    await expect(abiertasDe(perdedora.personaId)).resolves.toEqual([]);
+    await expect(abiertasDe(ganadora.personaId)).resolves.toEqual([]);
   });
 });
 
