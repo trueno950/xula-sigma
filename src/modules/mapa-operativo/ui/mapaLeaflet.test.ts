@@ -6,7 +6,7 @@ import {
   marcadorDe,
 } from "./mapaDePrueba";
 import { LIMITES_DE_YUCATAN } from "./mapaLeaflet";
-import { MARCADOR, montarMapa } from "./mapaLeafletDePrueba";
+import { iconosDe, MARCADOR, montarMapa } from "./mapaLeafletDePrueba";
 
 const GRUPO = marcadorDe([HECHO_DE_REPORTE, HECHO_DE_INTERVENCION], {
   orden: 1,
@@ -81,29 +81,19 @@ describe("prepararMapaOperativo: vista bloqueada al territorio", () => {
 
 describe("prepararMapaOperativo: iconos, colores y agrupacion", () => {
   it("dibuja cada marcador como divIcon con el color que decidio el servidor", () => {
-    const { leaflet } = montarMapa();
+    const montaje = montarMapa();
 
-    expect(leaflet.marker).toHaveBeenCalledTimes(1);
-    expect(leaflet.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({
-        html: expect.stringContaining(`background:${HECHO_DE_REPORTE.color}`),
-      }),
+    expect(montaje.leaflet.marker).toHaveBeenCalledTimes(1);
+    expect(iconosDe(montaje)[0]).toContain(
+      `background:${HECHO_DE_REPORTE.color}`,
     );
   });
 
   it("el pin del grupo lleva el numero de su fila, no el conteo de hechos", () => {
-    const { leaflet } = montarMapa({ marcadores: [GRUPO] });
+    const [icono] = iconosDe(montarMapa({ marcadores: [GRUPO] }));
 
-    expect(leaflet.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({
-        html: expect.stringContaining('data-orden="1"'),
-      }),
-    );
-    expect(leaflet.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({
-        html: expect.not.stringContaining("data-hechos"),
-      }),
-    );
+    expect(icono).toContain('data-orden="1"');
+    expect(icono).not.toContain("data-hechos");
   });
 
   it("la ventana del grupo dice cuantos hechos lleva la calle", () => {

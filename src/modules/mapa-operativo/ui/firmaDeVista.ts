@@ -25,3 +25,11 @@ export function firmaDeVista({
 }): string {
   return JSON.stringify([caja, marcadores]);
 }
+
+/**
+ * Huella de la vista sola (S1): el mapa se arma de nuevo solo cuando cambia
+ * el territorio. Un reporte nuevo cambia `firmaDeVista` y redibuja los pines,
+ * pero no esta, asi que el zoom y el centro de la persona se quedan.
+ */
+export const firmaDeCaja = (caja: CajaDeMapa | null): string =>
+  JSON.stringify(caja);

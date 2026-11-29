@@ -5,14 +5,17 @@ import {
   HECHO_DE_REPORTE,
   marcadorDe,
 } from "./mapaDePrueba";
-import { seleccionarPin } from "./mapaLeaflet";
-import { elementosDe, montarMapa } from "./mapaLeafletDePrueba";
+import { ZOOM_DE_CALLE } from "./mapaLeaflet";
+import { elementosDe, iconosDe, montarMapa } from "./mapaLeafletDePrueba";
 
 /**
  * S5: la fila y su marcador estan ligados por el numero de orden y por un
  * atributo que el E2E puede leer. El pin elegido se marca con `data-elegida` y
  * abre su ventana; los demas la cierran. Un test no puede afirmar un contorno,
  * pero si un atributo.
+ *
+ * Se monta al zoom de calle para que la agrupacion por cercania (S9) no junte
+ * los dos pines: aca se prueba la liga, no la burbuja.
  */
 const PIN = marcadorDe([HECHO_DE_REPORTE], { clave: "calle-1", orden: 1 });
 const OTRO = marcadorDe([HECHO_DE_INTERVENCION], {
@@ -21,28 +24,21 @@ const OTRO = marcadorDe([HECHO_DE_INTERVENCION], {
   punto: { latitud: 21, longitud: -89.5 },
 });
 
-const preparar = () => montarMapa({ marcadores: [PIN, OTRO] });
+const preparar = () =>
+  montarMapa({ marcadores: [PIN, OTRO], zoom: ZOOM_DE_CALLE });
 
 describe("prepararMapaOperativo: la fila y su marcador (S5)", () => {
   it("guarda cada pin por la clave de su calle", () => {
-    const { preparado } = preparar();
+    const { control } = preparar();
 
-    expect([...preparado.pines.keys()]).toEqual(["calle-1", "calle-2"]);
+    expect([...control.pines().keys()]).toEqual(["calle-1", "calle-2"]);
   });
 
   it("cada pin lleva el numero de orden que su fila muestra", () => {
-    const { leaflet } = preparar();
+    const iconos = iconosDe(preparar());
 
-    expect(leaflet.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({
-        html: expect.stringContaining('data-orden="1"'),
-      }),
-    );
-    expect(leaflet.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({
-        html: expect.stringContaining('data-orden="2"'),
-      }),
-    );
+    expect(iconos.some((html) => html.includes('data-orden="1"'))).toBe(true);
+    expect(iconos.some((html) => html.includes('data-orden="2"'))).toBe(true);
   });
 
   it("elegir un marcador avisa a la lista con la clave de su calle", () => {
@@ -54,12 +50,12 @@ describe("prepararMapaOperativo: la fila y su marcador (S5)", () => {
   });
 });
 
-describe("seleccionarPin", () => {
+describe("elegir una calle", () => {
   it("marca el pin de la calle elegida y abre su ventana", () => {
     const montaje = preparar();
     const [primero, segundo] = elementosDe(montaje);
 
-    seleccionarPin(montaje.preparado.pines, "calle-2");
+    montaje.control.elegir("calle-2", { acercar: false });
 
     expect(segundo?.dataset.elegida).toBe("1");
     expect(primero?.dataset.elegida).toBeUndefined();
@@ -71,8 +67,8 @@ describe("seleccionarPin", () => {
     const montaje = preparar();
     const [, segundo] = elementosDe(montaje);
 
-    seleccionarPin(montaje.preparado.pines, "calle-2");
-    seleccionarPin(montaje.preparado.pines, null);
+    montaje.control.elegir("calle-2", { acercar: false });
+    montaje.control.elegir(null, { acercar: false });
 
     expect(segundo?.dataset.elegida).toBeUndefined();
     expect(montaje.pines[1]?.closePopup).toHaveBeenCalled();
