@@ -49,6 +49,20 @@ export type LecturaDeTitulares = {
   porId(personaId: string): Promise<TitularLeido | null>;
 };
 
+/**
+ * Lo que `emitirConstancia` agrega a `LecturaDeTitulares`: la misma pregunta
+ * de la baja, pero con el `tx` de la emision y la fila del titular bloqueada
+ * hasta el final (S6 de `persona-de-baja-coherente`). `porId` corre antes de
+ * la transaccion y una baja que confirma en el medio no la ve; esta lectura
+ * espera a esa baja y la ve.
+ */
+export type LecturaDeTitularesParaEmitir = LecturaDeTitulares & {
+  bloquear(
+    tx: TransaccionTenant,
+    personaId: string,
+  ): Promise<{ dadoDeBaja: boolean } | null>;
+};
+
 /** Lo que `emitirConstancia` necesita saber de `territorio` sobre la direccion vigente. */
 export type DireccionLeida = {
   texto: string;

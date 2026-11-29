@@ -1,12 +1,14 @@
 import {
   buscarPersonas,
   comoPersonaId,
+  esPersonaId,
   nombreCompletoDe,
+  personaParaEscribirEnTransaccion,
   personaPorId,
 } from "@/modules/padron";
 import type { ContextoActual } from "@/shared/auth/contexto";
 import type { BusquedaDeTitulares } from "../application/buscarTitulares";
-import type { LecturaDeTitulares } from "../application/puertosDeLectura";
+import type { LecturaDeTitularesParaEmitir } from "../application/puertosDeLectura";
 
 /**
  * Implementacion real de `LecturaDeTitulares` contra el caso de uso de
@@ -21,7 +23,7 @@ import type { LecturaDeTitulares } from "../application/puertosDeLectura";
  */
 export const crearLectorDeTitularesPorPadron = (
   contexto: ContextoActual,
-): LecturaDeTitulares => ({
+): LecturaDeTitularesParaEmitir => ({
   async porId(personaId) {
     const persona = await personaPorId(comoPersonaId(personaId), contexto);
     if (!persona) return null;
@@ -30,6 +32,14 @@ export const crearLectorDeTitularesPorPadron = (
       nombreCompleto: nombreCompletoDe(persona),
       bajaEn: persona.bajaEn,
     };
+  },
+
+  // Con el `tx` de la emision, no un `withTenant` propio: el lock tiene que
+  // durar lo que dura la emision.
+  async bloquear(tx, personaId) {
+    if (!esPersonaId(personaId)) return null;
+    const persona = await personaParaEscribirEnTransaccion(tx, personaId);
+    return persona ? { dadoDeBaja: persona.bajaEn !== null } : null;
   },
 });
 

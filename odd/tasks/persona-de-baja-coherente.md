@@ -19,8 +19,8 @@ integration contra Postgres) y Playwright.
 - [x] **T1** (S1, S3 idempotencia) la baja cierra la residencia — inline — commit: `4292566`
 - [x] **T2** (S2, S6 baja y mudanza) mudanza rechaza persona de baja, lock de persona — inline — commit: `bd33403`
 - [x] **T3** (S3) ficha de persona de baja — inline — commit: `4f06776`
-- [x] **T4** (S4, S5, S6 fusión) fusión coherente — inline — commit: ver L10
-- [ ] **T5** (S6) bloqueo de la fila de persona — inline
+- [x] **T4** (S4, S5, S6 fusión) fusión coherente — inline — commit: `fc33230`
+- [x] **T5** (S6) bloqueo de la fila de persona — inline — commit: ver L11
 - [ ] **T6** E2E y suite completa — inline
 
 ## Log
@@ -35,3 +35,4 @@ integration contra Postgres) y Playwright.
 - **L8** (2026-11-29) — Revisión RDD de `main..bd33403` (lineage `review-136e7cb6cf394484`, lentes resilience y reliability): aprobada y acusada, autoridad quemada. Advertencias no bloqueantes: (1) la baja con identidades fusionadas sin prueba → agregada y verificada por mutación; (2) carrera baja vs mudanza sin prueba → T5; (3)/(4) personas dadas de baja antes de este cambio conservan la residencia abierta y la segunda baja ya no la cierra → pendiente de decisión del usuario (backfill).
 - **L9** (2026-11-29) — T3: la ficha de una persona de baja muestra `AvisoDePersonaDeBaja` con la fecha, conserva el historial y no ofrece emitir, mudanza ni «Administrar» (`puedeActuar` falso con `bajaEn`). RED de página observado (2 tests).
 - **L10** (2026-11-29) — T4: la fusión bloquea las dos filas en orden de id (dos fusiones cruzadas no se esperan entre sí), rechaza si alguna está de baja (`PersonaDadaDeBajaError` con mensaje de fusión) o si las dos tienen CURP distintas (`CurpsDistintasError`), y traslada la CURP a la ganadora que no tenía (`trasladarCurpSql`: primero vacía la perdedora por el índice único no diferible). Texto de `FusionarPersonas` corregido. RED de integración (4) y del borde (2) observados.
+- **L11** (2026-11-29) — T5: `emitirConstancia` bloquea al titular con el `tx` de la emisión (`LecturaDeTitularesParaEmitir.bloquear` → `personaParaEscribirEnTransaccion`) y vuelve a mirar la baja antes de tomar folio. Carreras con Postgres real: emisión vs baja (`emisionConBajaConcurrente`) y mudanza vs baja (`bajaYMudanzaConcurrentes`, advertencia 2 de L8). RED de la emisión observado; mutación que quita `FOR NO KEY UPDATE` de `bloquearPorId` hace fallar las dos carreras.
