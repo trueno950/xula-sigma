@@ -77,11 +77,28 @@ describe("agregarMapa: hechos que comparten calle", () => {
     ]);
   });
 
-  it("el marcador lleva el icono y el color del hecho predominante", async () => {
+  it("con mas de un tipo, el pin lleva el icono de varios tipos (S7)", async () => {
+    const mapa = await crearAgregarMapa(fuentes)(contexto, {});
+
+    expect(mapa.marcadores[0]?.icono).toBe("VARIOS");
+    expect(mapa.marcadores[0]?.color).toBe(colorDeEstado("RECIBIDO"));
+  });
+
+  it("con un solo tipo, el pin conserva el icono de ese tipo", async () => {
+    vi.mocked(fuentes.intervencionesParaMapa).mockResolvedValue([]);
+
     const mapa = await crearAgregarMapa(fuentes)(contexto, {});
 
     expect(mapa.marcadores[0]?.icono).toBe("BACHE");
-    expect(mapa.marcadores[0]?.color).toBe(colorDeEstado("RECIBIDO"));
+  });
+
+  it("el pin lleva una porcion por estado, con cuantos hechos tiene cada una (S5)", async () => {
+    const mapa = await crearAgregarMapa(fuentes)(contexto, {});
+
+    expect(mapa.marcadores[0]?.porciones).toEqual([
+      { color: colorDeEstado("RECIBIDO"), conteo: 2 },
+      { color: colorDeEstado("PLANIFICADA"), conteo: 1 },
+    ]);
   });
 
   it("cada hecho del marcador conserva su propio color y su propio icono", async () => {

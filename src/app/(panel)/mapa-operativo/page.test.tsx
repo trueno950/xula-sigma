@@ -72,6 +72,8 @@ describe("PaginaDeMapaOperativo", () => {
       estado: "RECIBIDO",
       area: undefined,
       lugar: "22222222-2222-4222-8222-222222222222",
+      recurso: undefined,
+      soloAtrasados: false,
     });
     expect(html).toContain("snapshot del mapa en-el-mapa");
     expect(html).toContain("estado en vivo compacta");
@@ -96,6 +98,20 @@ describe("PaginaDeMapaOperativo", () => {
       "Dónde están los reportes y las obras abiertas del municipio, qué lleva demasiado tiempo y qué no se puede dibujar todavía.",
     );
     expect(html).toContain("snapshot del mapa sin-ubicar");
+  });
+
+  it("las capas de la URL llegan al agregado del mapa (S11)", async () => {
+    contextoActualMock.mockResolvedValue(contexto);
+    agregarMapaMock.mockResolvedValue(mapa);
+
+    await PaginaDeMapaOperativo({
+      searchParams: Promise.resolve({ recurso: "REPORTE", atrasados: "1" }),
+    });
+
+    expect(agregarMapaMock).toHaveBeenCalledWith(
+      contexto,
+      expect.objectContaining({ recurso: "REPORTE", soloAtrasados: true }),
+    );
   });
 });
 

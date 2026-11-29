@@ -1,5 +1,6 @@
 import type { ClaveDeIcono } from "./iconos";
 import type { LeyendaDelMapa } from "./leyenda";
+import type { PorcionDeEstado } from "./porciones";
 import type { TerritorioSinUbicar } from "./sinUbicar";
 
 export type RazonDeCoberturaFaltante = "SIN_CALLE" | "CALLE_SIN_PUNTO";
@@ -68,7 +69,8 @@ export type HechoEnMarcador =
 /**
  * Un pin del mapa. Los hechos que comparten calle comparten punto, asi que
  * van juntos en `hechos` y el pin los cuenta en vez de taparse entre si. El
- * `icono` y el `color` del pin son los del hecho predominante; cada hecho
+ * `color` del pin es el del estado predominante y `porciones` dice todos; el
+ * `icono` es el del tipo, o `VARIOS` si hay mas de uno (S7). Cada hecho
  * conserva los suyos adentro.
  */
 export type MarcadorDeMapa = {
@@ -78,6 +80,8 @@ export type MarcadorDeMapa = {
   hechos: readonly HechoEnMarcador[];
   icono: ClaveDeIcono;
   color: string;
+  /** El aro del pin (S5): una porcion por estado, en orden de aparicion. */
+  porciones: readonly PorcionDeEstado[];
   /**
    * El numero de orden de su fila en el panel, desde 1 (L3). Lo lleva la
    * insignia del pin: es lo que liga el marcador con su fila, y por eso se

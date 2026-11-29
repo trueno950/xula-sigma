@@ -29,19 +29,90 @@ describe("htmlDeMarcador", () => {
   });
 
   /**
-   * L3: la insignia del pin deja de contar hechos y pasa a llevar el orden de
-   * su fila, que es lo que liga las dos vistas. El conteo se dice en la fila
-   * y en la ventana, no en el pin.
+   * L3: la insignia lleva el orden de su fila, que es lo que liga las dos
+   * vistas. S6 suma el conteo aparte, en otra esquina: los dos numeros no
+   * compiten por el mismo lugar.
    */
   it("varios hechos sobre la misma calle no cambian el numero del pin", () => {
     const marcador = marcadorDe([HECHO_DE_REPORTE, HECHO_DE_INTERVENCION], {
       orden: 1,
     });
 
-    const html = htmlDeMarcador(marcador);
+    expect(htmlDeMarcador(marcador)).toContain('data-orden="1"');
+  });
+});
 
-    expect(html).toContain('data-orden="1"');
-    expect(html).not.toContain("data-hechos");
+describe("htmlDeMarcador, una calle con varios hechos (S5-S8)", () => {
+  const OTRO_REPORTE = {
+    ...HECHO_DE_REPORTE,
+    id: comoIdDeReporteEnMapa("reporte-2"),
+    etiqueta: "REP-2",
+  };
+
+  it("con mas de un estado, el aro se reparte por color y por cuantos hay de cada uno", () => {
+    const html = htmlDeMarcador(
+      marcadorDe([HECHO_DE_REPORTE, OTRO_REPORTE, HECHO_DE_INTERVENCION]),
+    );
+
+    expect(html).toContain('data-estados="2"');
+    expect(html).toContain(
+      `conic-gradient(${HECHO_DE_REPORTE.color} 0% 66.67%,${HECHO_DE_INTERVENCION.color} 66.67% 100%)`,
+    );
+  });
+
+  it("con un solo estado no hay aro repartido", () => {
+    const html = htmlDeMarcador(marcadorDe([HECHO_DE_REPORTE, OTRO_REPORTE]));
+
+    expect(html).not.toContain("conic-gradient");
+    expect(html).not.toContain("data-estados");
+  });
+
+  it("un color fuera de la paleta no llega al aro", () => {
+    const html = htmlDeMarcador(
+      marcadorDe([HECHO_DE_REPORTE], {
+        porciones: [
+          { color: "red;background:url(x)", conteo: 1 },
+          { color: HECHO_DE_REPORTE.color, conteo: 1 },
+        ],
+      }),
+    );
+
+    expect(html).not.toContain("url(x)");
+  });
+
+  it("con mas de un hecho, el pin lleva el total aparte de su orden (S6)", () => {
+    const html = htmlDeMarcador(
+      marcadorDe([HECHO_DE_REPORTE, OTRO_REPORTE], { orden: 4 }),
+    );
+
+    expect(html).toContain('data-hechos="2"');
+    expect(html).toContain('data-orden="4"');
+  });
+
+  it("un hecho solo no lleva contador", () => {
+    expect(htmlDeMarcador(marcadorDe([HECHO_DE_REPORTE]))).not.toContain(
+      "data-hechos",
+    );
+  });
+
+  it("una calle con reportes y obras a la vez lleva la marca de obra (S8)", () => {
+    expect(
+      htmlDeMarcador(marcadorDe([HECHO_DE_REPORTE, HECHO_DE_INTERVENCION])),
+    ).toContain('data-mixto="1"');
+    expect(
+      htmlDeMarcador(marcadorDe([HECHO_DE_REPORTE, OTRO_REPORTE])),
+    ).not.toContain("data-mixto");
+  });
+
+  it("la ventana dice cuantos reportes y cuantas obras hay (S8)", () => {
+    expect(
+      htmlDeLaVentana(
+        marcadorDe([HECHO_DE_REPORTE, OTRO_REPORTE, HECHO_DE_INTERVENCION]),
+      ),
+    ).toContain("2 reportes · 1 obra");
+    expect(htmlDeLaVentana(marcadorDe([HECHO_DE_REPORTE]))).not.toContain(
+      "reporte ·",
+    );
   });
 });
 

@@ -5,57 +5,63 @@ import {
   etiquetaDeFiltro,
   type MapaOperativoAgregado,
   type PanelDeCalles,
+  type RecursoDeMapa,
   type TerritorioDeMapa,
 } from "../domain";
 import { hrefDelMapa } from "./urlDelMapa";
 
 export type ChipAplicado = {
-  clave: "lugar" | "tipo" | "estado" | "area";
+  clave: "lugar" | "tipo" | "estado" | "area" | "recurso" | "soloAtrasados";
   /** Lo que el chip dice: «Tipo: Bache». */
   etiqueta: string;
   /** La misma pantalla sin este filtro, con los otros intactos. */
   hrefQuitar: string;
 };
 
-const NOMBRE_DEL_FILTRO: Readonly<Record<ChipAplicado["clave"], string>> = {
-  lugar: "Territorio",
-  tipo: "Tipo",
-  estado: "Estado",
-  area: "Área",
+/** S11: lo que dice la capa «Mostrar», en el chip y en su lista. */
+export const ETIQUETA_DE_RECURSO: Readonly<Record<RecursoDeMapa, string>> = {
+  REPORTE: "Solo reportes",
+  INTERVENCION: "Solo obras",
 };
+
+const conNombre = (nombre: string, valor: string | undefined) =>
+  valor === undefined ? undefined : `${nombre}: ${valor}`;
+
+const etiquetaDe = (valor: string | undefined) =>
+  valor === undefined ? undefined : etiquetaDeFiltro(valor);
 
 /**
  * S1: cada filtro puesto se dice en su chip, con la misma pantalla sin ese
  * filtro y con los otros conservados. El territorio se lee por su nombre y no
- * por su uuid: el chip es para una persona.
+ * por su uuid: el chip es para una persona. El orden es el de la barra.
  */
 export function chipsDeFiltro(
   filtros: FiltrosDeMapa,
   territorio: TerritorioDeMapa | null,
 ): readonly ChipAplicado[] {
-  const valores: Readonly<Record<ChipAplicado["clave"], string | undefined>> = {
-    lugar: filtros.lugar === undefined ? undefined : territorio?.nombre,
-    tipo:
-      filtros.tipo === undefined ? undefined : etiquetaDeFiltro(filtros.tipo),
-    estado:
-      filtros.estado === undefined
-        ? undefined
-        : etiquetaDeFiltro(filtros.estado),
-    area:
-      filtros.area === undefined ? undefined : etiquetaDeFiltro(filtros.area),
-  };
-  return (Object.keys(valores) as ChipAplicado["clave"][]).flatMap((clave) => {
-    const valor = valores[clave];
-    if (valor === undefined) return [];
-    const sinEste = { ...filtros, [clave]: undefined };
-    return [
-      {
-        clave,
-        etiqueta: `${NOMBRE_DEL_FILTRO[clave]}: ${valor}`,
-        hrefQuitar: hrefDelMapa(sinEste),
-      },
-    ];
-  });
+  const etiquetas: Readonly<Record<ChipAplicado["clave"], string | undefined>> =
+    {
+      lugar: conNombre(
+        "Territorio",
+        filtros.lugar === undefined ? undefined : territorio?.nombre,
+      ),
+      tipo: conNombre("Tipo", etiquetaDe(filtros.tipo)),
+      estado: conNombre("Estado", etiquetaDe(filtros.estado)),
+      area: conNombre("Área", etiquetaDe(filtros.area)),
+      recurso: conNombre(
+        "Mostrar",
+        filtros.recurso && ETIQUETA_DE_RECURSO[filtros.recurso],
+      ),
+      soloAtrasados: filtros.soloAtrasados ? "Solo atrasados" : undefined,
+    };
+  return (Object.keys(etiquetas) as ChipAplicado["clave"][]).flatMap(
+    (clave) => {
+      const etiqueta = etiquetas[clave];
+      if (etiqueta === undefined) return [];
+      const sinEste = { ...filtros, [clave]: undefined };
+      return [{ clave, etiqueta, hrefQuitar: hrefDelMapa(sinEste) }];
+    },
+  );
 }
 
 const plural = (n: number, singular: string, varios: string) =>

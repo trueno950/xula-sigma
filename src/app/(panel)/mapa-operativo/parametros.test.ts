@@ -87,8 +87,38 @@ describe("leerParametrosDeMapa", () => {
       estado: undefined,
       area: undefined,
       lugar: undefined,
+      recurso: undefined,
+      soloAtrasados: false,
       panel: "en-el-mapa",
     });
+  });
+});
+
+/** S11: las capas viajan en la URL para que anden sin JavaScript. */
+describe("leerParametrosDeMapa: capas", () => {
+  it("?recurso= acepta solo reportes u obras", () => {
+    expect(leerParametrosDeMapa({ recurso: "REPORTE" }).recurso).toBe(
+      "REPORTE",
+    );
+    expect(leerParametrosDeMapa({ recurso: "INTERVENCION" }).recurso).toBe(
+      "INTERVENCION",
+    );
+    expect(leerParametrosDeMapa({ recurso: "OTRO" }).recurso).toBeUndefined();
+  });
+
+  it("?atrasados=1 prende «Solo atrasados»; cualquier otro valor no", () => {
+    expect(leerParametrosDeMapa({ atrasados: "1" }).soloAtrasados).toBe(true);
+    expect(leerParametrosDeMapa({ atrasados: "si" }).soloAtrasados).toBe(false);
+    expect(leerParametrosDeMapa({}).soloAtrasados).toBe(false);
+  });
+
+  it("una capa invalida no tira los otros filtros", () => {
+    const parametros = leerParametrosDeMapa({
+      recurso: "OTRO",
+      tipo: "BACHE",
+    });
+
+    expect(parametros.tipo).toBe("BACHE");
   });
 });
 

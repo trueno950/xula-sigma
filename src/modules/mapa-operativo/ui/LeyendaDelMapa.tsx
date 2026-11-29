@@ -18,6 +18,19 @@ const RENGLON = "flex items-center gap-1.5 text-[13px] text-caliza-tinta";
 const CUENTA = "ml-auto font-mono font-semibold tabular-nums";
 const GRUPO = "flex flex-col gap-1";
 
+/**
+ * El pin lleva hasta cuatro senales (`htmlDeMarcador.ts`) y dos son numeros:
+ * sin esta clave, el orden de la fila y el total de hechos se leen igual, y
+ * la burbuja (`htmlDeBurbuja.ts`) se confunde con un pin.
+ */
+const LECTURA_DEL_PIN = [
+  "Número negro: su fila en el panel.",
+  "Número blanco: hechos en la calle.",
+  "Aro de colores: los estados de la calle.",
+  "Marca de obra: hay reportes y obras en la misma calle.",
+  "Círculo negro: varias calles cercanas; haga clic para acercarse.",
+] as const;
+
 const conteoDeHechos = (total: number) =>
   `${total} ${total === 1 ? "hecho" : "hechos"}`;
 
@@ -97,6 +110,24 @@ export function LeyendaDelMapa({ leyenda }: { leyenda: Leyenda }) {
               </ul>
             </div>
           ) : null}
+          {/*
+           * Plegado y cerrado: abierto, la leyenda crecia cinco renglones y
+           * tapaba los pines del centro del mapa (lo encontro el E2E).
+           */}
+          <details className={GRUPO}>
+            <summary
+              className={`${CLASES_DE_ETIQUETA} flex min-h-11 cursor-pointer items-center`}
+            >
+              Cómo leer un pin
+            </summary>
+            <ul aria-label="Cómo leer un pin" className={GRUPO}>
+              {LECTURA_DEL_PIN.map((renglon) => (
+                <li key={renglon} className="text-[13px] text-caliza-apagada">
+                  {renglon}
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </PliegueDeLeyenda>
     </section>

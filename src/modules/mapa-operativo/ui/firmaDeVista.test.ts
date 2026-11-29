@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firmaDeVista } from "./firmaDeVista";
+import { firmaDeCaja, firmaDeVista } from "./firmaDeVista";
 import { CAJA, HECHO_DE_REPORTE, marcadorDe } from "./mapaDePrueba";
 
 const MARCADOR = marcadorDe([HECHO_DE_REPORTE]);
@@ -70,5 +70,18 @@ describe("firmaDeVista: cuando el mapa tiene que volver a dibujarse", () => {
       firmaDeVista({ marcadores: [], caja: null }) ===
         firmaDeVista({ marcadores: [], caja: CAJA }),
     ).toBe(false);
+  });
+});
+
+describe("firmaDeCaja: cuando el mapa tiene que volver a armarse (S1)", () => {
+  it("la misma caja en otro objeto no vuelve a armar el mapa", () => {
+    expect(firmaDeCaja(COPIA_DE_LA_CAJA)).toBe(firmaDeCaja(CAJA));
+  });
+
+  it("otro territorio, u otro sin calles ubicadas, si lo vuelve a armar", () => {
+    expect(firmaDeCaja(CAJA)).not.toBe(
+      firmaDeCaja({ sur: 20, oeste: -90, norte: 21, este: -88 }),
+    );
+    expect(firmaDeCaja(CAJA)).not.toBe(firmaDeCaja(null));
   });
 });

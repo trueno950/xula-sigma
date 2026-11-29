@@ -7,6 +7,7 @@ import {
   iconoDe,
   type MapaOperativoAgregado,
   type MarcadorDeMapa,
+  porcionesDeEstado,
 } from "../domain";
 
 /** Fixtures compartidas por los tests de la UI del mapa. */
@@ -64,6 +65,9 @@ export const marcadorDe = (
   orden: 1,
   calleNombre: "Calle 26 x 31 y 33",
   territorioNombre: "Motul",
+  porciones: porcionesDeEstado(
+    (extra.hechos ?? hechos).map((hecho) => hecho.color),
+  ),
   ...extra,
 });
 

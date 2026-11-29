@@ -1,5 +1,5 @@
 import type { ContextoActual } from "@/shared/auth/contexto";
-import type { PuntoDeMapa } from "../domain";
+import type { PuntoDeMapa, RecursoDeMapa } from "../domain";
 
 export type CalleParaMapaOperativo = {
   id: string;
@@ -83,4 +83,8 @@ export type FiltrosDeMapa = {
   area?: string | undefined;
   /** El `?lugar=`: la raiz elegida; `undefined` es «todo el municipio». */
   lugar?: string | undefined;
+  /** S11: «Mostrar»; `undefined` es reportes y obras. */
+  recurso?: RecursoDeMapa | undefined;
+  /** S11: solo los reportes pasados del umbral de atraso del municipio. */
+  soloAtrasados?: boolean | undefined;
 };

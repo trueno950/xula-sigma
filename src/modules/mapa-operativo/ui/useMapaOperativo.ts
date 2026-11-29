@@ -1,14 +1,12 @@
 "use client";
 
-import type { Map as LeafletMap } from "leaflet";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
-import { firmaDeVista } from "./firmaDeVista";
+import { firmaDeCaja, firmaDeVista } from "./firmaDeVista";
 import {
-  type MapaPreparado,
+  type ControlDelMapa,
   mensajeDeFalloDeTiles,
   prepararMapaOperativo,
-  seleccionarPin,
 } from "./mapaLeaflet";
 
 type Args = {
@@ -23,7 +21,12 @@ type Resultado = {
   mapaRef: RefObject<HTMLDivElement | null>;
   mapaFallido: boolean;
   aviso: string | null;
+  /** S3: vuelve a la caja del territorio; no hace nada si el mapa no cargo. */
+  verTodo: () => void;
 };
+
+const sinMovimiento = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function useMapaOperativo({
   marcadores,
@@ -32,20 +35,20 @@ export function useMapaOperativo({
   onSeleccion,
 }: Args): Resultado {
   const mapaRef = useRef<HTMLDivElement | null>(null);
-  const preparadoRef = useRef<MapaPreparado | null>(null);
+  const controlRef = useRef<ControlDelMapa | null>(null);
   const elegidaRef = useRef<string | null>(elegida);
+  // La clave que acaba de elegirse desde el propio pin: esa no acerca (S2).
+  const desdeElPinRef = useRef<string | null>(null);
   const avisarRef = useRef(onSeleccion);
   const datosRef = useRef({ marcadores, caja });
   const [mapaFallido, setMapaFallido] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
-  const firma = useMemo(
-    () => firmaDeVista({ marcadores, caja }),
-    [marcadores, caja],
-  );
+  const vista = firmaDeCaja(caja);
+  const dibujo = firmaDeVista({ marcadores, caja });
 
   // Lo que el mapa dibuja se lee por referencia y no por el cierre del
-  // efecto: el efecto se dispara con la huella, y la huella no cambia cuando
-  // el servidor entrega el mismo dibujo en objetos nuevos.
+  // efecto: los efectos se disparan con las huellas, y las huellas no cambian
+  // cuando el servidor entrega el mismo dibujo en objetos nuevos.
   useEffect(() => {
     datosRef.current = { marcadores, caja };
   }, [marcadores, caja]);
@@ -60,32 +63,43 @@ export function useMapaOperativo({
 
   useEffect(() => {
     elegidaRef.current = elegida;
-    if (preparadoRef.current)
-      seleccionarPin(preparadoRef.current.pines, elegida);
+    const acercar = elegida !== desdeElPinRef.current;
+    desdeElPinRef.current = null;
+    controlRef.current?.elegir(elegida, { acercar });
   }, [elegida]);
 
+  // S1: un dibujo nuevo con la misma vista solo cambia los pines.
   // biome-ignore lint/correctness/useExhaustiveDependencies: la huella es la dependencia a proposito; los datos se leen de `datosRef` (ver `firmaDeVista`).
   useEffect(() => {
+    controlRef.current?.dibujar(datosRef.current.marcadores);
+  }, [dibujo]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: la huella de la caja es la dependencia a proposito (ver `firmaDeCaja`).
+  useEffect(() => {
     let cancelado = false;
-    let mapaInstancia: LeafletMap | null = null;
-    const elemento = mapaRef.current;
-    if (!elemento) return;
+    let control: ControlDelMapa | null = null;
+    if (!mapaRef.current) return;
 
     (async () => {
       try {
         const leaflet = await import("leaflet");
         if (cancelado || !mapaRef.current) return;
-        const preparado = prepararMapaOperativo({
+        control = prepararMapaOperativo({
           leaflet,
           elemento: mapaRef.current,
-          marcadores: datosRef.current.marcadores,
           caja: datosRef.current.caja,
+          animar: !sinMovimiento(),
           onTileError: () => setAviso(mensajeDeFalloDeTiles()),
-          onSeleccion: (clave) => avisarRef.current(clave),
+          onSeleccion: (clave) => {
+            // Volver a tocar el pin elegido no cambia `elegida` ni dispara el
+            // efecto: marcarlo dejaria la marca puesta para la proxima vez.
+            if (clave !== elegidaRef.current) desdeElPinRef.current = clave;
+            avisarRef.current(clave);
+          },
         });
-        mapaInstancia = preparado.mapa;
-        preparadoRef.current = preparado;
-        seleccionarPin(preparado.pines, elegidaRef.current);
+        control.dibujar(datosRef.current.marcadores);
+        control.elegir(elegidaRef.current, { acercar: false });
+        controlRef.current = control;
       } catch {
         setMapaFallido(true);
         setAviso("No se pudo cargar el mapa. Use la lista de abajo.");
@@ -94,10 +108,15 @@ export function useMapaOperativo({
 
     return () => {
       cancelado = true;
-      mapaInstancia?.remove();
-      preparadoRef.current = null;
+      control?.mapa.remove();
+      controlRef.current = null;
     };
-  }, [firma]);
+  }, [vista]);
 
-  return { mapaRef, mapaFallido, aviso };
+  return {
+    mapaRef,
+    mapaFallido,
+    aviso,
+    verTodo: () => controlRef.current?.verTodo(),
+  };
 }

@@ -28,6 +28,8 @@ export default async function PaginaDeMapaOperativo({ searchParams }: Props) {
     estado: parametros.estado,
     area: parametros.area,
     lugar: parametros.lugar,
+    recurso: parametros.recurso,
+    soloAtrasados: parametros.soloAtrasados,
   });
   const panel: PanelDeCalles = parametros.panel;
   return (

@@ -65,7 +65,8 @@ export function filtrarReportes(
   filtros: FiltrosDeMapa,
   atraso: AtrasoDelMapa,
 ): readonly Hecho[] {
-  return reportes
+  if (filtros.recurso === "INTERVENCION") return [];
+  const hechos = reportes
     .filter(
       (r) =>
         coincideSiAplica(r.tipo, filtros.tipo, TIPOS_DE_REPORTE_PARA_FILTRO) &&
@@ -92,12 +93,18 @@ export function filtrarReportes(
         umbral: atraso.umbral,
       }),
     }));
+  return filtros.soloAtrasados
+    ? hechos.filter((hecho) => hecho.diasDeAtraso !== null)
+    : hechos;
 }
 
 export function filtrarIntervenciones(
   intervenciones: readonly IntervencionParaMapaOperativo[],
   filtros: FiltrosDeMapa,
 ): readonly Hecho[] {
+  // Una obra nunca esta atrasada (ver el `diasDeAtraso` de abajo): con
+  // «Solo atrasados» no queda ninguna.
+  if (filtros.recurso === "REPORTE" || filtros.soloAtrasados) return [];
   return intervenciones
     .filter(
       (i) =>

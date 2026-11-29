@@ -6,6 +6,7 @@ import {
   PANEL_POR_DEFECTO,
   PANELES_DEL_MAPA,
   type PanelDeCalles,
+  RECURSOS_DE_MAPA,
   TIPOS_DE_INTERVENCION_PARA_FILTRO,
   TIPOS_DE_REPORTE_PARA_FILTRO,
 } from "@/modules/mapa-operativo";
@@ -16,6 +17,10 @@ export type ParametrosDeMapa = {
   area: string | undefined;
   /** El `?lugar=` de S1: la cabecera o una comisaria; `undefined` es todo el municipio. */
   lugar: string | undefined;
+  /** S11: `?recurso=`, la capa «Mostrar»; `undefined` es reportes y obras. */
+  recurso: (typeof RECURSOS_DE_MAPA)[number] | undefined;
+  /** S11: `?atrasados=1`. Cualquier otro valor la deja apagada. */
+  soloAtrasados: boolean;
   /**
    * S4: la pestana del panel, `?panel=sin-ubicar`. Sin ella el panel muestra
    * las calles dibujadas, y un valor que no existe cae al mismo lugar.
@@ -53,6 +58,8 @@ const esquemaDeParametros = z.object({
    */
   lugar: z.string().uuid().optional().catch(undefined),
   panel: z.enum(PANELES_DEL_MAPA).optional().catch(undefined),
+  recurso: z.enum(RECURSOS_DE_MAPA).optional().catch(undefined),
+  atrasados: z.literal("1").optional().catch(undefined),
 });
 
 export const leerParametrosDeMapa = (
@@ -65,6 +72,8 @@ export const leerParametrosDeMapa = (
     estado: datos.estado,
     area: datos.area,
     lugar: datos.lugar,
+    recurso: datos.recurso,
+    soloAtrasados: datos.atrasados === "1",
     panel: datos.panel ?? PANEL_POR_DEFECTO,
   };
 };

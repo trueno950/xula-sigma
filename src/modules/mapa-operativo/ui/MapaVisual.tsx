@@ -1,6 +1,6 @@
 "use client";
 
-import { Aviso } from "@/shared/ui";
+import { Aviso, Boton } from "@/shared/ui";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
 import { useMapaOperativo } from "./useMapaOperativo";
 
@@ -32,7 +32,7 @@ type Props = {
  * grilla de escritorio.
  */
 export function MapaVisual({ marcadores, caja, elegida, onSeleccion }: Props) {
-  const { mapaRef, mapaFallido, aviso } = useMapaOperativo({
+  const { mapaRef, mapaFallido, aviso, verTodo } = useMapaOperativo({
     marcadores,
     caja,
     elegida,
@@ -50,6 +50,13 @@ export function MapaVisual({ marcadores, caja, elegida, onSeleccion }: Props) {
         aria-label="Mapa con los marcadores del municipio, ubicación aproximada"
         className="min-h-0 w-full flex-1"
       />
+      {mapaFallido ? null : (
+        <div className="pointer-events-auto absolute top-3 right-3 z-[1000]">
+          <Boton type="button" onClick={verTodo}>
+            Ver todo el territorio
+          </Boton>
+        </div>
+      )}
     </div>
   );
 }
