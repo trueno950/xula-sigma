@@ -12,9 +12,11 @@ import {
 import type { PersonaGuardada, RepositorioDePersonas } from "./puertos";
 
 /**
- * Las dos filas con lock (S6 de `persona-de-baja-coherente`), siempre en el
- * mismo orden de id: dos fusiones cruzadas -A en B y B en A- que bloquearan
- * cada una su perdedora primero se esperarian entre si.
+ * Las dos filas con lock (S6 de `persona-de-baja-coherente`), en orden de id
+ * de entrada: dos fusiones cruzadas -A en B y B en A- no se traban. El lock
+ * cae sobre el terminal, asi que con ids ya fusionados el orden puede
+ * invertirse; Postgres corta ese deadlock abortando una de las dos, que
+ * llega a la operadora como el error generico.
  */
 async function bloquearLasDos(
   tx: TransaccionTenant,
