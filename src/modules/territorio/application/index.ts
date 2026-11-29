@@ -12,6 +12,7 @@ export * from "./crearDomiciliosDeZona";
 export * from "./darDeBajaCalle";
 export * from "./darDeBajaDomicilio";
 export * from "./darDeBajaLugar";
+export * from "./darDeBajaPersonaDelPadron";
 export * from "./darDeBajaZona";
 export * from "./detallesDeCalles";
 export * from "./direccionesVigentesDePersonas";

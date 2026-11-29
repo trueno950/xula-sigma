@@ -3,16 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { PersonaDadaDeBajaError } from "@/modules/padron";
 import { contextoActual } from "@/shared/auth";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
 import { datosSegurosDeError } from "@/shared/lib/registroDeError";
-import { darDeBajaPersona } from "../../composicion";
-import { comoPersonaId } from "../../domain";
+import { darDeBajaPersonaDelPadron } from "../../composicion";
 
 /**
  * Mismo reparto que `editarPersonaAction`: valida la forma del `FormData`,
  * resuelve el contexto y traduce el resultado; el `ayuntamientoId` sale del
- * contexto del servidor y nunca del formulario. `DarDeBaja` es su
+ * contexto del servidor y nunca del formulario. `DarDeBajaPersona` es su
  * `<form action={...}>` nativo, asi que el error viaja por `?error=` en la
  * ficha -la excepcion de formulario nativo sin `use client` de
  * `AGENTS.md`-. La baja exitosa vuelve al listado: la persona ya no esta en
@@ -37,6 +37,7 @@ const redirigirConError = (personaId: string | null, mensaje: string): never =>
 const mensajeDeError = (error: unknown): string => {
   if (error instanceof NoAutorizadoError) return error.message;
   if (error instanceof NoEncontradoError) return error.message;
+  if (error instanceof PersonaDadaDeBajaError) return error.message;
 
   console.error("[padron] baja de persona fallo", datosSegurosDeError(error));
 
@@ -60,7 +61,7 @@ export async function darDeBajaPersonaAction(
   if (!contexto) redirect("/acceso");
 
   try {
-    await darDeBajaPersona(comoPersonaId(analisisDeId.data), contexto);
+    await darDeBajaPersonaDelPadron(analisisDeId.data, contexto);
   } catch (error) {
     redirigirConError(analisisDeId.data, mensajeDeError(error));
     return;

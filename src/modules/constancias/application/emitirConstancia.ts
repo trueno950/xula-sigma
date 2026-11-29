@@ -18,7 +18,7 @@ import {
 import type { ContadorDeFolios, RepositorioDeConstancias } from "./puertos";
 import type {
   LecturaDeDirecciones,
-  LecturaDeTitulares,
+  LecturaDeTitularesParaEmitir,
   RepositorioDeDocumentos,
 } from "./puertosDeLectura";
 import { leerDocumentos } from "./validacionDeDocumentos";
@@ -38,16 +38,18 @@ const nuevoCodigo = (): string => randomBytes(8).toString("hex");
  * tocar la base, y las dos lecturas de otro modulo abren su propio
  * `withTenant` -anidarlo trabaria el pool con `DB_POOL_MAX=1` y en
  * produccion consumiria dos conexiones por operacion (capa-territorial
- * seccion 6)-. El unico paso que entra a `withTenant` es el 4, y adentro va
- * en el orden que el invariante 1 exige: todo lo que puede rechazar la
- * emision (`leerDocumentos`) corre **antes** de tomar folio, asi que ningun
- * rechazo llega a tocar el contador.
+ * seccion 6)-. El paso 4 entra a `withTenant` en el orden del invariante 1:
+ * todo lo que puede rechazar -la baja, con el titular bloqueado, y
+ * `leerDocumentos`- corre **antes** de tomar folio, asi que ningun rechazo
+ * llega a tocar el contador.
  */
 export function crearEmitirConstancia(
   repositorio: RepositorioDeConstancias,
   contador: ContadorDeFolios,
   repositorioDeDocumentos: RepositorioDeDocumentos,
-  crearLecturaDeTitulares: (contexto: ContextoActual) => LecturaDeTitulares,
+  crearLecturaDeTitulares: (
+    contexto: ContextoActual,
+  ) => LecturaDeTitularesParaEmitir,
   crearLecturaDeDirecciones: (contexto: ContextoActual) => LecturaDeDirecciones,
 ) {
   return async function emitirConstancia(
@@ -66,6 +68,13 @@ export function crearEmitirConstancia(
     if (!direccion) throw new SinResidenciaVigenteError();
 
     return withTenant(contexto.ayuntamientoId, async (tx) => {
+      // La baja se vuelve a mirar con la fila bloqueada: la lectura de
+      // arriba no ve una baja que confirma en el medio (S6 de
+      // `persona-de-baja-coherente`).
+      const bloqueado = await lecturaDeTitulares.bloquear(tx, personaId);
+      if (!bloqueado) throw new NoEncontradoError();
+      if (bloqueado.dadoDeBaja) throw new TitularDadoDeBajaError();
+
       const documentos = leerDocumentos(
         await repositorioDeDocumentos.leer(tx, contexto.ayuntamientoId),
       );

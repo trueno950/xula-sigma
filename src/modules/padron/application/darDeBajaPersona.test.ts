@@ -46,10 +46,12 @@ describe("darDeBajaPersona", () => {
     guardar: vi.fn(),
     actualizar: vi.fn(),
     buscarPorId: vi.fn(),
+    bloquearPorId: vi.fn(),
     marcarBaja: vi.fn(),
     listar: vi.fn(),
     buscar: vi.fn(),
     fusionar: vi.fn(),
+    trasladarCurp: vi.fn(),
     identidadesDe: vi.fn(),
   };
 
@@ -58,7 +60,7 @@ describe("darDeBajaPersona", () => {
     withTenantMock.mockImplementation(
       (_id: unknown, trabajo: (tx: unknown) => unknown) => trabajo({}),
     );
-    vi.mocked(repositorio.buscarPorId).mockResolvedValue(personaExistente);
+    vi.mocked(repositorio.bloquearPorId).mockResolvedValue(personaExistente);
   });
 
   it("rechaza sin puedeEscribir y no marca la baja", async () => {
@@ -72,7 +74,7 @@ describe("darDeBajaPersona", () => {
   });
 
   it("rechaza con NoEncontradoError cuando el id no existe o es de otro tenant, sin escribir bitacora", async () => {
-    vi.mocked(repositorio.buscarPorId).mockResolvedValue(null);
+    vi.mocked(repositorio.bloquearPorId).mockResolvedValue(null);
     const darDeBajaPersona = crearDarDeBajaPersona(repositorio);
 
     await expect(
@@ -110,7 +112,7 @@ describe("darDeBajaPersona", () => {
   });
 
   it("id de una persona ya fusionada: da de baja al ganador resuelto, no al id crudo", async () => {
-    vi.mocked(repositorio.buscarPorId).mockResolvedValue({
+    vi.mocked(repositorio.bloquearPorId).mockResolvedValue({
       ...personaExistente,
       id: "persona-ganadora" as PersonaId,
     });

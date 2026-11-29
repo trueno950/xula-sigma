@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   AdministrarPersona,
+  AvisoDePersonaDeBaja,
   FichaDePersona,
   nombreCompletoDe,
   PESTANA_POR_DEFECTO,
   PestanasDeFicha,
 } from "@/modules/padron";
 import {
+  DarDeBajaPersona,
   HistorialDeResidencias,
   historialDeResidencias,
   listarDomicilios,
@@ -35,6 +37,22 @@ export const metadata: Metadata = { title: "Persona" };
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+/**
+ * Por que la ficha no ofrece acciones: la baja (S3 de
+ * `persona-de-baja-coherente`) o el rol. La baja manda, porque ningun rol la
+ * administra.
+ */
+const avisoDeEstado = (dadaDeBaja: Date | null, puedeActuar: boolean) => {
+  if (dadaDeBaja) return <AvisoDePersonaDeBaja bajaEn={dadaDeBaja} />;
+  if (puedeActuar) return null;
+  return (
+    <AvisoDePermiso
+      capacidad="registrar cambios en el padrón ni emitir constancias"
+      requisito="un rol con permisos de escritura"
+    />
+  );
 };
 
 /**
@@ -67,7 +85,10 @@ export default async function PaginaDeDetalleDePersona({
 
   if (!persona) notFound();
 
-  const puedeActuar = puedeEscribir(contexto.usuario.rol);
+  // Una persona de baja se consulta pero no se administra (S3 de
+  // `persona-de-baja-coherente`): sin acciones aunque el rol escriba.
+  const dadaDeBaja = persona.bajaEn;
+  const puedeActuar = puedeEscribir(contexto.usuario.rol) && !dadaDeBaja;
   // Sin permiso de escritura no hay nada que administrar: un `?pestana=`
   // pegado a mano no abre una pestaña que la sesion no puede usar.
   const pestana = puedeActuar ? parametros.pestana : PESTANA_POR_DEFECTO;
@@ -129,12 +150,7 @@ export default async function PaginaDeDetalleDePersona({
     >
       {parametros.error ? <Aviso tono="error">{parametros.error}</Aviso> : null}
 
-      {puedeActuar ? null : (
-        <AvisoDePermiso
-          capacidad="registrar cambios en el padrón ni emitir constancias"
-          requisito="un rol con permisos de escritura"
-        />
-      )}
+      {avisoDeEstado(dadaDeBaja, puedeActuar)}
 
       <div className="flex flex-col gap-4">
         <PestanasDeFicha
@@ -147,6 +163,7 @@ export default async function PaginaDeDetalleDePersona({
             persona={persona}
             contexto={contexto}
             candidatos={candidatos}
+            darDeBaja={<DarDeBajaPersona persona={persona} />}
           />
         ) : (
           <section className="flex flex-col gap-3">

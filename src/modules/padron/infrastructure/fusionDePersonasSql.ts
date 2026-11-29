@@ -25,3 +25,16 @@ export async function fusionarSql(
     .set({ fusionadaEn: ganadoraId, fusionadaDirectoEn: ganadoraId })
     .where(eq(personas.id, perdedoraId));
 }
+
+/**
+ * S4 de `persona-de-baja-coherente`: la CURP pasa de la perdedora a la
+ * ganadora. Primero se vacia en la perdedora: `personas_tenant_curp_idx` no es
+ * diferible y dos filas con la misma CURP chocarian en el segundo UPDATE.
+ */
+export async function trasladarCurpSql(
+  tx: TransaccionTenant,
+  { de, a, curp }: { de: PersonaId; a: PersonaId; curp: string },
+): Promise<void> {
+  await tx.update(personas).set({ curp: null }).where(eq(personas.id, de));
+  await tx.update(personas).set({ curp }).where(eq(personas.id, a));
+}

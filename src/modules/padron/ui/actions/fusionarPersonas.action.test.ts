@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextoActual } from "@/shared/auth/contexto";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
+import { CurpsDistintasError, PersonaDadaDeBajaError } from "../../domain";
 
 const contextoActualMock = vi.hoisted(() => vi.fn());
 const fusionarPersonasMock = vi.hoisted(() => vi.fn());
@@ -84,6 +85,13 @@ describe("fusionarPersonasAction", () => {
   it.each([
     ["sin permiso", new NoAutorizadoError()],
     ["persona de otro municipio o inexistente", new NoEncontradoError()],
+    [
+      "una de las dos esta de baja",
+      new PersonaDadaDeBajaError(
+        "No se puede fusionar con una persona dada de baja del padrón.",
+      ),
+    ],
+    ["las dos tienen CURP distintas", new CurpsDistintasError()],
   ])("%s muestra el mensaje de la lista blanca", async (_caso, error) => {
     fusionarPersonasMock.mockRejectedValue(error);
 

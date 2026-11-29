@@ -333,7 +333,7 @@ que devuelva, y devolverlo sería código muerto.
 | `altaDePersonaAction` | `padron` | Server Component, `<form action={...}>` |
 | `fusionarPersonasAction` | `padron` | Server Component, `<form action={...}>` |
 | `editarPersonaAction` | `padron` | Server Component, `<form action={...}>` |
-| `darDeBajaPersonaAction` | `padron` | Server Component, `<form action={...}>` |
+| `darDeBajaPersonaAction` | `territorio` | Server Component, `<form action={...}>` |
 | `cambiarColoresAction` | `marca` | Server Component, `<form action={...}>` |
 | `restablecerColoresAction` | `marca` | Server Component, `<form action={...}>` |
 | `cambiarEscudoAction` | `marca` | Server Component, `<form action={...}>` con archivo |
@@ -387,7 +387,9 @@ Notas que no caben en la tabla, una por fila que las necesita:
   `<form action={...}>` sin `"use client"` en ningún componente de por
   medio, y `redirect(\`/padron/[id]?pestana=administrar&error=...\`)`
   redacta con la misma lista blanca (`NoAutorizadoError`,
-  `NoEncontradoError`). Desde T4 de `padron-ux` (S12) el error y el éxito
+  `NoEncontradoError`, `PersonaDadaDeBajaError` -una de las dos esta de baja-
+  y `CurpsDistintasError` -las dos tienen CURP y no coinciden-, S4 y S5 de
+  `persona-de-baja-coherente`). Desde T4 de `padron-ux` (S12) el error y el éxito
   vuelven a la ficha de la ganadora, que es la que se conserva, y no al
   listado: `/padron` no lee `?error=` y descartaba el mensaje.
 - `editarPersonaAction`/`darDeBajaPersonaAction` (`padron-ux`, S9): mismo
@@ -395,8 +397,13 @@ Notas que no caben en la tabla, una por fila que las necesita:
   plegados en el acordeón de «Administrar» de la ficha. La corrección
   redacta `NoAutorizadoError`, `NoEncontradoError`, `PersonaInvalidaError`
   y `CurpInvalidaError` y vuelve a la ficha con `?pestana=administrar`; la
-  baja redacta `NoAutorizadoError` y `NoEncontradoError`, vuelve a la ficha
-  si el rechazo es de negocio y al listado cuando termina. Sin un id
+  baja redacta `NoAutorizadoError`, `NoEncontradoError` y
+  `PersonaDadaDeBajaError` -una segunda baja, que no reescribe la fecha-,
+  vuelve a la ficha si el rechazo es de negocio y al listado cuando termina.
+  Desde S1 de `persona-de-baja-coherente` la baja vive en `territorio`
+  (`darDeBajaPersonaDelPadron`): cierra la residencia abierta en la misma
+  transaccion, y `padron` no escribe `residencias`; la ficha recibe el
+  formulario armado. Sin un id
   reconocible no hay ficha a la cual volver y las dos caen a `/padron`,
   mismo criterio que `registrarMudanzaAction`. Ninguna de las dos lee
   `ayuntamientoId` del formulario: sale del contexto del servidor.
@@ -439,9 +446,10 @@ Notas que no caben en la tabla, una por fila que las necesita:
   accion por defecto de `ActionResult<T>`, no una excepcion de esta tabla- y
   solo escribe el `domicilioId`; el envio sigue siendo el POST nativo. Sin
   JavaScript queda el `<select>` del municipio del HTML inicial. Redacta
-  `NoAutorizadoError`, `NoEncontradoError` y `MudanzaConcurrenteError` -dos
+  `NoAutorizadoError`, `NoEncontradoError`, `MudanzaConcurrenteError` -dos
   mudanzas simultaneas de la misma persona chocan con
-  `residencias_una_abierta_idx`-.
+  `residencias_una_abierta_idx`- y `ResidenteDadoDeBajaError` -la persona
+  esta dada de baja del padron, S2 de `persona-de-baja-coherente`-.
 - `altaDeReporteAction` (`reportes`, rebanada 7): mismo motivo exacto que
   `altaDePersonaAction`. `FormularioDeAlta` renderiza la isla
   `SelectorDeUbicacionYTipo` + `ReportesSimilares` (`"use client"`), pero

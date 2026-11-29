@@ -20,3 +20,16 @@ export class MudanzaConcurrenteError extends Error {
     this.name = "MudanzaConcurrenteError";
   }
 }
+
+/**
+ * S2 de `persona-de-baja-coherente`: la persona esta dada de baja del padron y
+ * no se le abre una residencia nueva.
+ */
+export class ResidenteDadoDeBajaError extends Error {
+  constructor(
+    mensaje = "No se puede registrar la mudanza: la persona está dada de baja del padrón.",
+  ) {
+    super(mensaje);
+    this.name = "ResidenteDadoDeBajaError";
+  }
+}

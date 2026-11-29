@@ -5,10 +5,14 @@ import { hoyEnMerida } from "@/shared/lib/fecha";
 import { registrar } from "@/shared/tenancy/bitacora";
 import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
 import { withTenant } from "@/shared/tenancy/withTenant";
-import type { DomicilioId, ResidenciaId } from "../domain";
+import {
+  type DomicilioId,
+  type ResidenciaId,
+  ResidenteDadoDeBajaError,
+} from "../domain";
 import type { RepositorioDeDomicilios } from "./puertosDeDomicilios";
 import type {
-  LecturaDePersonas,
+  PersonasParaEscribir,
   RepositorioDeResidencias,
 } from "./puertosDeResidencias";
 
@@ -16,8 +20,8 @@ import type {
 type DatosDeEscrituraDeMudanza = {
   repositorio: RepositorioDeResidencias;
   repositorioDeDomicilios: RepositorioDeDomicilios;
-  terminal: string;
-  identidades: readonly string[];
+  personas: PersonasParaEscribir;
+  personaId: string;
   domicilioId: DomicilioId;
   hoy: string;
   contexto: ContextoActual;
@@ -36,12 +40,19 @@ async function escribirMudanza(
   const {
     repositorio,
     repositorioDeDomicilios,
-    terminal,
-    identidades,
+    personas,
+    personaId,
     domicilioId,
     hoy,
     contexto,
   } = datos;
+
+  // La persona antes que el domicilio: una baja o una fusion en curso hacen
+  // esperar a la mudanza, que decide con lo que confirmaron (S6).
+  const persona = await personas.bloquear(tx, personaId);
+  if (!persona) throw new NoEncontradoError();
+  if (persona.dadaDeBaja) throw new ResidenteDadoDeBajaError();
+  const { terminal, identidades } = persona;
 
   /**
    * `bloquearPorId`, no `buscarPorId`: una baja concurrente toma el mismo
@@ -85,15 +96,15 @@ async function escribirMudanza(
 }
 
 /**
- * `crearLecturaDePersonas` es una fabrica y no una instancia (design.md
- * seccion 6): se llama con el `contexto` de cada invocacion para construir
- * un `LecturaDePersonas` que ya trae el tenant cerrado, porque el puerto en
- * si no recibe `contexto` en su firma.
+ * La persona se lee y se bloquea dentro de la transaccion, con el `tx` de
+ * `territorio` (`PersonasParaEscribir`): antes se resolvia afuera por
+ * `LecturaDePersonas`, y una baja o una fusion que confirmaba en medio dejaba
+ * abrir una residencia con datos viejos (S6 de `persona-de-baja-coherente`).
  */
 export function crearRegistrarMudanza(
   repositorio: RepositorioDeResidencias,
   repositorioDeDomicilios: RepositorioDeDomicilios,
-  crearLecturaDePersonas: (contexto: ContextoActual) => LecturaDePersonas,
+  personas: PersonasParaEscribir,
 ) {
   return async function registrarMudanza(
     personaId: string,
@@ -102,24 +113,14 @@ export function crearRegistrarMudanza(
   ): Promise<{ id: ResidenciaId }> {
     if (!puedeEscribir(contexto.usuario.rol)) throw new NoAutorizadoError();
 
-    /**
-     * Fuera de la transaccion, a proposito (design.md seccion 6): un
-     * `withTenant` anidado se traba en integracion (`DB_POOL_MAX=1`) y
-     * consume dos conexiones del pool en produccion.
-     */
-    const lecturaDePersonas = crearLecturaDePersonas(contexto);
-    const terminal = await lecturaDePersonas.terminalDe(personaId);
-    if (!terminal) throw new NoEncontradoError();
-    const identidades = await lecturaDePersonas.identidadesDe(terminal);
-
     const hoy = hoyEnMerida();
 
     return withTenant(contexto.ayuntamientoId, (tx) =>
       escribirMudanza(tx, {
         repositorio,
         repositorioDeDomicilios,
-        terminal,
-        identidades,
+        personas,
+        personaId,
         domicilioId,
         hoy,
         contexto,

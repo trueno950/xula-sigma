@@ -1,6 +1,7 @@
 import type { PorcionExportable } from "@/shared/exportacion/exportar";
 import {
   crearAltaDePersona,
+  crearBajaDePersonaEnTransaccion,
   crearBuscarPersonas,
   crearDarDeBajaPersona,
   crearEditarPersona,
@@ -8,6 +9,7 @@ import {
   crearIdentidadesDePersona,
   crearIdentidadesDePersonas,
   crearListarPersonas,
+  crearPersonaParaEscribirEnTransaccion,
   crearPersonaPorId,
   crearSugerirDuplicados,
 } from "./application";
@@ -32,6 +34,10 @@ export const editarPersona = crearEditarPersona(
   catalogoDeAbreviaturasSql,
 );
 export const darDeBajaPersona = crearDarDeBajaPersona(repositorioDePersonasSql);
+/** La baja con el `tx` de quien llama: ver `bajaDePersonaEnTransaccion.ts`. */
+export const bajaDePersonaEnTransaccion = crearBajaDePersonaEnTransaccion(
+  repositorioDePersonasSql,
+);
 export const listarPersonas = crearListarPersonas(repositorioDePersonasSql);
 export const buscarPersonas = crearBuscarPersonas(
   repositorioDePersonasSql,
@@ -43,6 +49,9 @@ export const sugerirDuplicados = crearSugerirDuplicados(
   catalogoDeAbreviaturasSql,
 );
 export const personaPorId = crearPersonaPorId(repositorioDePersonasSql);
+/** La persona bloqueada, con el `tx` de quien llama: ver su archivo. */
+export const personaParaEscribirEnTransaccion =
+  crearPersonaParaEscribirEnTransaccion(repositorioDePersonasSql);
 export const identidadesDePersona = crearIdentidadesDePersona(
   repositorioDePersonasSql,
 );

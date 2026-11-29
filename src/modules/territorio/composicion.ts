@@ -42,6 +42,7 @@ import {
   lectorDeDetallesDeCallesSql,
   lectorDeDireccionesSql,
   lectorDeUbicacionesSql,
+  personasParaEscribirPorPadron,
   repositorioDeCallesSql,
   repositorioDeDomiciliosSql,
   repositorioDeLugaresSql,
@@ -91,7 +92,7 @@ export const detallesDeCalles = crearDetallesDeCalles(
 export const registrarMudanza = crearRegistrarMudanza(
   repositorioDeResidenciasSql,
   repositorioDeDomiciliosSql,
-  crearLectorDePersonasPorPadron,
+  personasParaEscribirPorPadron,
 );
 export const historialDeResidencias = crearHistorialDeResidencias(
   repositorioDeResidenciasSql,

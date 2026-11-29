@@ -34,7 +34,7 @@ vi.mock("@/modules/territorio", async () => ({
 vi.mock("@/modules/padron/ui/actions/editarPersona.action", () => ({
   editarPersonaAction: "editar",
 }));
-vi.mock("@/modules/padron/ui/actions/darDeBajaPersona.action", () => ({
+vi.mock("@/modules/territorio/ui/actions/darDeBajaPersonaAction", () => ({
   darDeBajaPersonaAction: "baja",
 }));
 vi.mock("@/modules/padron/ui/actions/fusionarPersonas.action", () => ({

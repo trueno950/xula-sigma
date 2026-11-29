@@ -68,8 +68,9 @@ export function FusionarPersonas({ contexto, ganadoraId, candidatos }: Props) {
         </select>
       </label>
       <p className={CLASES_DE_ETIQUETA}>
-        Esta ficha se conserva: el domicilio y la CURP de la persona elegida se
-        fusionan en ella.
+        Esta ficha se conserva: el historial de residencias de la persona
+        elegida pasa a ella y, si esta ficha no tiene CURP, recibe la suya. Dos
+        personas con CURP distintas no se fusionan.
       </p>
       <Boton type="submit" variante="secundaria">
         Fusionar

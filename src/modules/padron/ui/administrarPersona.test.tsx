@@ -6,9 +6,6 @@ import { comoAyuntamientoId } from "@/shared/tenancy/ayuntamientoId";
 vi.mock("./actions/editarPersona.action", () => ({
   editarPersonaAction: "editar-action",
 }));
-vi.mock("./actions/darDeBajaPersona.action", () => ({
-  darDeBajaPersonaAction: "baja-action",
-}));
 vi.mock("./actions/fusionarPersonas.action", () => ({
   fusionarPersonasAction: "fusionar-action",
 }));
@@ -43,6 +40,7 @@ const pintar = (rol: "ADMIN_MUNICIPAL" | "OPERADOR" = "ADMIN_MUNICIPAL") =>
       persona={PERSONA}
       contexto={contextoDe(rol)}
       candidatos={CANDIDATOS}
+      darDeBaja={<p>formulario de baja</p>}
     />,
   );
 
@@ -64,6 +62,7 @@ describe("AdministrarPersona", () => {
 
     expect(indiceDelDivisor).toBeGreaterThan(-1);
     expect(indiceDeLaBaja).toBeGreaterThan(indiceDelDivisor);
+    expect(html.indexOf("formulario de baja")).toBeGreaterThan(indiceDeLaBaja);
   });
 
   it("corregir datos llega con los datos actuales puestos y el botón de guardar", () => {
@@ -79,14 +78,6 @@ describe("AdministrarPersona", () => {
     expect(html).toContain(
       'name="personaId" value="11111111-1111-4111-8111-111111111111"',
     );
-  });
-
-  it("la baja nombra a la persona en su confirmación y no se envía sola", () => {
-    const html = pintar();
-
-    expect(html).toContain("Se da de baja a José Armando May Canul del padrón");
-    expect(html).toContain("Dar de baja</button>");
-    expect(html).toContain("border-senial-error");
   });
 
   it("la fusión conserva esta ficha y elige la duplicada por nombre", () => {

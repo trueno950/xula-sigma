@@ -10,7 +10,7 @@ import type { ContadorDeFolios, RepositorioDeConstancias } from "./puertos";
 import type {
   DireccionLeida,
   LecturaDeDirecciones,
-  LecturaDeTitulares,
+  LecturaDeTitularesParaEmitir,
   RepositorioDeDocumentos,
   TitularLeido,
 } from "./puertosDeLectura";
@@ -64,9 +64,11 @@ describe("emitirConstancia", () => {
     escribir: vi.fn(),
   };
 
-  let lecturaDeTitulares: LecturaDeTitulares;
+  let lecturaDeTitulares: LecturaDeTitularesParaEmitir;
   let lecturaDeDirecciones: LecturaDeDirecciones;
-  let crearLecturaDeTitulares: (contexto: ContextoActual) => LecturaDeTitulares;
+  let crearLecturaDeTitulares: (
+    contexto: ContextoActual,
+  ) => LecturaDeTitularesParaEmitir;
   let crearLecturaDeDirecciones: (
     contexto: ContextoActual,
   ) => LecturaDeDirecciones;
@@ -76,7 +78,10 @@ describe("emitirConstancia", () => {
     withTenantMock.mockImplementation(
       (_id: unknown, trabajo: (tx: unknown) => unknown) => trabajo({}),
     );
-    lecturaDeTitulares = { porId: vi.fn() };
+    lecturaDeTitulares = {
+      porId: vi.fn(),
+      bloquear: vi.fn().mockResolvedValue({ dadoDeBaja: false }),
+    };
     lecturaDeDirecciones = { vigenteDe: vi.fn() };
     crearLecturaDeTitulares = vi.fn(() => lecturaDeTitulares);
     crearLecturaDeDirecciones = vi.fn(() => lecturaDeDirecciones);
@@ -123,6 +128,28 @@ describe("emitirConstancia", () => {
 
     expect(withTenantMock).not.toHaveBeenCalled();
     expect(contador.siguiente).not.toHaveBeenCalled();
+  });
+
+  it("una baja que se ve recien con el titular bloqueado rechaza sin tocar el contador", async () => {
+    vi.mocked(lecturaDeTitulares.porId).mockResolvedValue({
+      nombreCompleto: "Juan Poot",
+      bajaEn: null,
+    });
+    vi.mocked(lecturaDeDirecciones.vigenteDe).mockResolvedValue({
+      texto: "Calle 20",
+      residenciaId: "r1",
+      desdeEn: "2024-01-01",
+    });
+    vi.mocked(lecturaDeTitulares.bloquear).mockResolvedValue({
+      dadoDeBaja: true,
+    });
+
+    await expect(
+      emitirConstancia()(personaId, contextoCon("OPERADOR")),
+    ).rejects.toBeInstanceOf(TitularDadoDeBajaError);
+
+    expect(contador.siguiente).not.toHaveBeenCalled();
+    expect(repositorio.guardar).not.toHaveBeenCalled();
   });
 
   it("sin residencia vigente -> SinResidenciaVigenteError, sin abrir withTenant", async () => {

@@ -13,7 +13,7 @@ import {
 } from "../domain";
 import { consultaDeBusqueda } from "./coincidenciasDeBusquedaSql";
 import { personas } from "./esquema";
-import { fusionarSql } from "./fusionDePersonasSql";
+import { fusionarSql, trasladarCurpSql } from "./fusionDePersonasSql";
 import {
   aPersonaGuardada,
   columnasDeLectura,
@@ -86,6 +86,19 @@ export const repositorioDePersonasSql: RepositorioDePersonas = {
     return fila ? aPersonaGuardada(fila) : null;
   },
 
+  async bloquearPorId(tx, id): Promise<PersonaGuardada | null> {
+    const [fila] = await tx
+      .select(columnasDeLectura)
+      .from(personas)
+      .where(eq(personas.id, terminalDe(id)))
+      // `NO KEY UPDATE` y no `UPDATE`: choca con la baja, la fusion y con
+      // otro `bloquearPorId`, pero no con el `KEY SHARE` que toma un INSERT
+      // que solo referencia a la persona (`residencias_persona_tenant_fk`).
+      .for("no key update");
+
+    return fila ? aPersonaGuardada(fila) : null;
+  },
+
   async marcarBaja(tx, id, bajaEn) {
     await tx.update(personas).set({ bajaEn }).where(eq(personas.id, id));
   },
@@ -93,6 +106,7 @@ export const repositorioDePersonasSql: RepositorioDePersonas = {
   // `fusionar` vive en `fusionDePersonasSql.ts` (motivo de la separacion
   // en su comentario de cabecera).
   fusionar: fusionarSql,
+  trasladarCurp: trasladarCurpSql,
 
   async identidadesDe(tx, id): Promise<readonly PersonaId[]> {
     const terminal = terminalDe(id);
