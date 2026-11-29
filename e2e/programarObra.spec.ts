@@ -108,7 +108,7 @@ test("programar obra confirma con un aviso y un enlace a la obra creada", async 
   await expect(page).toHaveURL(new RegExp(`/intervenciones/${obraId}$`));
 });
 
-test("al volver, el reporte muestra la obra que ya tiene y sigue ofreciendo otra", async ({
+test("al volver, el reporte lista la obra con su estado y no se puede cerrar", async ({
   page,
 }) => {
   await abrirElDetalle(page);
@@ -116,13 +116,21 @@ test("al volver, el reporte muestra la obra que ya tiene y sigue ofreciendo otra
   await expect(page.getByText("La obra quedó programada.")).toBeVisible();
 
   await abrirElDetalle(page);
-  await desplegableDeProgramar(page).locator("summary").click();
 
+  // S5 de `reportes-y-obras-coherentes`: la lista vive fuera del desplegable.
+  const obras = page.getByRole("region", { name: "Obras de este reporte" });
+  await expect(obras.getByRole("link", { name: "Bache" })).toBeVisible();
+  await expect(obras.getByText("Planificada")).toBeVisible();
   await expect(
-    page.getByText("Este reporte ya tiene una obra programada."),
+    page.getByText("primero finalice o cancele sus obras abiertas"),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ver la obra" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Marcar resuelto" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Rechazar reporte…")).toHaveCount(0);
+
   // S16 pide mostrar la obra, no prohibir una segunda sobre el mismo reporte.
+  await desplegableDeProgramar(page).locator("summary").click();
   await expect(
     page.getByRole("button", { name: "Programar obra", exact: true }),
   ).toBeVisible();
