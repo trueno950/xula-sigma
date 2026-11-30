@@ -16,6 +16,8 @@ import { BotonDeCerrarSesion } from "@/shared/ui/BotonDeCerrarSesion";
 import { etiquetaDeRol } from "@/shared/ui/etiquetaDeRol";
 import { variablesDeMarca } from "@/shared/ui/marca";
 import { BloqueDeMunicipio } from "./BloqueDeMunicipio";
+import { BotonDePlegarLateral } from "./BotonDePlegarLateral";
+import { leerLateralPlegado } from "./lateralPlegado";
 import { NavegacionDeModulos } from "./NavegacionDeModulos";
 import { NavegacionInferior } from "./NavegacionInferior";
 
@@ -42,6 +44,10 @@ import { NavegacionInferior } from "./NavegacionInferior";
  * servidor y en el `style` del contenedor, por lo mismo que explica
  * `(acceso)/layout.tsx` —aplicadas despues de hidratar, la marca correcta
  * llega medio segundo tarde y se ve barato.
+ *
+ * El lateral se pliega a una franja de iconos de 72px (`BotonDePlegarLateral`):
+ * el `<aside>` lleva `data-lateral` y la grilla lo mira con `:has()`, asi que
+ * plegar es cambiar un atributo y no volver a pintar el layout.
  *
  * El rol y cerrar sesion viven una sola vez por ancho: al pie del lateral
  * en escritorio y dentro de "Mas" en el movil. Ni la sesion trae el nombre
@@ -72,6 +78,7 @@ export default async function LayoutDePanel({
   // La escribe el proxy con la ruta real del request; el cliente no la
   // controla (se sobreescribe siempre), igual que las de superficie.
   const ruta = (await headers()).get(CABECERA_RUTA) ?? "";
+  const plegado = await leerLateralPlegado();
 
   const pie = (
     <div className="flex flex-col gap-1 [&_button]:w-full [&_button]:justify-start">
@@ -82,17 +89,31 @@ export default async function LayoutDePanel({
     </div>
   );
 
+  // Plegado, el pie deja solo los iconos: el texto del boton baja a 0px y
+  // sigue siendo su nombre accesible; el rol pasa a ser solo para lectores.
+  const pieDelLateral = (
+    <div className="flex flex-col gap-1 group-data-[lateral=plegado]/lateral:[&_button]:justify-center group-data-[lateral=plegado]/lateral:[&_button]:gap-0 group-data-[lateral=plegado]/lateral:[&_button]:px-0 group-data-[lateral=plegado]/lateral:[&_button]:text-[0px] group-data-[lateral=plegado]/lateral:[&>div>span]:sr-only">
+      <BotonDePlegarLateral plegadoInicial={plegado} />
+      {pie}
+    </div>
+  );
+
   return (
     <div
-      className="min-h-dvh bg-caliza-fondo lg:grid lg:grid-cols-[264px_1fr]"
+      className="min-h-dvh bg-caliza-fondo transition-[grid-template-columns] duration-200 ease-salida motion-reduce:transition-none lg:grid lg:grid-cols-[264px_1fr] lg:has-[>aside[data-lateral=plegado]]:grid-cols-[72px_1fr]"
       style={variablesDeMarca(marca)}
     >
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-caliza-divisor bg-caliza-lienzo lg:flex">
+      <aside
+        data-lateral={plegado ? "plegado" : "abierto"}
+        className="group/lateral sticky top-0 hidden h-dvh flex-col overflow-x-hidden overflow-y-auto border-r border-caliza-divisor bg-caliza-lienzo lg:flex"
+      >
         <BloqueDeMunicipio nombre={ayuntamiento.nombre} escudo={marca.escudo} />
         <div className="flex-1">
           <NavegacionDeModulos ruta={ruta} rol={contexto.usuario.rol} />
         </div>
-        <div className="border-t border-caliza-divisor p-3">{pie}</div>
+        <div className="border-t border-caliza-divisor p-3">
+          {pieDelLateral}
+        </div>
       </aside>
 
       <div className="min-w-0">

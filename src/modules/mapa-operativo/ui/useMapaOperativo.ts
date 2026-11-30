@@ -3,6 +3,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
 import { firmaDeCaja, firmaDeVista } from "./firmaDeVista";
+import type { FondoDeMapa } from "./fondosDelMapa";
 import {
   type ControlDelMapa,
   mensajeDeFalloDeTiles,
@@ -12,6 +13,7 @@ import {
 type Args = {
   marcadores: readonly MarcadorDeMapa[];
   caja: CajaDeMapa | null;
+  fondo: FondoDeMapa;
   /** La calle elegida en el panel; `null` si no hay ninguna. */
   elegida: string | null;
   onSeleccion: (clave: string | null) => void;
@@ -31,6 +33,7 @@ const sinMovimiento = () =>
 export function useMapaOperativo({
   marcadores,
   caja,
+  fondo,
   elegida,
   onSeleccion,
 }: Args): Resultado {
@@ -41,6 +44,7 @@ export function useMapaOperativo({
   const desdeElPinRef = useRef<string | null>(null);
   const avisarRef = useRef(onSeleccion);
   const datosRef = useRef({ marcadores, caja });
+  const fondoRef = useRef(fondo);
   const [mapaFallido, setMapaFallido] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const vista = firmaDeCaja(caja);
@@ -68,6 +72,11 @@ export function useMapaOperativo({
     controlRef.current?.elegir(elegida, { acercar });
   }, [elegida]);
 
+  useEffect(() => {
+    fondoRef.current = fondo;
+    controlRef.current?.cambiarFondo(fondo);
+  }, [fondo]);
+
   // S1: un dibujo nuevo con la misma vista solo cambia los pines.
   // biome-ignore lint/correctness/useExhaustiveDependencies: la huella es la dependencia a proposito; los datos se leen de `datosRef` (ver `firmaDeVista`).
   useEffect(() => {
@@ -78,7 +87,11 @@ export function useMapaOperativo({
   useEffect(() => {
     let cancelado = false;
     let control: ControlDelMapa | null = null;
+    // Leaflet mide su caja una sola vez: si el listado o el lateral se
+    // pliegan, el mapa cambia de ancho y sin esto quedaria una franja gris.
+    const medida = new ResizeObserver(() => control?.mapa.invalidateSize());
     if (!mapaRef.current) return;
+    medida.observe(mapaRef.current);
 
     (async () => {
       try {
@@ -88,6 +101,7 @@ export function useMapaOperativo({
           leaflet,
           elemento: mapaRef.current,
           caja: datosRef.current.caja,
+          fondo: fondoRef.current,
           animar: !sinMovimiento(),
           onTileError: () => setAviso(mensajeDeFalloDeTiles()),
           onSeleccion: (clave) => {
@@ -108,6 +122,7 @@ export function useMapaOperativo({
 
     return () => {
       cancelado = true;
+      medida.disconnect();
       control?.mapa.remove();
       controlRef.current = null;
     };

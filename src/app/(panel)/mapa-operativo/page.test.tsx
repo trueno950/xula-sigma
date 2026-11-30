@@ -77,6 +77,10 @@ describe("PaginaDeMapaOperativo", () => {
     });
     expect(html).toContain("snapshot del mapa en-el-mapa");
     expect(html).toContain("estado en vivo compacta");
+    // El estado va en la cabecera, en el lugar de la accion junto al titulo,
+    // y no en una fila propia sobre los filtros.
+    expect(html).toMatch(/max-sm:w-full"><div>estado en vivo compacta/);
+    expect(html).toContain("max-w-none");
   });
 
   /**

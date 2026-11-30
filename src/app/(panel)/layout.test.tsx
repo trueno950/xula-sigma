@@ -11,6 +11,7 @@ const contextoDeCambioMock = vi.hoisted(() => vi.fn());
 
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-xula-ruta": "/padron" }),
+  cookies: async () => ({ get: () => undefined }),
 }));
 vi.mock("next/navigation", () => ({
   notFound: () => {

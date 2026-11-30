@@ -1,11 +1,17 @@
 "use client";
 
+import { CaretDoubleLeft, CaretDoubleRight } from "@phosphor-icons/react/ssr";
 import { type ReactNode, useState } from "react";
 import { type Pestana, Pestanas } from "@/shared/ui";
+import { clasesDeBoton } from "@/shared/ui/estilos";
 import type { CajaDeMapa, MarcadorDeMapa, PanelDeCalles } from "../domain";
+import type { FondoDeMapa } from "./fondosDelMapa";
 import { ListaDeMarcadores } from "./ListaDeMarcadores";
 import { MapaVisual } from "./MapaVisual";
 import { callesConHechos } from "./resumenDelMapa";
+import { SelectorDeFondo } from "./SelectorDeFondo";
+
+const ID_DEL_LISTADO = "listado-del-mapa";
 
 type Props = {
   marcadores: readonly MarcadorDeMapa[];
@@ -27,6 +33,9 @@ type Props = {
  * Las dos pestanas se pintan siempre y la inactiva queda `hidden`: sin
  * JavaScript las dos listas siguen en el HTML y se cambia de una a otra por su
  * enlace, que es lo que fija S4.
+ *
+ * Ocultar el listado solo existe desde 1024px, donde va al lado: le deja al
+ * mapa todo el ancho. Por debajo va apilado y no le quita nada al mapa.
  */
 export function MapaYCalles({
   marcadores,
@@ -37,25 +46,48 @@ export function MapaYCalles({
   sinUbicar,
 }: Props) {
   const [elegida, setElegida] = useState<string | null>(null);
+  const [fondo, setFondo] = useState<FondoDeMapa>("MAPA");
+  const [listadoAbierto, setListadoAbierto] = useState(true);
+  const IconoDelListado = listadoAbierto ? CaretDoubleRight : CaretDoubleLeft;
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch">
+    <div
+      className={`flex flex-col gap-4 lg:grid lg:items-stretch ${
+        listadoAbierto
+          ? "lg:grid-cols-[minmax(0,1fr)_380px]"
+          : "lg:grid-cols-[minmax(0,1fr)]"
+      }`}
+    >
       <figure
         aria-label="Mapa de hechos por calle"
-        className="relative flex min-h-[60dvh] flex-col overflow-hidden rounded-lg border border-caliza-divisor bg-caliza-lienzo shadow-reposo lg:min-h-[560px]"
+        className="relative flex min-h-[60dvh] flex-col overflow-hidden rounded-lg border border-caliza-divisor bg-caliza-lienzo shadow-reposo lg:min-h-[max(560px,calc(100dvh-16rem))]"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-caliza-divisor px-4 py-2.5">
           <span className="text-[13px] font-medium text-caliza-apagada">
             Ubicación aproximada de la calle
           </span>
-          <span className="font-mono text-[14px] tabular-nums text-caliza-apagada">
-            {callesConHechos(marcadores.length)}
-          </span>
+          <div className="ml-auto flex flex-wrap items-center gap-3">
+            <span className="font-mono text-[14px] tabular-nums text-caliza-apagada">
+              {callesConHechos(marcadores.length)}
+            </span>
+            <SelectorDeFondo fondo={fondo} onCambio={setFondo} />
+            <button
+              type="button"
+              aria-expanded={listadoAbierto}
+              aria-controls={ID_DEL_LISTADO}
+              onClick={() => setListadoAbierto((abierto) => !abierto)}
+              className={`${clasesDeBoton("fantasma")} hidden h-9 px-3 text-[13px] lg:inline-flex`}
+            >
+              <IconoDelListado size={16} aria-hidden="true" />
+              {listadoAbierto ? "Ocultar listado" : "Mostrar listado"}
+            </button>
+          </div>
         </div>
         <div className="relative isolate flex min-h-0 flex-1 flex-col">
           <MapaVisual
             marcadores={marcadores}
             caja={caja}
+            fondo={fondo}
             elegida={elegida}
             onSeleccion={setElegida}
           />
@@ -63,8 +95,9 @@ export function MapaYCalles({
         </div>
       </figure>
       <section
+        id={ID_DEL_LISTADO}
         aria-label="Calles del mapa"
-        className="flex min-h-0 flex-col overflow-clip rounded-lg border border-caliza-divisor bg-caliza-lienzo shadow-reposo"
+        className={`${listadoAbierto ? "" : "lg:hidden"} flex min-h-0 flex-col overflow-clip rounded-lg border border-caliza-divisor bg-caliza-lienzo shadow-reposo`}
       >
         <Pestanas pestanas={pestanas} etiqueta="Vistas del panel de calles" />
         <div

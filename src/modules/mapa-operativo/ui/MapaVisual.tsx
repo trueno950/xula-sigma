@@ -2,11 +2,14 @@
 
 import { Aviso, Boton } from "@/shared/ui";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
+import type { FondoDeMapa } from "./fondosDelMapa";
 import { useMapaOperativo } from "./useMapaOperativo";
 
 type Props = {
   marcadores: readonly MarcadorDeMapa[];
   caja: CajaDeMapa | null;
+  /** El fondo elegido; `MAPA` si no se dice. */
+  fondo?: FondoDeMapa;
   elegida: string | null;
   onSeleccion: (clave: string | null) => void;
 };
@@ -31,10 +34,17 @@ type Props = {
  * donde la figura mide por `min-height` y no por el alto estirado de la
  * grilla de escritorio.
  */
-export function MapaVisual({ marcadores, caja, elegida, onSeleccion }: Props) {
+export function MapaVisual({
+  marcadores,
+  caja,
+  fondo = "MAPA",
+  elegida,
+  onSeleccion,
+}: Props) {
   const { mapaRef, mapaFallido, aviso, verTodo } = useMapaOperativo({
     marcadores,
     caja,
+    fondo,
     elegida,
     onSeleccion,
   });

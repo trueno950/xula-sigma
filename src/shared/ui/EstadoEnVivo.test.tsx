@@ -79,20 +79,21 @@ describe("EstadoEnVivo", () => {
 
   /**
    * S1 del mapa protagonista: en `/mapa-operativo` la actualizacion en vivo
-   * deja de ser una tarjeta propia y queda como una linea. La variante
-   * compacta solo deja de pintar el marco; el resto de las paginas sigue
-   * recibiendo exactamente la tarjeta de siempre, que es lo que fija el test
-   * de arriba.
+   * deja de ser una tarjeta propia. Va en la cabecera, junto al titulo, como
+   * una pastilla con un boton chico: el boton de 44px competia con el titulo y
+   * los filtros. El resto de las paginas sigue recibiendo exactamente la
+   * tarjeta de siempre, que es lo que fija el test de arriba.
    */
-  it("la variante compacta es una linea, sin tarjeta, y conserva el boton", () => {
+  it("la variante compacta es una pastilla con un boton chico de icono", () => {
     const html = renderToStaticMarkup(<EstadoEnVivo variante="compacta" />);
+    const boton = /<button[^>]*>.*?<\/button>/.exec(html)?.[0] ?? "";
 
-    expect(html).not.toContain("rounded-lg");
     expect(html).not.toContain("shadow-reposo");
-    expect(html).not.toContain("border-caliza-divisor");
+    expect(html).toContain("rounded-pill");
     expect(html).toContain("Actualización desconectada");
-    expect(html).toContain("Actualizar ahora");
-    expect(html).toContain("h-11");
+    expect(boton).toContain('aria-label="Actualizar ahora"');
+    expect(boton).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(boton).not.toContain("h-11");
   });
 
   it("no refresca al abrir: refresca con cada actualizacion y cada resync, sin sondear", () => {
