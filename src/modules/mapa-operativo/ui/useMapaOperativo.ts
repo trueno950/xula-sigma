@@ -5,15 +5,19 @@ import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
 import { firmaDeCaja, firmaDeVista } from "./firmaDeVista";
 import type { FondoDeMapa } from "./fondosDelMapa";
 import {
+  type CapasDelMapa,
   type ControlDelMapa,
   mensajeDeFalloDeTiles,
   prepararMapaOperativo,
 } from "./mapaLeaflet";
+import type { Medida } from "./medicionLeaflet";
 
 type Args = {
   marcadores: readonly MarcadorDeMapa[];
   caja: CajaDeMapa | null;
   fondo: FondoDeMapa;
+  capas: CapasDelMapa;
+  midiendo: boolean;
   /** La calle elegida en el panel; `null` si no hay ninguna. */
   elegida: string | null;
   onSeleccion: (clave: string | null) => void;
@@ -25,6 +29,8 @@ type Resultado = {
   aviso: string | null;
   /** S3: vuelve a la caja del territorio; no hace nada si el mapa no cargo. */
   verTodo: () => void;
+  ubicar: () => void;
+  medida: Medida | null;
 };
 
 const sinMovimiento = () =>
@@ -34,6 +40,8 @@ export function useMapaOperativo({
   marcadores,
   caja,
   fondo,
+  capas,
+  midiendo,
   elegida,
   onSeleccion,
 }: Args): Resultado {
@@ -45,6 +53,8 @@ export function useMapaOperativo({
   const avisarRef = useRef(onSeleccion);
   const datosRef = useRef({ marcadores, caja });
   const fondoRef = useRef(fondo);
+  const capasRef = useRef(capas);
+  const [medida, setMedida] = useState<Medida | null>(null);
   const [mapaFallido, setMapaFallido] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const vista = firmaDeCaja(caja);
@@ -77,6 +87,15 @@ export function useMapaOperativo({
     controlRef.current?.cambiarFondo(fondo);
   }, [fondo]);
 
+  useEffect(() => {
+    capasRef.current = capas;
+    controlRef.current?.capas(capas);
+  }, [capas]);
+
+  useEffect(() => {
+    controlRef.current?.medir(midiendo);
+  }, [midiendo]);
+
   // S1: un dibujo nuevo con la misma vista solo cambia los pines.
   // biome-ignore lint/correctness/useExhaustiveDependencies: la huella es la dependencia a proposito; los datos se leen de `datosRef` (ver `firmaDeVista`).
   useEffect(() => {
@@ -104,6 +123,8 @@ export function useMapaOperativo({
           fondo: fondoRef.current,
           animar: !sinMovimiento(),
           onTileError: () => setAviso(mensajeDeFalloDeTiles()),
+          onUbicacionFallida: setAviso,
+          onMedida: setMedida,
           onSeleccion: (clave) => {
             // Volver a tocar el pin elegido no cambia `elegida` ni dispara el
             // efecto: marcarlo dejaria la marca puesta para la proxima vez.
@@ -112,6 +133,7 @@ export function useMapaOperativo({
           },
         });
         control.dibujar(datosRef.current.marcadores);
+        control.capas(capasRef.current);
         control.elegir(elegidaRef.current, { acercar: false });
         controlRef.current = control;
       } catch {
@@ -133,5 +155,10 @@ export function useMapaOperativo({
     mapaFallido,
     aviso,
     verTodo: () => controlRef.current?.verTodo(),
+    ubicar: () => {
+      setAviso(null);
+      controlRef.current?.ubicar();
+    },
+    medida,
   };
 }

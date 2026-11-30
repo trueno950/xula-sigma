@@ -1,9 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { Aviso, Boton } from "@/shared/ui";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
+import { BarraDeHerramientas } from "./BarraDeHerramientas";
 import type { FondoDeMapa } from "./fondosDelMapa";
+import { CAPAS_INICIALES, type CapasDelMapa } from "./mapaLeaflet";
+import { PanelDeMedida } from "./PanelDeMedida";
 import { useMapaOperativo } from "./useMapaOperativo";
+import { usePantallaCompleta } from "./usePantallaCompleta";
 
 type Props = {
   marcadores: readonly MarcadorDeMapa[];
@@ -41,13 +46,20 @@ export function MapaVisual({
   elegida,
   onSeleccion,
 }: Props) {
-  const { mapaRef, mapaFallido, aviso, verTodo } = useMapaOperativo({
-    marcadores,
-    caja,
-    fondo,
-    elegida,
-    onSeleccion,
-  });
+  const [capas, setCapas] = useState<CapasDelMapa>(CAPAS_INICIALES);
+  const [midiendo, setMidiendo] = useState(false);
+  const { mapaRef, mapaFallido, aviso, verTodo, ubicar, medida } =
+    useMapaOperativo({
+      marcadores,
+      caja,
+      fondo,
+      capas,
+      midiendo,
+      elegida,
+      onSeleccion,
+    });
+
+  const pantallaCompleta = usePantallaCompleta(mapaRef);
 
   if (marcadores.length === 0) return null;
 
@@ -61,11 +73,27 @@ export function MapaVisual({
         className="min-h-0 w-full flex-1"
       />
       {mapaFallido ? null : (
-        <div className="pointer-events-auto absolute top-3 right-3 z-[1000]">
-          <Boton type="button" onClick={verTodo}>
-            Ver todo el territorio
-          </Boton>
-        </div>
+        <>
+          <div
+            data-no-imprimir
+            className="pointer-events-auto absolute top-3 right-3 z-[1000]"
+          >
+            <Boton type="button" onClick={verTodo}>
+              Ver todo el territorio
+            </Boton>
+          </div>
+          <BarraDeHerramientas
+            pantallaCompleta={pantallaCompleta.activa}
+            onPantallaCompleta={pantallaCompleta.alternar}
+            onUbicar={ubicar}
+            midiendo={midiendo}
+            onMedir={() => setMidiendo((antes) => !antes)}
+            onImprimir={() => window.print()}
+            capas={capas}
+            onCapas={setCapas}
+          />
+          {midiendo ? <PanelDeMedida medida={medida} /> : null}
+        </>
       )}
     </div>
   );

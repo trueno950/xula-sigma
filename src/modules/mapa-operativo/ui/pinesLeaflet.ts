@@ -17,6 +17,8 @@ export type DatosDePines = {
   capa: LayerGroup;
   marcadores: readonly MarcadorDeMapa[];
   onSeleccion: (clave: string) => void;
+  /** S4 de `herramientas-del-mapa`: el nombre de la calle fijo junto al pin. */
+  nombres?: boolean;
 };
 
 /**
@@ -37,12 +39,22 @@ const iconoDe = (
   });
 
 function pinDe(datos: DatosDePines, marcador: MarcadorDeMapa): Marker {
-  return datos.leaflet
+  const pin = datos.leaflet
     .marker([marcador.punto.latitud, marcador.punto.longitud], {
       icon: iconoDe(datos.leaflet, marcador),
       title: marcador.hechos.map((hecho) => hecho.etiqueta).join(", "),
     })
-    .bindPopup(htmlDeLaVentana(marcador))
+    .bindPopup(htmlDeLaVentana(marcador));
+  // Una burbuja no lleva nombre: junta varias calles y cualquiera mentiria.
+  if (datos.nombres) {
+    pin.bindTooltip(marcador.calleNombre, {
+      permanent: true,
+      direction: "right",
+      offset: [16, 0],
+      className: "mapa-operativo-nombre",
+    });
+  }
+  return pin
     .on("click", () => datos.onSeleccion(marcador.clave))
     .addTo(datos.capa);
 }

@@ -1,10 +1,9 @@
-import type { Map as LeafletMap, TileLayer } from "leaflet";
+import type { Map as LeafletMap } from "leaflet";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
-import {
-  FONDOS_DEL_MAPA,
-  type FondoDeMapa,
-  ZOOM_MAXIMO,
-} from "./fondosDelMapa";
+import { cargarCalor, crearCalor, type FabricaDeCalor } from "./calorLeaflet";
+import type { FondoDeMapa } from "./fondosDelMapa";
+import { crearFondos } from "./fondosLeaflet";
+import { crearMedicion, type Medida } from "./medicionLeaflet";
 import {
   dibujarPines,
   firmaDeGrupos,
@@ -12,6 +11,7 @@ import {
   type PinesDelMapa,
   seleccionarPin,
 } from "./pinesLeaflet";
+import { crearUbicacion } from "./ubicacionLeaflet";
 import {
   acercarA,
   anotarVista,
@@ -38,6 +38,19 @@ type Opciones = {
   animar?: boolean;
   /** El fondo con el que arranca; `MAPA` si no se dice. */
   fondo?: FondoDeMapa;
+  onUbicacionFallida: (mensaje: string) => void;
+  onMedida: (medida: Medida | null) => void;
+  /** El complemento del calor; los tests lo reemplazan por un doble. */
+  cargarCalor?: () => Promise<FabricaDeCalor>;
+};
+
+/** Lo que se ve sobre el fondo (S5 de `herramientas-del-mapa`). */
+export type CapasDelMapa = { pines: boolean; nombres: boolean; calor: boolean };
+
+export const CAPAS_INICIALES: CapasDelMapa = {
+  pines: true,
+  nombres: false,
+  calor: false,
 };
 
 /**
@@ -53,33 +66,16 @@ export type ControlDelMapa = {
   verTodo(): void;
   /** Quita el fondo que hay y pone otro; las capas se crean una sola vez. */
   cambiarFondo(fondo: FondoDeMapa): void;
+  capas(capas: CapasDelMapa): void;
+  ubicar(): void;
+  medir(activa: boolean): void;
   pines(): PinesDelMapa;
 };
 
-function crearFondos(
-  leaflet: typeof import("leaflet"),
-  mapa: LeafletMap,
-  onTileError: () => void,
-): (fondo: FondoDeMapa) => void {
-  const capas = new Map<FondoDeMapa, TileLayer>();
-  let puesto: TileLayer | null = null;
-  return (fondo) => {
-    let capa = capas.get(fondo);
-    if (!capa) {
-      const definicion = FONDOS_DEL_MAPA[fondo];
-      capa = leaflet.tileLayer(definicion.url, {
-        attribution: definicion.atribucion,
-        maxNativeZoom: definicion.zoomNativo,
-        maxZoom: ZOOM_MAXIMO,
-      });
-      capa.on("tileerror", onTileError);
-      capas.set(fondo, capa);
-    }
-    if (capa === puesto) return;
-    puesto?.remove();
-    capa.addTo(mapa);
-    puesto = capa;
-  };
+function agregarEscala(leaflet: typeof import("leaflet"), mapa: LeafletMap) {
+  leaflet.control
+    .scale({ metric: true, imperial: false, position: "bottomright" })
+    .addTo(mapa);
 }
 
 /**
@@ -113,7 +109,25 @@ export function prepararMapaOperativo(opciones: Opciones): ControlDelMapa {
   const mapa = crearVista(opciones);
   const cambiarFondo = crearFondos(leaflet, mapa, onTileError);
   cambiarFondo(opciones.fondo ?? "MAPA");
+  agregarEscala(leaflet, mapa);
   const capa = leaflet.layerGroup().addTo(mapa);
+  const ubicar = crearUbicacion({
+    leaflet,
+    mapa,
+    limites: limitesDe(caja),
+    onFallo: opciones.onUbicacionFallida,
+  });
+  const medicion = crearMedicion({
+    leaflet,
+    mapa,
+    onMedida: opciones.onMedida,
+  });
+  const calor = crearCalor({
+    mapa,
+    cargar: opciones.cargarCalor ?? cargarCalor,
+    onFallo: onTileError,
+  });
+  let capas = CAPAS_INICIALES;
   let marcadores: readonly MarcadorDeMapa[] = [];
   let elegida: string | null = null;
   let pines: PinesDelMapa = new Map();
@@ -127,7 +141,14 @@ export function prepararMapaOperativo(opciones: Opciones): ControlDelMapa {
     const firma = firmaDeGrupos(grupos);
     if (!forzar && firma === firmaDibujada) return;
     firmaDibujada = firma;
-    const datos = { leaflet, mapa, capa, marcadores, onSeleccion };
+    const datos = {
+      leaflet,
+      mapa,
+      capa,
+      marcadores,
+      onSeleccion,
+      nombres: capas.nombres,
+    };
     pines = dibujarPines(datos, grupos);
     seleccionarPin(pines, elegida);
   };
@@ -138,6 +159,7 @@ export function prepararMapaOperativo(opciones: Opciones): ControlDelMapa {
     dibujar(nuevos) {
       marcadores = nuevos;
       redibujar({ forzar: true });
+      if (capas.calor) calor.mostrar(marcadores);
     },
     elegir(clave, { acercar }) {
       elegida = clave;
@@ -147,6 +169,19 @@ export function prepararMapaOperativo(opciones: Opciones): ControlDelMapa {
     },
     verTodo: () => encuadrar(mapa, limitesDe(caja)),
     cambiarFondo,
+    capas(nuevas) {
+      const antes = capas;
+      capas = nuevas;
+      if (nuevas.pines !== antes.pines) {
+        if (nuevas.pines) capa.addTo(mapa);
+        else capa.remove();
+      }
+      if (nuevas.nombres !== antes.nombres) redibujar({ forzar: true });
+      if (nuevas.calor !== antes.calor)
+        calor.mostrar(nuevas.calor ? marcadores : null);
+    },
+    ubicar,
+    medir: (activa) => medicion.activar(activa),
     pines: () => pines,
   };
 }
