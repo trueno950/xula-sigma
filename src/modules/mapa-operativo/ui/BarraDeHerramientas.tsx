@@ -67,7 +67,7 @@ function Capas({
       >
         <Stack size={20} aria-hidden="true" />
       </summary>
-      <fieldset className="absolute top-0 left-11 flex w-52 flex-col gap-2 rounded-md border border-caliza-borde bg-caliza-lienzo p-3 shadow-reposo">
+      <fieldset className="absolute top-0 right-11 flex w-52 flex-col gap-2 rounded-md border border-caliza-borde bg-caliza-lienzo p-3 shadow-reposo">
         <legend className="sr-only">Capas del mapa</legend>
         {(Object.keys(ETIQUETAS_DE_CAPA) as (keyof CapasDelMapa)[]).map(
           (clave) => (
@@ -94,12 +94,14 @@ function Capas({
 
 /**
  * Las herramientas del mapa (`herramientas-del-mapa`, S1, S3, S5, S7 y S8),
- * debajo del zoom y con su mismo aspecto: una columna de botones de icono.
+ * a la derecha, debajo de «Ver todo el territorio»: una columna de botones de
+ * icono. A la izquierda, debajo del zoom, la leyenda abierta les pasaba por
+ * encima en un mapa de menos de 650 px de alto.
  * Cada uno lleva su nombre en `aria-label` y en `title`, porque un icono solo
  * no se entiende sin pasar el puntero.
  *
- * Un nivel por encima de la leyenda (`z-[1000]`): las dos flotan sobre el
- * mapa y, en un territorio chico, la leyenda tapaba el menu de capas.
+ * Un nivel por encima de la leyenda (`z-[1000]`): el menu de capas se abre
+ * hacia la izquierda y puede caer sobre ella.
  */
 export function BarraDeHerramientas(props: Props) {
   return (
@@ -108,7 +110,7 @@ export function BarraDeHerramientas(props: Props) {
       aria-label="Herramientas del mapa"
       aria-orientation="vertical"
       data-no-imprimir
-      className="pointer-events-auto absolute top-[84px] left-[10px] z-[1001] flex flex-col divide-y divide-caliza-divisor rounded-md border-2 border-black/20 bg-caliza-lienzo bg-clip-padding"
+      className="pointer-events-auto absolute top-16 right-3 z-[1001] flex flex-col divide-y divide-caliza-divisor rounded-md border-2 border-black/20 bg-caliza-lienzo bg-clip-padding"
     >
       <Herramienta
         etiqueta={
