@@ -33,8 +33,12 @@ export default async function PaginaDeMapaOperativo({ searchParams }: Props) {
   });
   const panel: PanelDeCalles = parametros.panel;
   return (
-    <PaginaDePanel titulo="Mapa operativo" descripcion={DESCRIPCION}>
-      <EstadoEnVivo variante="compacta" />
+    <PaginaDePanel
+      titulo="Mapa operativo"
+      descripcion={DESCRIPCION}
+      ancho="completo"
+      accion={<EstadoEnVivo variante="compacta" />}
+    >
       <MapaOperativo mapa={mapa} filtros={parametros} panel={panel} />
     </PaginaDePanel>
   );

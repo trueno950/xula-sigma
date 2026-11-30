@@ -13,6 +13,8 @@ const ANCHOS = {
   detalleAmplio: "max-w-[1040px]",
   /** Captura: angosto a proposito, para que el campo no se estire. */
   formulario: "max-w-[720px]",
+  /** Sin tope: el mapa operativo, que crece con la ventana. */
+  completo: "max-w-none",
 } as const;
 
 type Props = {

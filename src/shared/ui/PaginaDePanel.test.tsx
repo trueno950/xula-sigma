@@ -100,4 +100,19 @@ describe("PaginaDePanel", () => {
     expect(html("detalle")).toContain("max-w-[720px]");
     expect(html("formulario")).toContain("max-w-[720px]");
   });
+
+  /**
+   * El mapa operativo pide todo el ancho de la ventana: con el tope de las
+   * listas, en una pantalla grande el mapa dejaba de crecer.
+   */
+  it("el ancho completo no pone tope, para pantallas como el mapa", () => {
+    const html = renderToStaticMarkup(
+      <PaginaDePanel titulo="a" ancho="completo">
+        x
+      </PaginaDePanel>,
+    );
+
+    expect(html).not.toMatch(/max-w-\[\d+px\]/);
+    expect(html).toContain("max-w-none");
+  });
 });

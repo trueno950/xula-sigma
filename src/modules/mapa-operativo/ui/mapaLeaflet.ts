@@ -1,5 +1,10 @@
-import type { Map as LeafletMap } from "leaflet";
+import type { Map as LeafletMap, TileLayer } from "leaflet";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
+import {
+  FONDOS_DEL_MAPA,
+  type FondoDeMapa,
+  ZOOM_MAXIMO,
+} from "./fondosDelMapa";
 import {
   dibujarPines,
   firmaDeGrupos,
@@ -19,10 +24,6 @@ import {
 
 export { LIMITES_DE_YUCATAN, ZOOM_DE_CALLE } from "./vistaLeaflet";
 
-const OSM_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-const OSM_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-
 export const mensajeDeFalloDeTiles = () =>
   "No se pudieron cargar los mapas. Use la lista de abajo.";
 
@@ -35,6 +36,8 @@ type Opciones = {
   onSeleccion: (clave: string) => void;
   /** `false` con `prefers-reduced-motion`: acercar salta en vez de volar. */
   animar?: boolean;
+  /** El fondo con el que arranca; `MAPA` si no se dice. */
+  fondo?: FondoDeMapa;
 };
 
 /**
@@ -48,20 +51,35 @@ export type ControlDelMapa = {
   /** `acercar` es «viene del panel» (S2): desde el pin solo abre la ventana. */
   elegir(clave: string | null, opciones: { acercar: boolean }): void;
   verTodo(): void;
+  /** Quita el fondo que hay y pone otro; las capas se crean una sola vez. */
+  cambiarFondo(fondo: FondoDeMapa): void;
   pines(): PinesDelMapa;
 };
 
-function agregarCapaDeTiles(
+function crearFondos(
   leaflet: typeof import("leaflet"),
   mapa: LeafletMap,
   onTileError: () => void,
-): void {
-  const tiles = leaflet.tileLayer(OSM_TILE_URL, {
-    attribution: OSM_ATTRIBUTION,
-    maxZoom: 19,
-  });
-  tiles.on("tileerror", onTileError);
-  tiles.addTo(mapa);
+): (fondo: FondoDeMapa) => void {
+  const capas = new Map<FondoDeMapa, TileLayer>();
+  let puesto: TileLayer | null = null;
+  return (fondo) => {
+    let capa = capas.get(fondo);
+    if (!capa) {
+      const definicion = FONDOS_DEL_MAPA[fondo];
+      capa = leaflet.tileLayer(definicion.url, {
+        attribution: definicion.atribucion,
+        maxNativeZoom: definicion.zoomNativo,
+        maxZoom: ZOOM_MAXIMO,
+      });
+      capa.on("tileerror", onTileError);
+      capas.set(fondo, capa);
+    }
+    if (capa === puesto) return;
+    puesto?.remove();
+    capa.addTo(mapa);
+    puesto = capa;
+  };
 }
 
 /**
@@ -93,7 +111,8 @@ function crearVista({ leaflet, elemento, caja }: Opciones): LeafletMap {
 export function prepararMapaOperativo(opciones: Opciones): ControlDelMapa {
   const { leaflet, caja, onTileError, onSeleccion, animar = true } = opciones;
   const mapa = crearVista(opciones);
-  agregarCapaDeTiles(leaflet, mapa, onTileError);
+  const cambiarFondo = crearFondos(leaflet, mapa, onTileError);
+  cambiarFondo(opciones.fondo ?? "MAPA");
   const capa = leaflet.layerGroup().addTo(mapa);
   let marcadores: readonly MarcadorDeMapa[] = [];
   let elegida: string | null = null;
@@ -127,6 +146,7 @@ export function prepararMapaOperativo(opciones: Opciones): ControlDelMapa {
       seleccionarPin(pines, elegida);
     },
     verTodo: () => encuadrar(mapa, limitesDe(caja)),
+    cambiarFondo,
     pines: () => pines,
   };
 }

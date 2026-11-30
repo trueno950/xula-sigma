@@ -105,8 +105,18 @@ type Datos = {
   onTileError?: () => void;
 };
 
+export type CapaDeTilesFalsa = {
+  url: string;
+  opciones: Record<string, unknown>;
+  on: ReturnType<typeof vi.fn>;
+  addTo: ReturnType<typeof vi.fn>;
+  remove: ReturnType<typeof vi.fn>;
+};
+
 export type Montaje = {
   control: ControlDelMapa;
+  /** Cada capa de tiles que se pidio, en orden. */
+  tiles: readonly CapaDeTilesFalsa[];
   leaflet: typeof import("leaflet");
   mapa: MapaFalso;
   capa: { addTo: () => unknown; clearLayers: ReturnType<typeof vi.fn> };
@@ -119,14 +129,24 @@ export type Montaje = {
 /** Monta el mapa con marcadores falsos y devuelve lo que cada test mira. */
 export const montarMapa = (datos: Datos = {}): Montaje => {
   const mapa = crearMapaFalso(datos.zoom ?? 13);
-  const tiles = { on: vi.fn(), addTo: vi.fn() };
+  const tiles: CapaDeTilesFalsa[] = [];
   const capa = { addTo: vi.fn(() => capa), clearLayers: vi.fn(() => capa) };
   const pines: MarcadorFalso[] = [];
   const onSeleccion = datos.onSeleccion ?? vi.fn();
   const leaflet = {
     map: vi.fn(() => mapa),
     point: vi.fn((punto: [number, number]) => punto),
-    tileLayer: vi.fn(() => tiles),
+    tileLayer: vi.fn((url: string, opciones: Record<string, unknown>) => {
+      const capaDeTiles: CapaDeTilesFalsa = {
+        url,
+        opciones,
+        on: vi.fn(),
+        addTo: vi.fn(() => capaDeTiles),
+        remove: vi.fn(() => capaDeTiles),
+      };
+      tiles.push(capaDeTiles);
+      return capaDeTiles;
+    }),
     layerGroup: vi.fn(() => capa),
     divIcon: vi.fn((opciones: { html: string }) => opciones),
     marker: vi.fn(() => {
@@ -147,7 +167,16 @@ export const montarMapa = (datos: Datos = {}): Montaje => {
   });
   control.dibujar(datos.marcadores ?? [MARCADOR]);
 
-  return { control, leaflet, mapa, capa, elemento, pines, onSeleccion };
+  return {
+    control,
+    tiles,
+    leaflet,
+    mapa,
+    capa,
+    elemento,
+    pines,
+    onSeleccion,
+  };
 };
 
 /** Los elementos del DOM falso de cada pin, en el orden en que se crearon. */
