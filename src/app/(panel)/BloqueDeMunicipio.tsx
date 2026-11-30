@@ -16,7 +16,7 @@ export function BloqueDeMunicipio({
     <Link
       href="/"
       aria-label={`${nombre}, inicio`}
-      className="flex min-h-16 items-center gap-3 bg-marca-tenue px-4 py-3 outline-offset-[-2px] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-marca"
+      className="flex min-h-16 items-center gap-3 bg-marca-tenue px-4 py-3 group-data-[lateral=plegado]/lateral:justify-center group-data-[lateral=plegado]/lateral:px-0 outline-offset-[-2px] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-marca"
     >
       {escudo ? (
         // `next/image` exigiria declarar el host de R2 en `remotePatterns`, y
@@ -28,8 +28,17 @@ export function BloqueDeMunicipio({
           alt=""
           className="h-10 w-10 shrink-0 object-contain"
         />
-      ) : null}
-      <span className="min-w-0 break-words text-[15px] font-semibold leading-tight text-caliza-tinta">
+      ) : (
+        // Plegado y sin escudo, la inicial ocupa su lugar: el bloque no
+        // puede quedar vacio, es el enlace a Inicio.
+        <span
+          aria-hidden="true"
+          className="hidden h-10 w-10 items-center justify-center rounded-md bg-caliza-lienzo text-[17px] font-semibold text-caliza-tinta group-data-[lateral=plegado]/lateral:flex"
+        >
+          {nombre.charAt(0)}
+        </span>
+      )}
+      <span className="min-w-0 break-words group-data-[lateral=plegado]/lateral:sr-only text-[15px] font-semibold leading-tight text-caliza-tinta">
         {nombre}
       </span>
     </Link>
