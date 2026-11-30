@@ -28,7 +28,7 @@ describe("LeyendaDelMapa", () => {
     const html = renderToStaticMarkup(<LeyendaDelMapa leyenda={LEYENDA} />);
     const texto = textoPlano(html);
 
-    expect(html).toContain('aria-label="Conteo por tipo"');
+    expect(html).toContain('aria-label="Tipos de reportes"');
     expect(texto).toContain("Bache 2");
     expect(texto).toContain("Obra 1");
     expect(texto).not.toContain("(reporte)");
@@ -74,7 +74,9 @@ describe("LeyendaDelMapa", () => {
 
     expect(texto).toContain("Número negro: su fila en el panel");
     expect(texto).toContain("Número blanco: hechos en la calle");
-    expect(texto).toContain("Aro de colores: los estados de la calle");
+    expect(texto).toContain(
+      "Aro de colores: el avance de los hechos de la calle",
+    );
     expect(texto).toContain("Marca de obra: hay reportes y obras");
     expect(texto).toContain(
       "Círculo negro: varias calles cercanas; haga clic para acercarse",
@@ -89,5 +91,28 @@ describe("LeyendaDelMapa", () => {
     );
 
     expect(html).toBe("");
+  });
+
+  it("separa los tipos de reportes y los de intervenciones bajo su propio titulo", () => {
+    const html = renderToStaticMarkup(
+      <LeyendaDelMapa
+        leyenda={construirLeyenda([
+          { recurso: "REPORTE", tipo: "BACHE", estado: "RECIBIDO" },
+          { recurso: "INTERVENCION", tipo: "BACHE", estado: "PLANIFICADA" },
+          { recurso: "INTERVENCION", tipo: "BACHE", estado: "PLANIFICADA" },
+        ])}
+      />,
+    );
+    const lista = (nombre: string) =>
+      textoPlano(
+        new RegExp(`<ul aria-label="${nombre}"[^>]*>.*?</ul>`).exec(
+          html,
+        )?.[0] ?? "",
+      ).trim();
+
+    expect(textoPlano(html)).toContain("Reportes");
+    expect(textoPlano(html)).toContain("Intervenciones");
+    expect(lista("Tipos de reportes")).toBe("Bache 1");
+    expect(lista("Tipos de intervenciones")).toBe("Bache 2");
   });
 });

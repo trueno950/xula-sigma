@@ -1,5 +1,9 @@
 import { CLASES_DE_ETIQUETA } from "@/shared/ui";
-import type { LeyendaDelMapa as Leyenda } from "../domain";
+import type {
+  EntradaDeTipo,
+  LeyendaDelMapa as Leyenda,
+  RecursoDeMapa,
+} from "../domain";
 import { IconoDeMapa } from "./IconoDeMapa";
 import { PliegueDeLeyenda } from "./PliegueDeLeyenda";
 
@@ -26,10 +30,55 @@ const GRUPO = "flex flex-col gap-1";
 const LECTURA_DEL_PIN = [
   "Número negro: su fila en el panel.",
   "Número blanco: hechos en la calle.",
-  "Aro de colores: los estados de la calle.",
+  "Aro de colores: el avance de los hechos de la calle.",
   "Marca de obra: hay reportes y obras en la misma calle.",
   "Círculo negro: varias calles cercanas; haga clic para acercarse.",
 ] as const;
+
+/**
+ * «Bache» es un tipo de reporte y tambien de intervencion: sin un titulo por
+ * recurso, la leyenda decia «Bache» dos veces y no habia como saber cual era
+ * cual.
+ */
+const TIPOS_POR_RECURSO: readonly {
+  recurso: RecursoDeMapa;
+  titulo: string;
+  nombre: string;
+}[] = [
+  { recurso: "REPORTE", titulo: "Reportes", nombre: "Tipos de reportes" },
+  {
+    recurso: "INTERVENCION",
+    titulo: "Intervenciones",
+    nombre: "Tipos de intervenciones",
+  },
+];
+
+function ListaDeTipos({
+  titulo,
+  nombre,
+  entradas,
+}: {
+  titulo: string;
+  nombre: string;
+  entradas: readonly EntradaDeTipo[];
+}) {
+  if (entradas.length === 0) return null;
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="text-[12px] font-medium text-caliza-apagada">{titulo}</p>
+      <ul aria-label={nombre} className="grid grid-cols-2 gap-x-3">
+        {entradas.map((entrada) => (
+          <li key={entrada.tipo} className={RENGLON}>
+            <IconoDeMapa clave={entrada.icono} tamano={14} />
+            <span>{entrada.etiqueta}</span>
+            <span className={CUENTA}>{entrada.conteo}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const conteoDeHechos = (total: number) =>
   `${total} ${total === 1 ? "hecho" : "hechos"}`;
@@ -60,21 +109,16 @@ export function LeyendaDelMapa({ leyenda }: { leyenda: Leyenda }) {
           {leyenda.tipos.length > 0 ? (
             <div className={GRUPO}>
               <p className={CLASES_DE_ETIQUETA}>Por tipo</p>
-              <ul
-                aria-label="Conteo por tipo"
-                className="grid grid-cols-2 gap-x-3"
-              >
-                {leyenda.tipos.map((entrada) => (
-                  <li
-                    key={`${entrada.recurso}:${entrada.tipo}`}
-                    className={RENGLON}
-                  >
-                    <IconoDeMapa clave={entrada.icono} tamano={14} />
-                    <span>{entrada.etiqueta}</span>
-                    <span className={CUENTA}>{entrada.conteo}</span>
-                  </li>
-                ))}
-              </ul>
+              {TIPOS_POR_RECURSO.map((grupo) => (
+                <ListaDeTipos
+                  key={grupo.recurso}
+                  titulo={grupo.titulo}
+                  nombre={grupo.nombre}
+                  entradas={leyenda.tipos.filter(
+                    (entrada) => entrada.recurso === grupo.recurso,
+                  )}
+                />
+              ))}
             </div>
           ) : null}
           {leyenda.estados.length > 0 ? (

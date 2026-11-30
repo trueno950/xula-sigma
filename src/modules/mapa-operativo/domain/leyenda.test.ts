@@ -128,4 +128,48 @@ describe("construirLeyenda", () => {
 
     expect(leyenda.total).toBe(2);
   });
+
+  it("los estados salen por avance, con los de reportes e intervenciones del mismo avance juntos", () => {
+    const leyenda = construirLeyenda([
+      intervencion("OBRA", "CANCELADA"),
+      reporte("BACHE", "RESUELTO"),
+      intervencion("OBRA", "EN_EJECUCION"),
+      reporte("BACHE", "INVENTADO"),
+      reporte("BACHE", "RECHAZADO"),
+      intervencion("OBRA", "FINALIZADA"),
+      reporte("BACHE", "EN_ATENCION"),
+      intervencion("OBRA", "PLANIFICADA"),
+      reporte("BACHE", "RECIBIDO"),
+    ]);
+
+    expect(leyenda.estados.map((entrada) => entrada.estado)).toEqual([
+      "RECIBIDO",
+      "PLANIFICADA",
+      "EN_ATENCION",
+      "EN_EJECUCION",
+      "RESUELTO",
+      "FINALIZADA",
+      "RECHAZADO",
+      "CANCELADA",
+      "INVENTADO",
+    ]);
+  });
+
+  it("los tipos de reportes van antes que los de intervenciones", () => {
+    const leyenda = construirLeyenda([
+      intervencion("BACHE", "PLANIFICADA"),
+      reporte("ALUMBRADO", "RECIBIDO"),
+      intervencion("OBRA", "PLANIFICADA"),
+      reporte("BACHE", "RECIBIDO"),
+    ]);
+
+    expect(
+      leyenda.tipos.map((entrada) => `${entrada.recurso}:${entrada.tipo}`),
+    ).toEqual([
+      "REPORTE:ALUMBRADO",
+      "REPORTE:BACHE",
+      "INTERVENCION:BACHE",
+      "INTERVENCION:OBRA",
+    ]);
+  });
 });
