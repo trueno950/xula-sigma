@@ -44,7 +44,7 @@ export const HECHO_DE_INTERVENCION: Extract<
   HechoEnMarcador,
   { recurso: "INTERVENCION" }
 > = {
-  ...comun("OBRA", "PLANIFICADA"),
+  ...comun("OBRA", "EN_EJECUCION"),
   diasDeAtraso: null,
   fechaCivil: "2026-01-15",
   recurso: "INTERVENCION",

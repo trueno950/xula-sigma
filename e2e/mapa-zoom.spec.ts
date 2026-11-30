@@ -15,7 +15,8 @@ import { MUNICIPIOS, urlDe } from "./municipios";
  * dibuja una calle y sembrar dos vecinas no prueba nada que el doble no.
  *
  * El escenario siembra en la calle del reporte un reporte `RECIBIDO` y una
- * obra `PLANIFICADA`: dos estados, dos recursos, dos tipos.
+ * obra `PLANIFICADA`: dos estados, dos recursos, dos tipos, y un solo avance
+ * -los dos estan sin atender-, asi que comparten color.
  */
 let escenario: Scenario;
 
@@ -79,14 +80,16 @@ test("la rueda no hace zoom hasta hacer clic en el mapa (S4)", async ({
   await expect.poll(() => zoomDe(region)).toBeGreaterThan(zoomInicial);
 });
 
-test("el pin de una calle con reporte y obra dice cuantos hechos, sus estados y la obra (S5, S6, S8)", async ({
+test("el pin de una calle con reporte y obra dice cuantos hechos, su avance y la obra (S5, S6, S8)", async ({
   page,
 }) => {
   await abrirMapa(page);
   const pin = pinDeLaCalle(page);
 
   await expect(pin.locator('[data-hechos="2"]')).toHaveText("2");
-  await expect(pin.locator('[data-estados="2"]')).toHaveCount(1);
+  // El aro se reparte por color, y sin atender es uno solo para los dos
+  // recursos (`coloresDeEstado.ts`): no hay porciones que repartir.
+  await expect(pin.locator("[data-estados]")).toHaveCount(0);
   await expect(pin.locator('[data-mixto="1"]')).toHaveCount(1);
 
   await pin.click();

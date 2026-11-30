@@ -55,7 +55,7 @@ beforeEach(() => {
     {
       id: comoIntervencionId("77777777-7777-4777-8777-777777777777"),
       tipo: "OBRA",
-      estado: "PLANIFICADA",
+      estado: "EN_EJECUCION",
       calleId: CALLE,
       lugarId: LUGAR,
       fechaDeOcurrencia: "2026-01-15",
@@ -97,7 +97,7 @@ describe("agregarMapa: hechos que comparten calle", () => {
 
     expect(mapa.marcadores[0]?.porciones).toEqual([
       { color: colorDeEstado("RECIBIDO"), conteo: 2 },
-      { color: colorDeEstado("PLANIFICADA"), conteo: 1 },
+      { color: colorDeEstado("EN_EJECUCION"), conteo: 1 },
     ]);
   });
 
@@ -106,7 +106,7 @@ describe("agregarMapa: hechos que comparten calle", () => {
     const hechos = mapa.marcadores[0]?.hechos ?? [];
 
     expect(hechos[2]?.icono).toBe("OBRA");
-    expect(hechos[2]?.color).toBe(colorDeEstado("PLANIFICADA"));
+    expect(hechos[2]?.color).toBe(colorDeEstado("EN_EJECUCION"));
     expect(hechos[2]?.color).not.toBe(hechos[0]?.color);
   });
 });
@@ -139,9 +139,9 @@ describe("agregarMapa: leyenda", () => {
         conteo: 2,
       },
       {
-        estado: "PLANIFICADA",
-        etiqueta: "Planificada",
-        color: colorDeEstado("PLANIFICADA"),
+        estado: "EN_EJECUCION",
+        etiqueta: "En ejecución",
+        color: colorDeEstado("EN_EJECUCION"),
         conteo: 1,
       },
     ]);

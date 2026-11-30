@@ -1,3 +1,8 @@
+import {
+  ClockCounterClockwise,
+  MapPin,
+  MapTrifold,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { CLASES_DE_ENLACE, CLASES_DE_ETIQUETA } from "@/shared/ui";
 import type { IntervencionGuardada } from "../application/puertos";
@@ -6,7 +11,11 @@ import type { ReferenciasDeIntervencion } from "../application/puertosDeLectura"
 /** Lo que la ficha dice cuando un nombre no se pudo leer (S14, S15). */
 export const NO_DISPONIBLE = "No disponible";
 
-type Enlace = { href: string; etiqueta: string };
+type Enlace = {
+  href: string;
+  etiqueta: string;
+  Icono: typeof MapPin;
+};
 
 /**
  * La ruta de un lugar dentro de Territorio: `?raiz=` navega desde una raiz y
@@ -37,6 +46,7 @@ const enlacesDeUbicacion = (
   const historial = {
     href: `/calles/${intervencion.calleId}/historial`,
     etiqueta: "Ver historial de la calle",
+    Icono: ClockCounterClockwise,
   };
   if (referencias.raizId === null) return [historial];
 
@@ -45,6 +55,7 @@ const enlacesDeUbicacion = (
     {
       href: `/mapa-operativo?lugar=${referencias.raizId}`,
       etiqueta: "Ver en el mapa",
+      Icono: MapTrifold,
     },
   ];
 };
@@ -99,7 +110,14 @@ export function EnlacesDeLaUbicacion({ intervencion, referencias }: Props) {
 
   return (
     <div className="mt-5 rounded-md bg-caliza-superficie px-4 py-3">
-      <p className={CLASES_DE_ETIQUETA}>Dónde ocurrió</p>
+      <span className="flex items-center gap-1.5">
+        <MapPin
+          size={16}
+          aria-hidden="true"
+          className="shrink-0 text-caliza-apagada"
+        />
+        <p className={CLASES_DE_ETIQUETA}>Dónde ocurrió</p>
+      </span>
       {lineaDeLugar(intervencion, referencias)}
       {enlaces.length === 0 ? null : (
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
@@ -107,8 +125,9 @@ export function EnlacesDeLaUbicacion({ intervencion, referencias }: Props) {
             <Link
               key={enlace.href}
               href={enlace.href}
-              className={CLASES_DE_ENLACE}
+              className={`inline-flex items-center gap-1.5 ${CLASES_DE_ENLACE}`}
             >
+              <enlace.Icono size={16} aria-hidden="true" />
               {enlace.etiqueta}
             </Link>
           ))}

@@ -1,7 +1,7 @@
 import { InsigniaDeEstado, type TonoDeInsignia } from "@/shared/ui";
 import { type EstadoDeReporte, ETIQUETA_DE_ESTADO_DE_REPORTE } from "../domain";
 
-const TONO_DE_ESTADO: Record<EstadoDeReporte, TonoDeInsignia> = {
+export const TONO_DE_ESTADO: Record<EstadoDeReporte, TonoDeInsignia> = {
   RECIBIDO: "neutro",
   EN_ATENCION: "aviso",
   RESUELTO: "exito",

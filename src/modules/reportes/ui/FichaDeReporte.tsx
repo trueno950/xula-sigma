@@ -1,3 +1,8 @@
+import {
+  ClockCounterClockwise,
+  MapPin,
+  MapTrifold,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { fechaCivilCorta } from "@/shared/lib/fecha";
@@ -23,7 +28,11 @@ type Props = {
   atraso: number | null;
 };
 
-type Enlace = { href: string; etiqueta: string };
+type Enlace = {
+  href: string;
+  etiqueta: string;
+  Icono: typeof MapPin;
+};
 
 const TITULO =
   "text-[1.25rem] leading-[1.3] font-semibold tracking-[-0.01em] text-caliza-tinta";
@@ -45,6 +54,7 @@ const enlacesDeUbicacion = (
   const historial = {
     href: `/calles/${ubicacion.calleId}/historial`,
     etiqueta: "Ver historial de la calle",
+    Icono: ClockCounterClockwise,
   };
   if (ubicacion.raizId === null) return [historial];
 
@@ -53,6 +63,7 @@ const enlacesDeUbicacion = (
     {
       href: `/mapa-operativo?lugar=${ubicacion.raizId}`,
       etiqueta: "Ver en el mapa",
+      Icono: MapTrifold,
     },
   ];
 };
@@ -131,7 +142,14 @@ export function FichaDeReporte({ reporte, atraso }: Props) {
       </dl>
 
       <div className="mt-5 rounded-md bg-caliza-superficie px-4 py-3">
-        <p className={CLASES_DE_ETIQUETA}>Dónde ocurrió</p>
+        <span className="flex items-center gap-1.5">
+          <MapPin
+            size={16}
+            aria-hidden="true"
+            className="shrink-0 text-caliza-apagada"
+          />
+          <p className={CLASES_DE_ETIQUETA}>Dónde ocurrió</p>
+        </span>
         <p className="mt-0.5 text-[15px] font-semibold text-caliza-tinta">
           {tituloDeUbicacion ?? "Sin ubicación registrada"}
         </p>
@@ -144,8 +162,9 @@ export function FichaDeReporte({ reporte, atraso }: Props) {
               <Link
                 key={enlace.href}
                 href={enlace.href}
-                className={CLASES_DE_ENLACE}
+                className={`inline-flex items-center gap-1.5 ${CLASES_DE_ENLACE}`}
               >
+                <enlace.Icono size={16} aria-hidden="true" />
                 {enlace.etiqueta}
               </Link>
             ))}

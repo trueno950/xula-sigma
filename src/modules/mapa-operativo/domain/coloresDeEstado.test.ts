@@ -37,4 +37,17 @@ describe("colorDeEstado", () => {
     expect(coloresDe(ESTADOS_DE_REPORTE_PARA_FILTRO)).not.toContain(color);
     expect(coloresDe(ESTADOS_DE_INTERVENCION_PARA_FILTRO)).not.toContain(color);
   });
+
+  it.each([
+    ["sin atender", ["RECIBIDO", "PLANIFICADA"], "#1e4798"],
+    ["en curso, la senal de aviso", ["EN_ATENCION", "EN_EJECUCION"], "#945000"],
+    ["terminado, la senal de exito", ["RESUELTO", "FINALIZADA"], "#1d6835"],
+    [
+      "cerrado sin hacerse, el gris apagado",
+      ["RECHAZADO", "CANCELADA"],
+      "#66635e",
+    ],
+  ])("el color sigue el avance del hecho: %s", (_avance, estados, color) => {
+    expect(coloresDe(estados)).toEqual(estados.map(() => color));
+  });
 });
