@@ -419,14 +419,17 @@ test("mapa operativo publica la leyenda dentro del mapa, con sus conteos", async
   await expect(page.getByText("2 hechos en esta calle").first()).toBeVisible();
 
   const leyenda = page.getByRole("region", { name: "Leyenda del mapa" });
-  const porTipo = leyenda.getByRole("list", { name: "Conteo por tipo" });
+  const deReportes = leyenda.getByRole("list", { name: "Tipos de reportes" });
+  const deIntervenciones = leyenda.getByRole("list", {
+    name: "Tipos de intervenciones",
+  });
   const porEstado = leyenda.getByRole("list", { name: "Conteo por estado" });
 
   await expect(leyenda).toBeVisible();
-  await expect(porTipo).toContainText(/Bache\s*1/);
-  await expect(porTipo).toContainText(/Obra\s*1/);
-  await expect(porTipo).toContainText(/Mantenimiento\s*1/);
-  await expect(porTipo).not.toContainText("(reporte)");
+  await expect(deReportes).toContainText(/Bache\s*1/);
+  await expect(deIntervenciones).toContainText(/Obra\s*1/);
+  await expect(deIntervenciones).toContainText(/Mantenimiento\s*1/);
+  await expect(leyenda).not.toContainText("(reporte)");
   await expect(porEstado).toContainText(/Recibido\s*1/);
   await expect(porEstado).toContainText(/Planificada\s*2/);
   // El total de la cabecera plegable es el de hechos, no el de pines.

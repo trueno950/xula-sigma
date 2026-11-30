@@ -2,6 +2,10 @@ import { colorDeEstado } from "./coloresDeEstado";
 import { etiquetaDeFiltro } from "./etiquetasDeFiltro";
 import { type ClaveDeIcono, iconoDe } from "./iconos";
 import type { RecursoDeMapa } from "./recursoDeMapa";
+import {
+  ESTADOS_DE_INTERVENCION_PARA_FILTRO,
+  ESTADOS_DE_REPORTE_PARA_FILTRO,
+} from "./vocabularios";
 
 export type EntradaDeTipo = {
   recurso: RecursoDeMapa;
@@ -43,6 +47,29 @@ export type HechoContable = {
 };
 
 /**
+ * El orden de «Por estado»: por avance, y en cada avance el estado del
+ * reporte junto al de la intervencion, que comparten color
+ * (`coloresDeEstado.ts`). Los dos vocabularios van en el mismo orden de
+ * avance, asi que se intercalan posicion por posicion.
+ */
+const ORDEN_DE_ESTADO: readonly string[] =
+  ESTADOS_DE_REPORTE_PARA_FILTRO.flatMap((estado, indice) => [
+    estado,
+    ESTADOS_DE_INTERVENCION_PARA_FILTRO[indice] ?? estado,
+  ]);
+
+/** Un estado que el mapa no conoce va al final, despues de los conocidos. */
+const posicionDeEstado = (estado: string): number => {
+  const posicion = ORDEN_DE_ESTADO.indexOf(estado);
+  return posicion === -1 ? ORDEN_DE_ESTADO.length : posicion;
+};
+
+const ORDEN_DE_RECURSO: Readonly<Record<RecursoDeMapa, number>> = {
+  REPORTE: 0,
+  INTERVENCION: 1,
+};
+
+/**
  * La leyenda es un conteo de los hechos que pasaron el filtro, no de los
  * pines: un marcador agrupado cuenta cada hecho que lleva adentro. El mismo
  * tipo en reporte y en intervencion son dos renglones, porque `BACHE`
@@ -80,8 +107,14 @@ export function construirLeyenda(
       });
   }
   return {
-    tipos: [...tipos.values()],
-    estados: [...estados.values()],
+    // `sort` es estable: dentro de un recurso, los tipos quedan en el orden en
+    // que aparecieron.
+    tipos: [...tipos.values()].sort(
+      (a, b) => ORDEN_DE_RECURSO[a.recurso] - ORDEN_DE_RECURSO[b.recurso],
+    ),
+    estados: [...estados.values()].sort(
+      (a, b) => posicionDeEstado(a.estado) - posicionDeEstado(b.estado),
+    ),
     atrasados: hechos.filter((hecho) => (hecho.diasDeAtraso ?? null) !== null)
       .length,
     total: hechos.length,
