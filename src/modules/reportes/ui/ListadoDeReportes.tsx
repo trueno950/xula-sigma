@@ -53,16 +53,22 @@ type Props = {
  * Las dos columnas con orden natural; la ubicacion de S4 va entre ellas y el
  * estado, y no se ordena porque no hay un orden del territorio que la
  * operadora pueda pedir.
+ *
+ * El folio y la fecha van con ancho fijo: son lo que la operadora dicta o
+ * compara, y recortados («REP-2026-0000…», «16 nov 20…») dejan de servir. No
+ * es `max-content` porque cada fila de `Tabla` es su propia rejilla: cada una
+ * mediria su texto y las columnas dejarian de alinearse. El resto de las
+ * pistas sigue en `minmax(0,…)` y absorbe la falta de ancho.
  */
 const COLUMNAS: readonly ColumnaDeTabla[] = [
-  { clave: "folio", etiqueta: "Folio", ancho: "minmax(0,1.4fr)" },
+  { clave: "folio", etiqueta: "Folio", ancho: "10rem" },
   { clave: "tipo", etiqueta: "Tipo", ancho: "minmax(0,0.8fr)" },
   { clave: "ubicacion", etiqueta: "Ubicación", ancho: "minmax(0,1.5fr)" },
   // El estado lleva la insignia y, cuando aplica, la de atraso: es la
   // columna mas ancha a proposito, para que las dos quepan en el renglon.
   { clave: "estado", etiqueta: "Estado", ancho: "minmax(0,2.4fr)" },
   { clave: "area", etiqueta: "Área", ancho: "minmax(0,1.1fr)" },
-  { clave: "registrado", etiqueta: "Registrado", ancho: "minmax(0,0.9fr)" },
+  { clave: "registrado", etiqueta: "Registrado", ancho: "7.5rem" },
 ];
 
 /** Lo que el pliegue de S3 cuenta en «Filtros (N)»: todo menos el estado. */
