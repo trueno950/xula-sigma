@@ -64,7 +64,15 @@ const armar = ({
     documentos: repositorio,
     ayuntamiento,
     crearLecturaDeTitulares: () => ({
-      porId: vi.fn().mockResolvedValue(titular),
+      porId: vi.fn(async (id: string) =>
+        id === "persona-2"
+          ? { nombreCompleto: "Ana Kumul", bajaEn: null }
+          : id === "persona-baja"
+            ? { nombreCompleto: "Luis Kumul", bajaEn: new Date() }
+            : id === "persona-1"
+              ? titular
+              : null,
+      ),
     }),
     crearLecturaDeDirecciones: () => ({
       vigenteDe: vi.fn().mockResolvedValue(direccion),
@@ -144,4 +152,27 @@ describe("vistaPreviaDeConstancia", () => {
 
     expect(resultado).toEqual({ clase: "titular-dado-de-baja" });
   });
+
+  it("con dependiente elegido lo lee para la hoja de dependencia", async () => {
+    const resultado = await armar()("persona-1", contexto, {
+      dependienteId: "persona-2",
+    });
+
+    expect(resultado.clase === "vista" && resultado.vista.dependiente).toEqual({
+      id: "persona-2",
+      nombreCompleto: "Ana Kumul",
+    });
+  });
+
+  // Regla 8 y baja: la pantalla no ofrece a quien no se puede nombrar.
+  it.each(["persona-baja", "persona-de-otro-municipio"])(
+    "el dependiente %s no se ofrece",
+    async (dependienteId) => {
+      const resultado = await armar()("persona-1", contexto, { dependienteId });
+
+      expect(resultado.clase === "vista" && resultado.vista.dependiente).toBe(
+        null,
+      );
+    },
+  );
 });

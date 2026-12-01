@@ -43,7 +43,10 @@ vi.mock("@/modules/constancias", () => ({
   constanciaPorId: constanciaPorIdMock,
   documentosDelAyuntamiento: vi.fn().mockResolvedValue(null),
   esquemaDeSnapshot: { parse: (d: unknown) => d },
+  EmisionPorTipo: () => null,
+  ETIQUETA_DE_TIPO_DE_DOCUMENTO: {},
   FormularioDeEmision: () => null,
+  TIPOS_DE_DOCUMENTO: ["VECINDAD"],
   vistaPreviaDeConstancia: vi.fn().mockRejectedValue(new NoEncontradoError()),
 }));
 

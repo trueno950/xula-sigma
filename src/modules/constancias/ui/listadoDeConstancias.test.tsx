@@ -15,6 +15,7 @@ const constancia = (
 ): ConstanciaGuardada =>
   ({
     id: "11111111-1111-4111-8111-111111111111",
+    tipo: "VECINDAD",
     folio: "VEC-2026-000018",
     emitidaEn: new Date("2026-10-24T18:00:00Z"),
     canceladaEn: null,
@@ -48,6 +49,8 @@ describe("ListadoDeConstancias, el titular de cada fila (S1)", () => {
 
   it("el titular tiene su propia columna en la tabla", () => {
     expect(html()).toContain(">Titular<");
+    // S7 de `constancias-tipos`: con cinco tipos el folio solo no lo dice.
+    expect(html()).toContain(">Tipo<");
   });
 });
 

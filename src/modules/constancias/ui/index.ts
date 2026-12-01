@@ -5,6 +5,7 @@ export { BotonDeReimpresion } from "./BotonDeReimpresion";
 export { BuscadorDeTitular } from "./BuscadorDeTitular";
 export { ConfiguracionDeDocumentos } from "./ConfiguracionDeDocumentos";
 export { descripcionDeFiltrosDeConstancias } from "./descripcionDeFiltros";
+export { EmisionPorTipo } from "./EmisionPorTipo";
 export { FilaDeConstancia } from "./FilaDeConstancia";
 export { FiltrosDeConstancias } from "./FiltrosDeConstancias";
 export { FormularioDeEmision } from "./FormularioDeEmision";

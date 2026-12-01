@@ -12,21 +12,11 @@ vi.mock("@/shared/auth", () => ({ contextoActual: contextoActualMock }));
 vi.mock("@/modules/constancias/ui/actions/emitirConstanciaAction", () => ({
   emitirConstanciaAction: "emitir-action",
 }));
-vi.mock("@/modules/constancias", async () => {
-  const { FormularioDeEmision } = await import(
-    "@/modules/constancias/ui/FormularioDeEmision"
-  );
-  const { BuscadorDeTitular } = await import(
-    "@/modules/constancias/ui/BuscadorDeTitular"
-  );
-
-  return {
-    FormularioDeEmision,
-    BuscadorDeTitular,
-    buscarTitulares: buscarTitularesMock,
-    vistaPreviaDeConstancia: vistaPreviaMock,
-  };
-});
+vi.mock("@/modules/constancias", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/modules/constancias")>()),
+  buscarTitulares: buscarTitularesMock,
+  vistaPreviaDeConstancia: vistaPreviaMock,
+}));
 
 const { default: PaginaDeEmisionDeConstancia } = await import("./page");
 
@@ -41,7 +31,7 @@ const contexto = {
 const VISTA = {
   clase: "vista" as const,
   vista: {
-    municipio: "H. Ayuntamiento de Motul",
+    municipio: "Motul",
     titular: { nombreCompleto: "Guadalupe Kumul Poot" },
     direccion: {
       texto: "Calle 20 101, Colonia Centro, Motul",
@@ -125,8 +115,10 @@ describe("PaginaDeEmisionDeConstancia con persona", () => {
   it("muestra la hoja de la constancia y el formulario de emision", async () => {
     const html = await pintar({ personaId: PERSONA_ID });
 
-    expect(vistaPreviaMock).toHaveBeenCalledWith(PERSONA_ID, contexto);
-    expect(html).toContain("Quien suscribe hace constar que");
+    expect(vistaPreviaMock).toHaveBeenCalledWith(PERSONA_ID, contexto, {
+      dependienteId: undefined,
+    });
+    expect(html).toContain("A quien corresponda:");
     expect(html).toContain('action="emitir-action"');
     expect(html).toContain("Guadalupe Kumul Poot");
   });

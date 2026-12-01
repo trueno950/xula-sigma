@@ -1,19 +1,23 @@
 import { fechaCivilLarga } from "@/shared/lib/fecha";
-import type { FinDeBajosRecursos, TipoDeDocumento } from "../domain";
+import type {
+  FinDeBajosRecursos,
+  Parentesco,
+  TipoDeDocumento,
+} from "../domain";
 import {
   ETIQUETA_DE_PARENTESCO,
   ETIQUETA_DE_TIPO_DE_DOCUMENTO,
 } from "../domain";
-import type { DetalleDeConstancia, Snapshot } from "./validacionDeSnapshot";
 
 /**
- * Un tramo de texto. `resalte` marca los nombres de personas: el PDF los pone
- * en negritas y la pantalla enlaza al titular con su ficha, y las dos los
- * encuentran por la marca y no buscando el texto.
+ * Un tramo de texto. `resalte` marca los nombres de personas -el PDF los
+ * pone en negritas y la pantalla enlaza al titular con su ficha- y lo que la
+ * vista previa todavia no sabe (`pendiente`). Las dos salidas los encuentran
+ * por la marca y no buscando el texto.
  */
 export type Fragmento = {
   readonly texto: string;
-  readonly resalte?: "titular" | "persona";
+  readonly resalte?: "titular" | "persona" | "pendiente";
 };
 
 export type Redaccion = {
@@ -22,9 +26,35 @@ export type Redaccion = {
   readonly parrafos: readonly (readonly Fragmento[])[];
 };
 
+/**
+ * El detalle con sus campos todavia opcionales: la vista previa redacta
+ * antes de que la operadora los capture. Un snapshot guardado siempre los
+ * trae completos, y es asignable a esta forma tal cual.
+ */
+export type BorradorDeDetalle =
+  | {
+      readonly tipo: "ORIGEN";
+      readonly lugarDeNacimiento?: string;
+      readonly fechaDeNacimiento?: string;
+    }
+  | { readonly tipo: "BAJOS_RECURSOS"; readonly fin?: FinDeBajosRecursos }
+  | {
+      readonly tipo: "DEPENDENCIA_ECONOMICA";
+      readonly dependiente?: { readonly nombreCompleto: string };
+      readonly parentesco?: Parentesco;
+    };
+
+/** Lo que la redaccion lee del snapshot, y nada mas. */
+export type DatosParaRedactar = {
+  readonly titular: { readonly nombreCompleto: string };
+  readonly direccion: { readonly texto: string; readonly desdeEn: string };
+  readonly firmante: { readonly cargo: string };
+  readonly detalle?: BorradorDeDetalle | undefined;
+};
+
 type Entrada = {
   readonly tipo: TipoDeDocumento;
-  readonly datos: Snapshot;
+  readonly datos: DatosParaRedactar;
   readonly municipio: string;
   /** Fecha civil de expedicion; en la vista previa, la de hoy. */
   readonly expedidaEn: string;
@@ -48,20 +78,23 @@ const nombre = (
   texto: string,
   resalte: Fragmento["resalte"] = "persona",
 ): Fragmento => ({ texto: `C. ${texto}`, resalte });
+/** El valor capturado, o su hueco marcado mientras falte. */
+const valor = (texto: string | undefined, hueco: string): Fragmento =>
+  texto ? tramo(texto) : { texto: `[${hueco}]`, resalte: "pendiente" };
 
 /**
- * El detalle tiene que ser del tipo que se redacta. Un snapshot sin el suyo
- * es un dato roto, no una constancia que se pueda imprimir a medias.
+ * El detalle tiene que ser del tipo que se redacta: uno de otro tipo es un
+ * dato roto, no una constancia que se pueda imprimir a medias.
  */
-function detalleDe<T extends DetalleDeConstancia["tipo"]>(
-  datos: Snapshot,
+function detalleDe<T extends BorradorDeDetalle["tipo"]>(
+  datos: DatosParaRedactar,
   tipo: T,
-): Extract<DetalleDeConstancia, { tipo: T }> {
+): Extract<BorradorDeDetalle, { tipo: T }> {
   const detalle = datos.detalle;
   if (detalle?.tipo !== tipo) {
     throw new Error(`La constancia ${tipo} no trae su detalle.`);
   }
-  return detalle as Extract<DetalleDeConstancia, { tipo: T }>;
+  return detalle as Extract<BorradorDeDetalle, { tipo: T }>;
 }
 
 function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
@@ -88,12 +121,15 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
       ];
     case "ORIGEN": {
       const origen = detalleDe(datos, "ORIGEN");
+      const nacio = origen.fechaDeNacimiento;
       return [
         tramo("Que "),
         titular,
-        tramo(
-          ` es originario(a) de ${origen.lugarDeNacimiento}, municipio de ${municipio}, ${ESTADO}, donde nació el ${fechaCivilLarga(origen.fechaDeNacimiento)}, y tiene su domicilio en ${domicilio}.`,
-        ),
+        tramo(" es originario(a) de "),
+        valor(origen.lugarDeNacimiento, "localidad de nacimiento"),
+        tramo(`, municipio de ${municipio}, ${ESTADO}, donde nació el `),
+        valor(nacio && fechaCivilLarga(nacio), "fecha de nacimiento"),
+        tramo(`, y tiene su domicilio en ${domicilio}.`),
       ];
     }
     case "BAJOS_RECURSOS":
@@ -106,11 +142,18 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
         ),
       ];
     case "DEPENDENCIA_ECONOMICA": {
-      const dependencia = detalleDe(datos, "DEPENDENCIA_ECONOMICA");
+      const { dependiente, parentesco } = detalleDe(
+        datos,
+        "DEPENDENCIA_ECONOMICA",
+      );
       return [
         tramo("Que "),
-        nombre(dependencia.dependiente.nombreCompleto),
-        tramo(`, ${ETIQUETA_DE_PARENTESCO[dependencia.parentesco]} de `),
+        dependiente
+          ? nombre(dependiente.nombreCompleto)
+          : valor(undefined, "persona dependiente"),
+        tramo(", "),
+        valor(parentesco && ETIQUETA_DE_PARENTESCO[parentesco], "parentesco"),
+        tramo(" de "),
         titular,
         tramo(
           `, depende económicamente de esa persona, con quien vive en ${domicilio}, en este municipio.`,
@@ -120,10 +163,11 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
   }
 }
 
-const finDe = (datos: Snapshot): string =>
-  datos.detalle?.tipo === "BAJOS_RECURSOS"
-    ? REDACCION_DE_FIN[datos.detalle.fin]
-    : FINES_LEGALES;
+const finDe = (datos: DatosParaRedactar): Fragmento => {
+  if (datos.detalle?.tipo !== "BAJOS_RECURSOS") return tramo(FINES_LEGALES);
+  const { fin } = datos.detalle;
+  return valor(fin && REDACCION_DE_FIN[fin], "para qué se pide");
+};
 
 /**
  * El texto de la constancia, uno solo para el PDF y para la hoja en pantalla
@@ -143,8 +187,10 @@ export function redactarConstancia(entrada: Entrada): Redaccion {
       ],
       cuerpo(entrada),
       [
+        tramo("A solicitud de la parte interesada y para "),
+        finDe(datos),
         tramo(
-          `A solicitud de la parte interesada y para ${finDe(datos)}, se extiende la presente en ${municipio}, ${ESTADO}, el ${fechaCivilLarga(entrada.expedidaEn)}.`,
+          `, se extiende la presente en ${municipio}, ${ESTADO}, el ${fechaCivilLarga(entrada.expedidaEn)}.`,
         ),
       ],
     ],

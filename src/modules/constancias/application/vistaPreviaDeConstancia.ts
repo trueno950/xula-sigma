@@ -23,6 +23,14 @@ export type VistaPreviaDeConstancia = {
     readonly texto: string;
     readonly desdeEn: string;
   } | null;
+  /**
+   * Solo cuando se pidio uno, para la constancia de dependencia. Nulo si no
+   * existe en este municipio o esta dado de baja: no se puede nombrar.
+   */
+  readonly dependiente?: {
+    readonly id: string;
+    readonly nombreCompleto: string;
+  } | null;
   /** Nulo sin bloque de firma configurado: sin firmante no se emite. */
   readonly firmante: {
     readonly nombre: string;
@@ -90,6 +98,16 @@ const firmanteDe = (
   };
 };
 
+const dependienteDe = async (
+  titulares: LecturaDeTitulares,
+  id: string,
+): Promise<VistaPreviaDeConstancia["dependiente"]> => {
+  const leido = await titulares.porId(id);
+  return leido && leido.bajaEn === null
+    ? { id, nombreCompleto: leido.nombreCompleto }
+    : null;
+};
+
 /**
  * S5 de `constancias-ux`: lo que se va a imprimir, antes de confirmar.
  *
@@ -108,10 +126,10 @@ export function crearVistaPreviaDeConstancia(fuentes: FuentesDeVistaPrevia) {
   return async function vistaPreviaDeConstancia(
     personaId: string,
     contexto: ContextoActual,
+    opciones: { dependienteId?: string | undefined } = {},
   ): Promise<ResultadoDeVistaPrevia> {
-    const titular = await fuentes
-      .crearLecturaDeTitulares(contexto)
-      .porId(personaId);
+    const titulares = fuentes.crearLecturaDeTitulares(contexto);
+    const titular = await titulares.porId(personaId);
 
     // Regla 8: una persona de otro municipio no existe para esta pantalla.
     if (!titular) throw new NoEncontradoError();
@@ -128,6 +146,10 @@ export function crearVistaPreviaDeConstancia(fuentes: FuentesDeVistaPrevia) {
 
     if (!municipio) throw new NoEncontradoError();
 
+    const dependiente = opciones.dependienteId
+      ? await dependienteDe(titulares, opciones.dependienteId)
+      : undefined;
+
     return {
       clase: "vista",
       vista: {
@@ -137,6 +159,7 @@ export function crearVistaPreviaDeConstancia(fuentes: FuentesDeVistaPrevia) {
           ? { texto: direccion.texto, desdeEn: direccion.desdeEn }
           : null,
         firmante: firmanteDe(documentos),
+        ...(dependiente === undefined ? {} : { dependiente }),
       },
     };
   };

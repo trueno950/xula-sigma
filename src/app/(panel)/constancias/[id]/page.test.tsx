@@ -30,6 +30,7 @@ const PERSONA = "22222222-2222-4222-8222-222222222222";
 
 const vigente = {
   id: ID,
+  tipo: "VECINDAD",
   folio: "VEC-2026-000001",
   personaId: PERSONA,
   emitidaEn: new Date("2026-01-01T18:00:00Z"),
@@ -152,5 +153,22 @@ describe("detalle de una constancia", () => {
     expect(pagina).not.toContain("Reimprimir constancia…");
     expect(pagina).not.toContain("Cancelar constancia…");
     expect(pagina).toContain(`href="/constancias/emitir?personaId=${PERSONA}"`);
+  });
+
+  it("cada tipo se subtitula con su propio nombre", async () => {
+    constanciaPorIdMock.mockResolvedValue({
+      ...vigente,
+      tipo: "BAJOS_RECURSOS",
+      folio: "BRE-2026-000001",
+      datos: {
+        ...vigente.datos,
+        detalle: { tipo: "BAJOS_RECURSOS", fin: "BECA_ESCOLAR" },
+      },
+    });
+
+    const pagina = await html();
+
+    expect(pagina).toContain("Constancia de bajos recursos");
+    expect(pagina).toContain("su trámite de beca escolar");
   });
 });

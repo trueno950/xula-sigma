@@ -21,6 +21,11 @@ import type {
   LecturaDeTitularesParaEmitir,
   RepositorioDeDocumentos,
 } from "./puertosDeLectura";
+import {
+  detalleDeSolicitud,
+  type SolicitudDeEmision,
+  validarSolicitud,
+} from "./solicitudDeEmision";
 import { leerDocumentos } from "./validacionDeDocumentos";
 import { esquemaDeSnapshot, type Snapshot } from "./validacionDeSnapshot";
 
@@ -55,8 +60,15 @@ export function crearEmitirConstancia(
   return async function emitirConstancia(
     personaId: string,
     contexto: ContextoActual,
+    // Sin solicitud es la de vecindad: el tipo con el que nacio el modulo.
+    // Acepta tambien lo que llega crudo de un formulario: `validarSolicitud`
+    // es quien decide su forma, no el tipo del parametro.
+    solicitud: SolicitudDeEmision | Readonly<Record<string, unknown>> = {
+      tipo: "VECINDAD",
+    },
   ): Promise<ConstanciaId> {
     if (!puedeEscribir(contexto.usuario.rol)) throw new NoAutorizadoError();
+    const pedido = validarSolicitud(solicitud, personaId);
 
     const lecturaDeTitulares = crearLecturaDeTitulares(contexto);
     const titular = await lecturaDeTitulares.porId(personaId);
@@ -66,6 +78,8 @@ export function crearEmitirConstancia(
     const lecturaDeDirecciones = crearLecturaDeDirecciones(contexto);
     const direccion = await lecturaDeDirecciones.vigenteDe(personaId);
     if (!direccion) throw new SinResidenciaVigenteError();
+
+    const detalle = await detalleDeSolicitud(pedido, lecturaDeTitulares);
 
     return withTenant(contexto.ayuntamientoId, async (tx) => {
       // La baja se vuelve a mirar con la fila bloqueada: la lectura de
@@ -80,7 +94,7 @@ export function crearEmitirConstancia(
       );
       if (!documentos) throw new DocumentosNoConfiguradosError();
 
-      const tipo = "VECINDAD" as const;
+      const { tipo } = pedido;
       const anio = anioEnMerida();
       const consecutivo = await contador.siguiente(tx, {
         ayuntamientoId: contexto.ayuntamientoId,
@@ -102,6 +116,7 @@ export function crearEmitirConstancia(
           cargo: documentos.firmanteCargo,
         },
         leyendaDePie: documentos.leyendaDePie,
+        ...(detalle ? { detalle } : {}),
       });
 
       await repositorio.guardar(tx, {

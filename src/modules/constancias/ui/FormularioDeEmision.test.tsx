@@ -9,7 +9,7 @@ vi.mock("./actions/emitirConstanciaAction", () => ({
 const { FormularioDeEmision } = await import("./FormularioDeEmision");
 
 const VISTA: VistaPreviaDeConstancia = {
-  municipio: "H. Ayuntamiento de Motul",
+  municipio: "Motul",
   titular: { nombreCompleto: "Guadalupe Kumul Poot" },
   direccion: {
     texto: "Calle 20 101, Colonia Centro, Motul",
@@ -18,11 +18,21 @@ const VISTA: VistaPreviaDeConstancia = {
   firmante: { nombre: "Maria Poot", cargo: "Secretaria Municipal" },
 };
 
-const pintar = (vista: Partial<VistaPreviaDeConstancia> = {}) =>
+type Extra = Partial<
+  Pick<Parameters<typeof FormularioDeEmision>[0], "tipo" | "dependiente">
+>;
+
+const pintar = (
+  vista: Partial<VistaPreviaDeConstancia> = {},
+  extra: Extra = {},
+) =>
   renderToStaticMarkup(
     <FormularioDeEmision
       personaId="persona-1"
       vista={{ ...VISTA, ...vista }}
+      tipo={extra.tipo ?? "VECINDAD"}
+      dependiente={extra.dependiente}
+      hrefCambiarDependiente="/constancias/emitir?personaId=persona-1&tipo=DEPENDENCIA_ECONOMICA"
     />,
   );
 
@@ -52,7 +62,7 @@ describe("FormularioDeEmision", () => {
     const html = pintar();
 
     expect(html).toContain("Constancia de vecindad");
-    expect(html).toContain("Quien suscribe hace constar que");
+    expect(html).toContain("A quien corresponda:");
     expect(html).toContain("Guadalupe Kumul Poot");
     expect(html).toContain("Maria Poot");
   });
@@ -83,5 +93,47 @@ describe("FormularioDeEmision", () => {
     );
     expect(html).not.toContain("Quien suscribe hace constar que");
     expect(html).not.toContain("no aplica un periodo mínimo");
+  });
+
+  it("manda el tipo elegido junto con la persona", () => {
+    expect(pintar({}, { tipo: "RESIDENCIA" })).toContain(
+      'name="tipo" value="RESIDENCIA"',
+    );
+  });
+
+  it("origen pide localidad y fecha de nacimiento", () => {
+    const html = pintar({}, { tipo: "ORIGEN" });
+
+    expect(html).toContain('name="lugarDeNacimiento"');
+    expect(html).toContain('name="fechaDeNacimiento"');
+    expect(html).toContain("[localidad de nacimiento]");
+  });
+
+  it("bajos recursos pide para que se pide", () => {
+    expect(pintar({}, { tipo: "BAJOS_RECURSOS" })).toContain('name="fin"');
+  });
+
+  // Sin dependiente no hay constancia que emitir: el boton apareceria para
+  // fallar despues de enviar.
+  it("dependencia sin dependiente elegido no ofrece emitir", () => {
+    const html = pintar({}, { tipo: "DEPENDENCIA_ECONOMICA" });
+
+    expect(html).not.toContain("Emitir constancia");
+    expect(html).not.toContain('name="parentesco"');
+  });
+
+  it("dependencia con dependiente lo nombra y pide el parentesco", () => {
+    const html = pintar(
+      {},
+      {
+        tipo: "DEPENDENCIA_ECONOMICA",
+        dependiente: { id: "persona-2", nombreCompleto: "Ana Kumul" },
+      },
+    );
+
+    expect(html).toContain('name="dependienteId" value="persona-2"');
+    expect(html).toContain('name="parentesco"');
+    expect(html).toContain("C. Ana Kumul");
+    expect(html).toContain("Emitir constancia");
   });
 });

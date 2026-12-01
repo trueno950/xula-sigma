@@ -47,6 +47,21 @@ export const ETIQUETA_DE_TIPO_DE_DOCUMENTO: Record<TipoDeDocumento, string> = {
   DEPENDENCIA_ECONOMICA: "Constancia de dependencia económica",
 };
 
+/**
+ * El tipo sin «Constancia de», donde el contexto ya lo dice: la columna del
+ * listado y el selector de la emision.
+ */
+export const ETIQUETA_CORTA_DE_TIPO_DE_DOCUMENTO: Record<
+  TipoDeDocumento,
+  string
+> = {
+  VECINDAD: "Vecindad",
+  RESIDENCIA: "Residencia",
+  ORIGEN: "Origen",
+  BAJOS_RECURSOS: "Bajos recursos",
+  DEPENDENCIA_ECONOMICA: "Dependencia económica",
+};
+
 /** Como se lee en el selector; el documento usa `REDACCION_DE_FIN`. */
 export const ETIQUETA_DE_FIN_DE_BAJOS_RECURSOS: Record<
   FinDeBajosRecursos,

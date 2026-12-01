@@ -5,6 +5,7 @@ import {
   AccionesDeConstancia,
   comoConstanciaId,
   constanciaPorId,
+  ETIQUETA_DE_TIPO_DE_DOCUMENTO,
   esquemaDeSnapshot,
   HistorialDeConstancia,
   HojaDeConstancia,
@@ -74,7 +75,7 @@ export default async function PaginaDeDetalleDeConstancia({
   return (
     <PaginaDePanel
       titulo={constancia.folio}
-      descripcion="Constancia de vecindad"
+      descripcion={ETIQUETA_DE_TIPO_DE_DOCUMENTO[constancia.tipo]}
       ancho="detalle"
       migaja={
         <Migaja
@@ -96,6 +97,7 @@ export default async function PaginaDeDetalleDeConstancia({
       />
       <HojaDeConstancia
         datos={{
+          tipo: constancia.tipo,
           municipio: nombre,
           titular: {
             nombreCompleto: datos.titular.nombreCompleto,
@@ -106,6 +108,7 @@ export default async function PaginaDeDetalleDeConstancia({
             ...datos.firmante,
             ...(datos.leyendaDePie ? { leyendaDePie: datos.leyendaDePie } : {}),
           },
+          detalle: datos.detalle,
           folio: constancia.folio,
           emitidaEn: constancia.emitidaEn,
         }}

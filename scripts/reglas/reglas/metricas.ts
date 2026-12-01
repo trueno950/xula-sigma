@@ -43,13 +43,13 @@ const DEUDA_DE_ARCHIVO = new Set([
  * esconder violaciones futuras en el mismo archivo; arreglar una es borrar su
  * entrada.
  *
- * - `emitirConstancia.ts:46` — `crearEmitirConstancia`, fabrica de DI con
+ * - `emitirConstancia.ts:51` — `crearEmitirConstancia`, fabrica de DI con
  *   cinco dependencias (el patron de composicion del modulo).
  * - `persona.ts:25` — el constructor privado de `Persona`, cuatro campos de
  *   identidad de un value object inmutable.
  */
 const DEUDA_DE_PARAMS = new Set([
-  "src/modules/constancias/application/emitirConstancia.ts:46",
+  "src/modules/constancias/application/emitirConstancia.ts:51",
   "src/modules/padron/domain/persona.ts:25",
 ]);
 

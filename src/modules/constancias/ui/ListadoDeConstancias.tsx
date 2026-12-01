@@ -43,6 +43,7 @@ type Props = {
 const COLUMNAS: readonly ColumnaDeTabla[] = [
   { clave: "folio", etiqueta: "Folio", ancho: "minmax(0,10rem)" },
   { clave: "titular", etiqueta: "Titular", ancho: "minmax(0,2fr)" },
+  { clave: "tipo", etiqueta: "Tipo", ancho: "minmax(0,1.2fr)" },
   { clave: "estado", etiqueta: "Estado", ancho: "minmax(0,9rem)" },
   { clave: "emitida", etiqueta: "Emitida", ancho: "minmax(0,8rem)" },
 ];

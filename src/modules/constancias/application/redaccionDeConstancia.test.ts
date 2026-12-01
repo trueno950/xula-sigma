@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type Redaccion, redactarConstancia } from "./redaccionDeConstancia";
+import {
+  type DatosParaRedactar,
+  type Redaccion,
+  redactarConstancia,
+} from "./redaccionDeConstancia";
 import type { Snapshot } from "./validacionDeSnapshot";
 
 const base: Snapshot = {
@@ -13,7 +17,7 @@ const base: Snapshot = {
 };
 
 const redactar = (
-  datos: Snapshot,
+  datos: DatosParaRedactar,
   tipo: Parameters<typeof redactarConstancia>[0]["tipo"],
 ) =>
   redactarConstancia({
@@ -110,5 +114,34 @@ describe("redactarConstancia", () => {
 
   it("un detalle que no corresponde al tipo es un error", () => {
     expect(() => redactar(base, "ORIGEN")).toThrow();
+  });
+});
+
+describe("redactarConstancia en la vista previa", () => {
+  // Lo que todavia no se capturo se ve como hueco marcado, no como un texto
+  // inventado que la operadora podria aprobar sin notarlo.
+  it("marca como pendiente lo que falta capturar", () => {
+    const redaccion = redactar(
+      { ...base, detalle: { tipo: "ORIGEN", lugarDeNacimiento: "Kantirix" } },
+      "ORIGEN",
+    );
+
+    expect(redaccion.parrafos[1]).toContainEqual({
+      texto: "[fecha de nacimiento]",
+      resalte: "pendiente",
+    });
+    expect(texto(redaccion, 1)).toContain("originario(a) de Kantirix");
+  });
+
+  it("el fin de bajos recursos sin elegir queda pendiente en el cierre", () => {
+    const redaccion = redactar(
+      { ...base, detalle: { tipo: "BAJOS_RECURSOS" } },
+      "BAJOS_RECURSOS",
+    );
+
+    expect(redaccion.parrafos[2]).toContainEqual({
+      texto: "[para qué se pide]",
+      resalte: "pendiente",
+    });
   });
 });
