@@ -98,7 +98,8 @@ test("el detalle lleva identificador, insignia y el historial de la correccion",
     ),
   ).toBeVisible();
   await expect(
-    page.getByText(/Administrador · \d{1,2} .*nov 2026/),
+    // La correccion es de hoy: un mes fijo deja de casar al cambiar de mes.
+    page.getByText(new RegExp(`Administrador · ${hoy}`)),
   ).toBeVisible();
 });
 
