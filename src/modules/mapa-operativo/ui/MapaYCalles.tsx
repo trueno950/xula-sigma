@@ -52,7 +52,9 @@ export function MapaYCalles({
 
   return (
     <div
-      className={`flex flex-col gap-4 lg:grid lg:items-stretch ${
+      // Alto fijo y fila `minmax(0,1fr)`: con una fila `auto` el listado
+      // largo estiraba la fila y el mapa con ella a miles de pixeles.
+      className={`flex flex-col gap-4 lg:grid lg:h-[max(560px,calc(100dvh-16rem))] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch ${
         listadoAbierto
           ? "lg:grid-cols-[minmax(0,1fr)_380px]"
           : "lg:grid-cols-[minmax(0,1fr)]"

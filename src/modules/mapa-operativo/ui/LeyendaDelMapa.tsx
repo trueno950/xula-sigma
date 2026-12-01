@@ -17,7 +17,7 @@ import { PliegueDeLeyenda } from "./PliegueDeLeyenda";
  * cruza con ellos porque viven en esquinas distintas.
  */
 const CAPA =
-  "pointer-events-auto absolute bottom-3 left-3 z-[1000] w-[296px] max-w-[calc(100%-1.5rem)]";
+  "pointer-events-auto absolute bottom-3 left-3 z-[1000] w-[296px] max-w-[calc(100%-1.5rem)] max-h-[calc(100%-6rem)] overflow-y-auto rounded-lg";
 const RENGLON = "flex items-center gap-1.5 text-[13px] text-caliza-tinta";
 const CUENTA = "ml-auto font-mono font-semibold tabular-nums";
 const GRUPO = "flex flex-col gap-1";
