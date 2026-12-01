@@ -82,7 +82,7 @@ test("cada fila dice a quién se le emitió, no solo el folio (S1)", async ({
   await expect(page.getByText(escenario.titular).first()).toBeVisible();
   await expect(filas(page).first()).toHaveAttribute(
     "aria-label",
-    new RegExp(`Abrir la constancia ${escenario.folioVigente} de`),
+    new RegExp(`Abrir la constancia de vecindad ${escenario.folioVigente} de`),
   );
 });
 

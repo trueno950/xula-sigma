@@ -62,6 +62,7 @@ export function CamposDelTipo({
         <CampoDeLista
           id="fin"
           name="fin"
+          required={false}
           etiqueta="¿Para qué se pide?"
           marcador="Elija una opción"
           ayuda="La constancia no lleva montos ni el motivo de la necesidad."
@@ -91,6 +92,7 @@ export function CamposDelTipo({
           <CampoDeLista
             id="parentesco"
             name="parentesco"
+            required={false}
             etiqueta="Parentesco con el titular"
             marcador="Elija el parentesco"
             ayuda="Lo que la persona dependiente es del titular: hijo(a), cónyuge…"

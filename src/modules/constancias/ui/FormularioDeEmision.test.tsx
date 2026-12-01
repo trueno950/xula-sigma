@@ -113,6 +113,24 @@ describe("FormularioDeEmision", () => {
     expect(pintar({}, { tipo: "BAJOS_RECURSOS" })).toContain('name="fin"');
   });
 
+  // Con `required` el navegador frena el envio con su mensaje y en su
+  // idioma; sin el, el servidor contesta en español (S8).
+  it.each([
+    ["BAJOS_RECURSOS", undefined],
+    ["DEPENDENCIA_ECONOMICA", { id: "persona-2", nombreCompleto: "Ana Kumul" }],
+    ["ORIGEN", undefined],
+  ] as const)(
+    "los campos de %s no piden validacion del navegador",
+    (tipo, dependiente) => {
+      const html = pintar(
+        {},
+        { tipo, ...(dependiente ? { dependiente } : {}) },
+      );
+
+      expect(html).not.toMatch(/<(select|input)[^>]*\srequired/);
+    },
+  );
+
   // Sin dependiente no hay constancia que emitir: el boton apareceria para
   // fallar despues de enviar.
   it("dependencia sin dependiente elegido no ofrece emitir", () => {
@@ -133,7 +151,7 @@ describe("FormularioDeEmision", () => {
 
     expect(html).toContain('name="dependienteId" value="persona-2"');
     expect(html).toContain('name="parentesco"');
-    expect(html).toContain("C. Ana Kumul");
+    expect(html).toContain("Ana Kumul");
     expect(html).toContain("Emitir constancia");
   });
 });

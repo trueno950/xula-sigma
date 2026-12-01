@@ -107,7 +107,7 @@ describe("redactarConstancia", () => {
     const parrafo = redactar(base, "VECINDAD").parrafos[1] ?? [];
 
     expect(parrafo).toContainEqual({
-      texto: "C. María Canché Pech",
+      texto: "María Canché Pech",
       resalte: "titular",
     });
   });
@@ -143,5 +143,21 @@ describe("redactarConstancia en la vista previa", () => {
       texto: "[para qué se pide]",
       resalte: "pendiente",
     });
+  });
+});
+
+describe("redactarConstancia con el nombre oficial del ayuntamiento", () => {
+  it("no repite «H. Ayuntamiento de» ni el estado", () => {
+    const redaccion = redactarConstancia({
+      tipo: "VECINDAD",
+      datos: base,
+      municipio: "H. Ayuntamiento de Motul, Yucatán",
+      expedidaEn: "2026-12-01",
+    });
+
+    expect(redaccion.institucion).toBe("H. Ayuntamiento de Motul");
+    expect(texto(redaccion, 0)).toBe(
+      "Quien suscribe, Secretario Municipal del H. Ayuntamiento de Motul, Yucatán, hace constar:",
+    );
   });
 });

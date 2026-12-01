@@ -44,7 +44,11 @@ function Marcas({ cancelada, reimpresion }: PropsDePlantilla) {
   return null;
 }
 
-function Membrete({ municipio, folio }: PropsDePlantilla) {
+function Membrete({
+  municipio,
+  folio,
+  institucion,
+}: PropsDePlantilla & { institucion: string }) {
   return (
     <View>
       <View style={estilos.membrete}>
@@ -55,9 +59,7 @@ function Membrete({ municipio, folio }: PropsDePlantilla) {
           />
         ) : null}
         <View style={estilos.institucion}>
-          <Text style={estilos.ayuntamiento}>
-            {`H. AYUNTAMIENTO DE ${municipio.nombre.toUpperCase()}`}
-          </Text>
+          <Text style={estilos.ayuntamiento}>{institucion.toUpperCase()}</Text>
           <Text style={estilos.estado}>Estado de Yucatán</Text>
         </View>
         <View style={estilos.cajaDeFolio}>
@@ -100,7 +102,7 @@ export function HojaOficial(props: PropsDePlantilla) {
     <Document title={`${redaccion.titulo} ${props.folio}`}>
       <Page size="LETTER" style={estilos.pagina}>
         <Marcas {...props} />
-        <Membrete {...props} />
+        <Membrete {...props} institucion={redaccion.institucion} />
 
         <Text style={estilos.asunto}>
           <Text style={estilos.asuntoNegrita}>ASUNTO: </Text>

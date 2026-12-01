@@ -8,6 +8,8 @@ import {
   ETIQUETA_DE_PARENTESCO,
   ETIQUETA_DE_TIPO_DE_DOCUMENTO,
 } from "../domain";
+import { nombresDelMunicipio } from "./nombreDelMunicipio";
+import { FINES_LEGALES, REDACCION_DE_FIN } from "./redaccionDeFin";
 
 /**
  * Un tramo de texto. `resalte` marca los nombres de personas -el PDF los
@@ -21,6 +23,8 @@ export type Fragmento = {
 };
 
 export type Redaccion = {
+  /** «H. Ayuntamiento de …», para el membrete. */
+  readonly institucion: string;
   readonly titulo: string;
   /** Apertura, cuerpo propio del tipo y cierre, en ese orden. */
   readonly parrafos: readonly (readonly Fragmento[])[];
@@ -55,6 +59,7 @@ export type DatosParaRedactar = {
 type Entrada = {
   readonly tipo: TipoDeDocumento;
   readonly datos: DatosParaRedactar;
+  /** `ayuntamientos.nombre` tal cual; `nombresDelMunicipio` lo separa. */
   readonly municipio: string;
   /** Fecha civil de expedicion; en la vista previa, la de hoy. */
   readonly expedidaEn: string;
@@ -63,21 +68,12 @@ type Entrada = {
 /** Todos los municipios del producto son de Yucatan (`PRODUCT.md`). */
 const ESTADO = "Yucatán";
 
-const FINES_LEGALES = "los fines legales que a la persona convengan";
-
-const REDACCION_DE_FIN: Record<FinDeBajosRecursos, string> = {
-  BECA_ESCOLAR: "su trámite de beca escolar",
-  APOYO_SOCIAL: "su solicitud a un programa de apoyo social",
-  SERVICIOS_DE_SALUD: "sus trámites de servicios de salud",
-  TRAMITE_ESCOLAR: "sus trámites escolares",
-  FINES_LEGALES,
-};
-
 const tramo = (texto: string): Fragmento => ({ texto });
+/** «C. » y el nombre; solo el nombre lleva la marca (enlace, negritas). */
 const nombre = (
   texto: string,
   resalte: Fragmento["resalte"] = "persona",
-): Fragmento => ({ texto: `C. ${texto}`, resalte });
+): Fragmento[] => [tramo("C. "), { texto, resalte }];
 /** El valor capturado, o su hueco marcado mientras falte. */
 const valor = (texto: string | undefined, hueco: string): Fragmento =>
   texto ? tramo(texto) : { texto: `[${hueco}]`, resalte: "pendiente" };
@@ -99,6 +95,7 @@ function detalleDe<T extends BorradorDeDetalle["tipo"]>(
 
 function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
   const titular = nombre(datos.titular.nombreCompleto, "titular");
+  const sinDependiente = [valor(undefined, "persona dependiente")];
   const domicilio = datos.direccion.texto;
   const desde = fechaCivilLarga(datos.direccion.desdeEn);
 
@@ -106,7 +103,7 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
     case "VECINDAD":
       return [
         tramo("Que "),
-        titular,
+        ...titular,
         tramo(
           ` es vecino(a) de este municipio, con domicilio en ${domicilio}, donde reside desde el ${desde}.`,
         ),
@@ -114,7 +111,7 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
     case "RESIDENCIA":
       return [
         tramo("Que "),
-        titular,
+        ...titular,
         tramo(
           ` tiene su residencia en ${domicilio}, en este municipio, desde el ${desde}, según los registros de este H. Ayuntamiento.`,
         ),
@@ -124,7 +121,7 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
       const nacio = origen.fechaDeNacimiento;
       return [
         tramo("Que "),
-        titular,
+        ...titular,
         tramo(" es originario(a) de "),
         valor(origen.lugarDeNacimiento, "localidad de nacimiento"),
         tramo(`, municipio de ${municipio}, ${ESTADO}, donde nació el `),
@@ -136,7 +133,7 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
       detalleDe(datos, "BAJOS_RECURSOS");
       return [
         tramo("Que "),
-        titular,
+        ...titular,
         tramo(
           `, con domicilio en ${domicilio}, es una persona de escasos recursos económicos, según lo que es del conocimiento de esta autoridad y lo manifestado por la persona interesada.`,
         ),
@@ -148,13 +145,11 @@ function cuerpo({ tipo, datos, municipio }: Entrada): Fragmento[] {
       );
       return [
         tramo("Que "),
-        dependiente
-          ? nombre(dependiente.nombreCompleto)
-          : valor(undefined, "persona dependiente"),
+        ...(dependiente ? nombre(dependiente.nombreCompleto) : sinDependiente),
         tramo(", "),
         valor(parentesco && ETIQUETA_DE_PARENTESCO[parentesco], "parentesco"),
         tramo(" de "),
-        titular,
+        ...titular,
         tramo(
           `, depende económicamente de esa persona, con quien vive en ${domicilio}, en este municipio.`,
         ),
@@ -174,15 +169,18 @@ const finDe = (datos: DatosParaRedactar): Fragmento => {
  * (S6 de `constancias-tipos`): si cada salida redactara por su cuenta, la
  * operadora aprobaria una hoja y se imprimiria otra.
  */
-export function redactarConstancia(entrada: Entrada): Redaccion {
-  const { datos, municipio } = entrada;
+export function redactarConstancia(original: Entrada): Redaccion {
+  const { institucion, municipio } = nombresDelMunicipio(original.municipio);
+  const entrada = { ...original, municipio };
+  const { datos } = entrada;
 
   return {
+    institucion,
     titulo: ETIQUETA_DE_TIPO_DE_DOCUMENTO[entrada.tipo],
     parrafos: [
       [
         tramo(
-          `Quien suscribe, ${datos.firmante.cargo} del H. Ayuntamiento de ${municipio}, ${ESTADO}, hace constar:`,
+          `Quien suscribe, ${datos.firmante.cargo} del ${institucion}, ${ESTADO}, hace constar:`,
         ),
       ],
       cuerpo(entrada),

@@ -22,7 +22,7 @@ import type { TipoDeDocumento } from "../domain";
  */
 export type DatosDeLaHojaDeConstancia = {
   tipo: TipoDeDocumento;
-  /** El nombre del municipio, sin «H. Ayuntamiento de». */
+  /** `ayuntamientos.nombre` tal cual; la redaccion arma el membrete. */
   municipio: string;
   /** `href` solo en el detalle: alli el titular enlaza a su ficha (S8). */
   titular: { nombreCompleto: string; href?: string };
@@ -126,7 +126,7 @@ export function HojaDeConstancia({ datos, sello }: Props) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-0.5">
             <p className="text-[15px] leading-tight font-semibold tracking-[0.02em] uppercase">
-              H. Ayuntamiento de {datos.municipio}
+              {redaccion.institucion}
             </p>
             <p className="text-[13px] text-caliza-apagada">Estado de Yucatán</p>
           </div>

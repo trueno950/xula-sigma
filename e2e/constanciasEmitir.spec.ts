@@ -185,7 +185,10 @@ test("con persona elegida se ve la hoja y el aviso del tiempo de residencia", as
 
   await expect(hoja).toHaveCount(1);
   await expect(hoja).toContainText("Constancia de vecindad");
-  await expect(hoja).toContainText("Quien suscribe hace constar que");
+  await expect(hoja).toContainText("A quien corresponda:");
+  await expect(hoja).toContainText(
+    "H. Ayuntamiento de Motul de Carrillo Puerto",
+  );
   await expect(hoja).toContainText(titular.apellido);
   await expect(hoja).toContainText(titular.calle);
   await expect(hoja).toContainText("Maria Poot Canul");
