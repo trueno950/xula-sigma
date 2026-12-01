@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { IconoDeTipo } from "@/shared/ui/IconoDeTipo";
 import type { ReporteDeDetalle } from "../application/detalleDeReporte";
 import { comoReporteId } from "../domain";
 import { FichaDeReporte, resumenDeUbicacion } from "./FichaDeReporte";
@@ -170,5 +171,13 @@ describe("resumenDeUbicacion, la linea bajo el folio", () => {
     });
 
     expect(resumenDeUbicacion(sinNombres)).toBe("Bache");
+  });
+});
+
+describe("FichaDeReporte, el icono del tipo", () => {
+  it("el tipo de la ficha lleva el mismo icono que la bandeja", () => {
+    const icono = renderToStaticMarkup(<IconoDeTipo tipo="BACHE" />);
+
+    expect(html()).toContain(icono);
   });
 });

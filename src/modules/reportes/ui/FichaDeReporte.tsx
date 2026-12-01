@@ -11,6 +11,7 @@ import {
   CLASES_DE_ENLACE,
   CLASES_DE_ETIQUETA,
 } from "@/shared/ui";
+import { IconoDeTipo } from "@/shared/ui/IconoDeTipo";
 import type { ReporteDeDetalle } from "../application/detalleDeReporte";
 import type { UbicacionDeReporte } from "../application/puertosDeUbicacionesDeReporte";
 import {
@@ -127,7 +128,10 @@ export function FichaDeReporte({ reporte, atraso }: Props) {
 
       <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         <Par etiqueta="Tipo">
-          {ETIQUETA_DE_TIPO_DE_INCIDENCIA[reporte.tipo]}
+          <span className="inline-flex items-center gap-1.5">
+            <IconoDeTipo tipo={reporte.tipo} />
+            <span>{ETIQUETA_DE_TIPO_DE_INCIDENCIA[reporte.tipo]}</span>
+          </span>
         </Par>
         <Par etiqueta="Área">
           {reporte.areaResponsable

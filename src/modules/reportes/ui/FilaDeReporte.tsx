@@ -5,6 +5,7 @@ import {
   CeldaPrincipal,
   FilaDeTabla,
 } from "@/shared/ui";
+import { IconoDeTipo } from "@/shared/ui/IconoDeTipo";
 import type {
   ReporteDeBandeja,
   UbicacionDeReporte,
@@ -93,8 +94,11 @@ export function FilaDeReporte({ reporte, atraso }: Props) {
           <InsigniaDeReporte estado={reporte.estado} />
         </span>
       </span>
-      <span className="text-[15px] text-caliza-tinta sm:hidden">
-        {tipo} · {lugar.replace(" · ", ", ")}
+      <span className="flex items-center gap-1.5 text-[15px] text-caliza-tinta sm:hidden">
+        <IconoDeTipo tipo={reporte.tipo} />
+        <span className="min-w-0">
+          {tipo} · {lugar.replace(" · ", ", ")}
+        </span>
       </span>
       <span className="flex flex-wrap items-baseline gap-2 text-[13px] text-caliza-apagada sm:hidden">
         {fecha}
@@ -104,7 +108,8 @@ export function FilaDeReporte({ reporte, atraso }: Props) {
       <span className="hidden sm:flex">
         <CeldaPrincipal>{reporte.folio}</CeldaPrincipal>
       </span>
-      <span className="hidden sm:flex">
+      <span className="hidden min-w-0 items-center gap-1.5 text-caliza-tinta sm:flex">
+        <IconoDeTipo tipo={reporte.tipo} />
         <CeldaDeApoyo>{tipo}</CeldaDeApoyo>
       </span>
       <span className="hidden sm:flex sm:min-w-0">

@@ -1,10 +1,10 @@
 import { CLASES_DE_ETIQUETA } from "@/shared/ui";
+import { IconoDeTipo } from "@/shared/ui/IconoDeTipo";
 import type {
   EntradaDeTipo,
   LeyendaDelMapa as Leyenda,
   RecursoDeMapa,
 } from "../domain";
-import { IconoDeMapa } from "./IconoDeMapa";
 import { PliegueDeLeyenda } from "./PliegueDeLeyenda";
 
 /** La capa flotante sobre el mapa: 296px, como la leyenda del tablero. */
@@ -70,7 +70,7 @@ function ListaDeTipos({
       <ul aria-label={nombre} className="grid grid-cols-2 gap-x-3">
         {entradas.map((entrada) => (
           <li key={entrada.tipo} className={RENGLON}>
-            <IconoDeMapa clave={entrada.icono} tamano={14} />
+            <IconoDeTipo tipo={entrada.icono} tamano={14} />
             <span>{entrada.etiqueta}</span>
             <span className={CUENTA}>{entrada.conteo}</span>
           </li>
