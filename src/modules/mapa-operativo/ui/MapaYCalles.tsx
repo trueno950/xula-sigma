@@ -52,7 +52,9 @@ export function MapaYCalles({
 
   return (
     <div
-      className={`flex flex-col gap-4 lg:grid lg:items-stretch ${
+      // Alto fijo y fila `minmax(0,1fr)`: con una fila `auto` el listado
+      // largo estiraba la fila y el mapa con ella a miles de pixeles.
+      className={`flex flex-col gap-4 lg:grid lg:h-[max(560px,calc(100dvh-16rem))] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch ${
         listadoAbierto
           ? "lg:grid-cols-[minmax(0,1fr)_380px]"
           : "lg:grid-cols-[minmax(0,1fr)]"
@@ -60,7 +62,8 @@ export function MapaYCalles({
     >
       <figure
         aria-label="Mapa de hechos por calle"
-        className="relative flex min-h-[60dvh] flex-col overflow-hidden rounded-lg border border-caliza-divisor bg-caliza-lienzo shadow-reposo lg:min-h-[max(560px,calc(100dvh-16rem))]"
+        data-imprimible
+        className="relative flex [&:fullscreen]:rounded-none [&:fullscreen]:border-0 min-h-[60dvh] flex-col overflow-hidden rounded-lg border border-caliza-divisor bg-caliza-lienzo shadow-reposo lg:min-h-[max(560px,calc(100dvh-16rem))]"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-caliza-divisor px-4 py-2.5">
           <span className="text-[13px] font-medium text-caliza-apagada">
@@ -70,11 +73,14 @@ export function MapaYCalles({
             <span className="font-mono text-[14px] tabular-nums text-caliza-apagada">
               {callesConHechos(marcadores.length)}
             </span>
-            <SelectorDeFondo fondo={fondo} onCambio={setFondo} />
+            <span data-no-imprimir className="contents">
+              <SelectorDeFondo fondo={fondo} onCambio={setFondo} />
+            </span>
             <button
               type="button"
               aria-expanded={listadoAbierto}
               aria-controls={ID_DEL_LISTADO}
+              data-no-imprimir
               onClick={() => setListadoAbierto((abierto) => !abierto)}
               className={`${clasesDeBoton("fantasma")} hidden h-9 px-3 text-[13px] lg:inline-flex`}
             >

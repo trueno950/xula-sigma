@@ -1,6 +1,26 @@
 import { vi } from "vitest";
 import type { CajaDeMapa, MarcadorDeMapa } from "../domain";
 import { cajaDePuntos } from "../domain";
+import type { FabricaDeCalor } from "./calorLeaflet";
+import {
+  crearMapaFalso,
+  crearMarcadorFalso,
+  type ElementoFalso,
+  enMapa,
+  type FiguraFalsa,
+  fabricaDeFiguras,
+  type MapaFalso,
+  type MarcadorFalso,
+} from "./leafletFalsoDePrueba";
+
+export {
+  crearMapaFalso,
+  crearMarcadorFalso,
+  type ElementoFalso,
+  type MapaFalso,
+  type MarcadorFalso,
+} from "./leafletFalsoDePrueba";
+
 import { HECHO_DE_REPORTE, marcadorDe } from "./mapaDePrueba";
 import { type ControlDelMapa, prepararMapaOperativo } from "./mapaLeaflet";
 
@@ -10,92 +30,10 @@ import { type ControlDelMapa, prepararMapaOperativo } from "./mapaLeaflet";
  * (`AGENTS.md`): la vista acotada, la seleccion y la agrupacion necesitan el
  * mismo mapa falso, y copiarlo en cada una era la unica otra salida.
  */
-export type ElementoFalso = {
-  dataset: Record<string, string>;
-  style: Record<string, string>;
-};
-
-export type MarcadorFalso = {
-  bindPopup: (html: string) => MarcadorFalso;
-  addTo: () => MarcadorFalso;
-  on: (evento: string, escucha: () => void) => MarcadorFalso;
-  getElement: () => ElementoFalso;
-  openPopup: () => MarcadorFalso;
-  closePopup: () => MarcadorFalso;
-  disparar: (evento: string) => void;
-};
-
-type Escucha = () => void;
-
-const PIXELES_POR_GRADO = 256 / 360;
-
 export const MARCADOR = marcadorDe([HECHO_DE_REPORTE], {
   clave: "calle-1",
   orden: 1,
 });
-
-/**
- * `project` es una proyeccion lineal con la escala de Leaflet en el ecuador
- * -256 px por vuelta completa al zoom 0, el doble por cada nivel-. Alcanza
- * para que la distancia en pantalla entre dos calles dependa del zoom, que es
- * lo que la agrupacion mira.
- */
-export const crearMapaFalso = (zoomDeLaCaja = 13) => {
-  const escuchas = new Map<string, Escucha[]>();
-  let zoom = zoomDeLaCaja;
-  const disparar = (evento: string) => {
-    for (const escucha of escuchas.get(evento) ?? []) escucha();
-  };
-  const mapa = {
-    fitBounds: vi.fn(),
-    setMinZoom: vi.fn(),
-    getBoundsZoom: vi.fn(() => zoomDeLaCaja),
-    getMinZoom: vi.fn(() => zoomDeLaCaja),
-    getZoom: vi.fn(() => zoom),
-    setView: vi.fn((_centro: [number, number], nuevo: number) => {
-      const cambio = nuevo !== zoom;
-      zoom = nuevo;
-      if (cambio) disparar("zoomend");
-      disparar("moveend");
-      return mapa;
-    }),
-    project: vi.fn((punto: [number, number], z: number) => ({
-      x: punto[1] * PIXELES_POR_GRADO * 2 ** z,
-      y: -punto[0] * PIXELES_POR_GRADO * 2 ** z,
-    })),
-    on: vi.fn((eventos: string, escucha: Escucha) => {
-      for (const evento of eventos.split(" ")) {
-        escuchas.set(evento, [...(escuchas.get(evento) ?? []), escucha]);
-      }
-      return mapa;
-    }),
-    scrollWheelZoom: {
-      enable: vi.fn(),
-      disable: vi.fn(),
-    },
-    remove: vi.fn(),
-    disparar,
-  };
-  return mapa;
-};
-
-export type MapaFalso = ReturnType<typeof crearMapaFalso>;
-
-export const crearMarcadorFalso = (elemento: ElementoFalso): MarcadorFalso => {
-  const escuchas: Record<string, () => void> = {};
-  const marcador = {} as MarcadorFalso;
-  marcador.bindPopup = vi.fn(() => marcador);
-  marcador.addTo = vi.fn(() => marcador);
-  marcador.on = vi.fn((evento, escucha) => {
-    escuchas[evento] = escucha;
-    return marcador;
-  });
-  marcador.getElement = () => elemento;
-  marcador.openPopup = vi.fn(() => marcador);
-  marcador.closePopup = vi.fn(() => marcador);
-  marcador.disparar = (evento) => escuchas[evento]?.();
-  return marcador;
-};
 
 type Datos = {
   marcadores?: readonly MarcadorDeMapa[];
@@ -103,6 +41,9 @@ type Datos = {
   zoom?: number;
   onSeleccion?: (clave: string) => void;
   onTileError?: () => void;
+  onUbicacionFallida?: (mensaje: string) => void;
+  onMedida?: (medida: unknown) => void;
+  cargarCalor?: () => Promise<FabricaDeCalor>;
 };
 
 export type CapaDeTilesFalsa = {
@@ -114,12 +55,18 @@ export type CapaDeTilesFalsa = {
 };
 
 export type Montaje = {
+  /** Las figuras que siguen puestas en el mapa, por tipo. */
+  figuras: (tipo: string) => readonly FiguraFalsa[];
   control: ControlDelMapa;
   /** Cada capa de tiles que se pidio, en orden. */
   tiles: readonly CapaDeTilesFalsa[];
   leaflet: typeof import("leaflet");
   mapa: MapaFalso;
-  capa: { addTo: () => unknown; clearLayers: ReturnType<typeof vi.fn> };
+  capa: {
+    addTo: ReturnType<typeof vi.fn>;
+    remove: ReturnType<typeof vi.fn>;
+    clearLayers: ReturnType<typeof vi.fn>;
+  };
   elemento: HTMLDivElement;
   /** Cada pin que se creo, de todos los dibujos, en orden. */
   pines: readonly MarcadorFalso[];
@@ -130,8 +77,14 @@ export type Montaje = {
 export const montarMapa = (datos: Datos = {}): Montaje => {
   const mapa = crearMapaFalso(datos.zoom ?? 13);
   const tiles: CapaDeTilesFalsa[] = [];
-  const capa = { addTo: vi.fn(() => capa), clearLayers: vi.fn(() => capa) };
+  const capa = {
+    addTo: vi.fn(() => capa),
+    remove: vi.fn(() => capa),
+    clearLayers: vi.fn(() => capa),
+  };
   const pines: MarcadorFalso[] = [];
+  const figuras: FiguraFalsa[] = [];
+  const figura = fabricaDeFiguras(figuras);
   const onSeleccion = datos.onSeleccion ?? vi.fn();
   const leaflet = {
     map: vi.fn(() => mapa),
@@ -148,6 +101,11 @@ export const montarMapa = (datos: Datos = {}): Montaje => {
       return capaDeTiles;
     }),
     layerGroup: vi.fn(() => capa),
+    control: { scale: vi.fn(() => ({ addTo: vi.fn() })) },
+    circle: vi.fn(figura("circle")),
+    circleMarker: vi.fn(figura("circleMarker")),
+    polyline: vi.fn(figura("polyline")),
+    polygon: vi.fn(figura("polygon")),
     divIcon: vi.fn((opciones: { html: string }) => opciones),
     marker: vi.fn(() => {
       const marcador = crearMarcadorFalso({ dataset: {}, style: {} });
@@ -163,11 +121,15 @@ export const montarMapa = (datos: Datos = {}): Montaje => {
     caja:
       datos.caja === undefined ? cajaDePuntos([MARCADOR.punto]) : datos.caja,
     onTileError: datos.onTileError ?? vi.fn(),
+    onUbicacionFallida: datos.onUbicacionFallida ?? vi.fn(),
+    onMedida: datos.onMedida ?? vi.fn(),
+    ...(datos.cargarCalor ? { cargarCalor: datos.cargarCalor } : {}),
     onSeleccion,
   });
   control.dibujar(datos.marcadores ?? [MARCADOR]);
 
   return {
+    figuras: (tipo) => enMapa(figuras).filter((f) => f.tipo === tipo),
     control,
     tiles,
     leaflet,

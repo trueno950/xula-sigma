@@ -148,3 +148,40 @@
     }
   }
 }
+
+/*
+ * Imprimir el mapa (S8 de `herramientas-del-mapa`), sin complemento: al
+ * imprimir solo queda la caja marcada con `data-imprimible` -el mapa, sus
+ * pines y la leyenda- ocupando la hoja, y se ocultan los controles marcados
+ * con `data-no-imprimir`. `visibility` y no `display`: con `display: none` en
+ * los ancestros la caja del mapa no se pintaria.
+ */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  [data-imprimible],
+  [data-imprimible] * {
+    visibility: visible;
+  }
+  [data-imprimible] {
+    position: fixed;
+    inset: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  [data-no-imprimir],
+  .leaflet-control-zoom {
+    display: none !important;
+  }
+}
+
+/* El nombre fijo de la calle junto a su pin (S4 de `herramientas-del-mapa`). */
+.mapa-operativo-nombre {
+  border: 0;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
