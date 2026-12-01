@@ -1,4 +1,36 @@
 import { z } from "zod";
+import { FINES_DE_BAJOS_RECURSOS, PARENTESCOS } from "../domain";
+
+const fechaCivil = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/**
+ * Lo que cada tipo agrega al snapshot comun (S5 de `constancias-tipos`).
+ * Vecindad y residencia no agregan nada. Es opcional para que los snapshots
+ * guardados antes de los tipos nuevos sigan validando sin migrar datos (S4).
+ */
+const esquemaDeDetalle = z.discriminatedUnion("tipo", [
+  z.object({
+    tipo: z.literal("ORIGEN"),
+    lugarDeNacimiento: z.string().trim().min(2).max(120),
+    fechaDeNacimiento: fechaCivil,
+  }),
+  z.object({
+    tipo: z.literal("BAJOS_RECURSOS"),
+    fin: z.enum(FINES_DE_BAJOS_RECURSOS),
+  }),
+  z.object({
+    tipo: z.literal("DEPENDENCIA_ECONOMICA"),
+    // Traza opaca, como `residenciaId`: el nombre que se imprime es el
+    // congelado, nunca se vuelve a leer del padron.
+    dependiente: z.object({
+      personaId: z.string(),
+      nombreCompleto: z.string().min(1).max(300),
+    }),
+    parentesco: z.enum(PARENTESCOS),
+  }),
+]);
+
+export type DetalleDeConstancia = z.infer<typeof esquemaDeDetalle>;
 
 /**
  * El snapshot congelado que `emitirConstancia` guarda en `constancias.datos`
@@ -22,6 +54,7 @@ export const esquemaDeSnapshot = z.object({
     cargo: z.string().min(1).max(120),
   }),
   leyendaDePie: z.string().max(300).optional(),
+  detalle: esquemaDeDetalle.optional(),
 });
 
 export type Snapshot = z.infer<typeof esquemaDeSnapshot>;

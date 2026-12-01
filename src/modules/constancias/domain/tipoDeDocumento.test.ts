@@ -19,6 +19,24 @@ describe("PREFIJOS", () => {
   it("VECINDAD usa el prefijo VEC", () => {
     expect(PREFIJOS.VECINDAD).toBe("VEC");
   });
+
+  // El folio impreso es lo que la persona dicta en ventanilla: dos tipos con
+  // el mismo prefijo darian dos documentos con el mismo folio.
+  it("cada tipo tiene un prefijo distinto", () => {
+    const prefijos = TIPOS_DE_DOCUMENTO.map((tipo) => PREFIJOS[tipo]);
+
+    expect(new Set(prefijos).size).toBe(TIPOS_DE_DOCUMENTO.length);
+  });
+
+  it("los cinco tipos de constancia existen", () => {
+    expect([...TIPOS_DE_DOCUMENTO]).toEqual([
+      "VECINDAD",
+      "RESIDENCIA",
+      "ORIGEN",
+      "BAJOS_RECURSOS",
+      "DEPENDENCIA_ECONOMICA",
+    ]);
+  });
 });
 
 /**
@@ -36,7 +54,15 @@ describe("VERSION_ACTUAL", () => {
     expect(VERSION_ACTUAL[tipo].length).toBeGreaterThan(0);
   });
 
-  it("VECINDAD usa vecindad-v1", () => {
-    expect(VERSION_ACTUAL.VECINDAD).toBe("vecindad-v1");
+  // `vecindad-v1` sigue registrada para las constancias ya emitidas (S4 de
+  // `constancias-tipos`); las nuevas salen con la hoja oficial.
+  it("VECINDAD emite con vecindad-v2", () => {
+    expect(VERSION_ACTUAL.VECINDAD).toBe("vecindad-v2");
+  });
+
+  it("ninguna version se repite entre tipos", () => {
+    const versiones = TIPOS_DE_DOCUMENTO.map((tipo) => VERSION_ACTUAL[tipo]);
+
+    expect(new Set(versiones).size).toBe(TIPOS_DE_DOCUMENTO.length);
   });
 });

@@ -12,8 +12,11 @@ export {
 } from "./estadoDeConstancia";
 export {
   ETIQUETA_DE_ESTADO_DE_CONSTANCIA,
+  ETIQUETA_DE_FIN_DE_BAJOS_RECURSOS,
   ETIQUETA_DE_MOTIVO_DE_CANCELACION,
   ETIQUETA_DE_MOTIVO_DE_REIMPRESION,
+  ETIQUETA_DE_PARENTESCO,
+  ETIQUETA_DE_TIPO_DE_DOCUMENTO,
 } from "./etiquetas";
 export { Folio } from "./folio";
 export {
@@ -23,10 +26,14 @@ export {
   type ReimpresionId,
 } from "./identificadores";
 export {
+  FINES_DE_BAJOS_RECURSOS,
+  type FinDeBajosRecursos,
   MOTIVOS_DE_CANCELACION,
   MOTIVOS_DE_REIMPRESION,
   type MotivoDeCancelacion,
   type MotivoDeReimpresion,
+  PARENTESCOS,
+  type Parentesco,
 } from "./motivos";
 export type {
   CampoDeOrdenDeConstancias,

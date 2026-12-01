@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { Snapshot } from "../../application/validacionDeSnapshot";
+import type { TipoDeDocumento } from "../../domain";
 
 /**
  * Lo que cualquier componente de plantilla acepta. `municipio.escudo` ya
@@ -15,7 +16,10 @@ import type { Snapshot } from "../../application/validacionDeSnapshot";
  * vuelta.
  */
 export type PropsDePlantilla = {
+  tipo: TipoDeDocumento;
   folio: string;
+  /** Fecha civil de emision, la que el documento da como de expedicion. */
+  expedidaEn: string;
   datos: Snapshot;
   municipio: { nombre: string; escudo?: Buffer };
   qrDataUrl: string;
