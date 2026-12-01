@@ -42,13 +42,13 @@ async function sembrar(): Promise<Escenario> {
       `;
       const [lugar] = await tx<IdRow[]>`
         INSERT INTO lugares (ayuntamiento_id, tipo, nombre)
-        VALUES (${motul}, 'comisaria', ${`Comisaria Tipos ${marca}`})
+        VALUES (${motul}, 'comisaria', ${`Comisaria Emisiones ${marca}`})
         RETURNING id
       `;
       const lugarId = exigir(lugar, "asentamiento").id;
       const [calle] = await tx<IdRow[]>`
         INSERT INTO calles (ayuntamiento_id, nombre, lugar_id)
-        VALUES (${motul}, ${`Calle Tipos ${marca}`}, ${lugarId})
+        VALUES (${motul}, ${`Calle Emisiones ${marca}`}, ${lugarId})
         RETURNING id
       `;
       const [domicilio] = await tx<IdRow[]>`
