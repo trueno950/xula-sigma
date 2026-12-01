@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { IconoDeTipo } from "@/shared/ui/IconoDeTipo";
 import type { ReporteDeBandeja } from "../application/puertosDeUbicacionesDeReporte";
 import { comoReporteId } from "../domain";
 import { FilaDeReporte } from "./FilaDeReporte";
@@ -132,5 +133,14 @@ describe("FilaDeReporte, la fila del teléfono (S1, S6)", () => {
     expect(texto).toContain("Bache ·");
     expect(texto).toContain("12 nov 2026");
     expect(texto).toContain("Atrasado · 15 días");
+  });
+});
+
+describe("FilaDeReporte, el icono del tipo", () => {
+  it("el tipo lleva su icono en la fila de escritorio y en la del teléfono", () => {
+    const icono = renderToStaticMarkup(<IconoDeTipo tipo="BACHE" />);
+    const pagina = html();
+
+    expect(pagina.split(icono).length - 1).toBe(2);
   });
 });

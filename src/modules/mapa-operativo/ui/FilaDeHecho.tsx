@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { fechaCivilCorta } from "@/shared/lib/fecha";
 import { CLASES_DE_ENLACE, InsigniaDeEstado } from "@/shared/ui";
+import { IconoDeTipo } from "@/shared/ui/IconoDeTipo";
 import { colorVerificado, type HechoEnMarcador, tonoDeEstado } from "../domain";
 import { etiquetaDeRecurso } from "./etiquetasDeRecurso";
-import { IconoDeMapa } from "./IconoDeMapa";
 
 /**
  * Un hecho de la fila de su calle (S4): el icono del tipo sobre el color de
@@ -27,7 +27,7 @@ export function FilaDeHecho({ hecho }: { hecho: HechoEnMarcador }) {
         className="grid size-[18px] place-items-center rounded-pill text-caliza-lienzo"
         style={{ background: colorVerificado(hecho.color) }}
       >
-        <IconoDeMapa clave={hecho.icono} tamano={12} />
+        <IconoDeTipo tipo={hecho.icono} tamano={12} />
       </span>
       <span className="flex min-w-0 items-center gap-x-2">
         <Link

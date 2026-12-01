@@ -1,4 +1,5 @@
 import { fechaCivilCorta } from "@/shared/lib/fecha";
+import { svgDeTipo } from "@/shared/ui/iconosDeTipo";
 import {
   colorVerificado,
   type HechoEnMarcador,
@@ -6,7 +7,6 @@ import {
   type PorcionDeEstado,
 } from "../domain";
 import { escapar } from "./escaparHtml";
-import { svgDeIcono } from "./iconosDelMapa";
 
 /**
  * El pin: el mismo objeto para un hecho solo y para varios. El color y el
@@ -97,7 +97,7 @@ function insigniasDe(marcador: MarcadorDeMapa): string {
       ? `<span data-hechos="${cuantos}" style="${CONTEO}">${cuantos}</span>`
       : "";
   const mixto = esMixto(marcador)
-    ? `<span style="${MIXTO}">${svgDeIcono("OBRA", 11)}</span>`
+    ? `<span style="${MIXTO}">${svgDeTipo("OBRA", 11)}</span>`
     : "";
   return orden + conteo + mixto;
 }
@@ -106,7 +106,7 @@ export const htmlDeMarcador = (marcador: MarcadorDeMapa): string => {
   const atraso = diasDeAtrasoDe(marcador) === null ? "" : ARO_DE_ATRASO;
   const aro = `${ARO};background:${fondoDeAro(marcador.porciones)}${atraso}`;
   const pin = `${PIN};background:${colorVerificado(marcador.color)}`;
-  return `<span${atributosDelAro(marcador)} style="${aro}"><span style="${pin}">${svgDeIcono(marcador.icono)}</span>${insigniasDe(marcador)}</span>`;
+  return `<span${atributosDelAro(marcador)} style="${aro}"><span style="${pin}">${svgDeTipo(marcador.icono)}</span>${insigniasDe(marcador)}</span>`;
 };
 
 /**
