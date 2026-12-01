@@ -1,5 +1,6 @@
 import type { ContextoActual } from "@/shared/auth/contexto";
 import { NoEncontradoError } from "@/shared/lib/errores";
+import { fechaCivilEnMerida } from "@/shared/lib/fecha";
 import type { AyuntamientoId } from "@/shared/tenancy/ayuntamientoId";
 import { DOMINIO_BASE_POR_DEFECTO } from "@/shared/tenancy/subdominio";
 import {
@@ -159,6 +160,7 @@ export function crearPdfDeConstancia(
         folio: constancia.folio,
         tipo: constancia.tipo,
         plantillaVersion: constancia.plantillaVersion,
+        expedidaEn: fechaCivilEnMerida(constancia.emitidaEn),
         datos: esquemaDeSnapshot.parse(constancia.datos),
         municipio: municipioParaRender(ayuntamiento),
         urlDeValidacion,

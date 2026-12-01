@@ -20,7 +20,7 @@ import {
   configurarFirmaDePrueba,
   titularConResidenciaVigente,
 } from "./constanciaDePrueba";
-import { PlantillaDesconocidaError } from "./domain";
+import { PlantillaDesconocidaError, VERSION_ACTUAL } from "./domain";
 import { contadorDeFoliosSql } from "./infrastructure/contadorDeFoliosSql";
 import { constancias } from "./infrastructure/esquema";
 import { lectorDeAyuntamientoSql } from "./infrastructure/lectorDeAyuntamientoSql";
@@ -86,15 +86,12 @@ const emitirParaPersonaDePrueba = async (nombres: string) => {
 
 describe("plantillaVersion queda congelada en lo que la fila ya tiene", () => {
   it("una fila con una plantillaVersion que ya no esta registrada no se resuelve contra la version vigente", async () => {
-    // Simula el escenario de design.md ("VERSION_ACTUAL avanza"): esta
-    // rebanada solo registra una version de plantilla
-    // (`domain/tipoDeDocumento.ts`, `VERSION_ACTUAL.VECINDAD ===
-    // "vecindad-v1"`), asi que no existe una v2 real contra la cual emitir.
+    // Simula el escenario de design.md ("VERSION_ACTUAL avanza").
     // La fila se inserta a mano con una version vieja que YA no esta en
     // `PLANTILLAS` -el equivalente de "quedo atras cuando la version
     // vigente avanzo"-: si `pdfDeConstancia` recalculara la version desde
     // `VERSION_ACTUAL` en vez de leer la columna, esto renderizaria con
-    // "vecindad-v1" y el test fallaria en vez de lanzar.
+    // la version vigente y el test fallaria en vez de lanzar.
     const admin = actor("ADMIN_MUNICIPAL");
     const { personaId } = await titularConResidenciaVigente(
       "VersionVieja",
@@ -139,7 +136,7 @@ describe("plantillaVersion queda congelada en lo que la fila ya tiene", () => {
     await reimprimirConstancia(id, "EJEMPLAR_ADICIONAL", actor("OPERADOR"));
 
     const constancia = await constanciaPorId(id, actor("ADMIN_MUNICIPAL"));
-    expect(constancia?.plantillaVersion).toBe("vecindad-v1");
+    expect(constancia?.plantillaVersion).toBe(VERSION_ACTUAL.VECINDAD);
 
     const { bytes } = await pdfDeConstancia({ id }, actor("ADMIN_MUNICIPAL"));
     expect(Buffer.from(bytes).subarray(0, 5).toString("latin1")).toBe("%PDF-");

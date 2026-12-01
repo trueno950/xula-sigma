@@ -77,7 +77,9 @@ export const renderizadorReactPdf: RenderizadorDeConstancias = {
 
     return renderToBuffer(
       <Plantilla
+        tipo={entrada.tipo}
         folio={entrada.folio}
+        expedidaEn={entrada.expedidaEn}
         datos={entrada.datos}
         municipio={municipio}
         qrDataUrl={qrDataUrl}

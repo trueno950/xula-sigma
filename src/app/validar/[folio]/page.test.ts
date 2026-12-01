@@ -23,7 +23,14 @@ vi.mock("@/shared/tenancy/contexto", () => ({
   exigirAyuntamiento: exigirAyuntamientoMock,
   superficieActual: vi.fn().mockResolvedValue("ayuntamiento"),
 }));
-vi.mock("@/modules/constancias", () => ({ validarFolio: validarFolioMock }));
+vi.mock("@/modules/constancias", async () => ({
+  validarFolio: validarFolioMock,
+  ETIQUETA_DE_TIPO_DE_DOCUMENTO: (
+    await vi.importActual<typeof import("@/modules/constancias")>(
+      "@/modules/constancias",
+    )
+  ).ETIQUETA_DE_TIPO_DE_DOCUMENTO,
+}));
 
 const { default: PaginaDeValidacion } = await import("./page");
 
@@ -55,6 +62,18 @@ describe("fuga de datos personales en /validar/[folio]", () => {
 
     expect(html).not.toContain("Titular");
     expect(html).not.toContain("Dirección");
+  });
+
+  // S7 de `constancias-tipos`: que documento es no es un dato de la persona,
+  // asi que se ve tambien sin codigo.
+  it("dice que tipo de documento es, aun sin codigo", async () => {
+    validarFolioMock.mockResolvedValue({
+      estado: "VIGENTE",
+      tipo: "ORIGEN",
+      emitidaEn: "2026-01-15T10:00:00.000Z",
+    });
+
+    expect(await htmlDe()).toContain("Constancia de origen");
   });
 
   it("sin codigo, nivel 1: ni titular ni direccion, aunque el documento sea vigente", async () => {

@@ -37,10 +37,31 @@ type Props = {
   cadena?: string;
   /** Ausente cuando todavia no se busco: es otro vacio, no «sin resultados». */
   resultado?: ResultadoDeBusquedaDeTitulares;
+  /**
+   * El mismo buscador sirve para elegir al dependiente (S5 de
+   * `constancias-tipos`): cambia el nombre del parametro, a donde lleva cada
+   * fila y lo que el GET tiene que conservar de la URL.
+   */
+  eleccion?: EleccionDePersona;
 };
 
-const hrefDeEmision = (titular: TitularEncontrado) =>
-  `/constancias/emitir?personaId=${titular.id}`;
+type EleccionDePersona = {
+  readonly campo: string;
+  readonly etiqueta: string;
+  readonly hrefDe: (titular: TitularEncontrado) => string;
+  readonly accion: string;
+  readonly ocultos: Readonly<Record<string, string>>;
+  readonly hrefSinFiltro: string;
+};
+
+const ELEGIR_TITULAR: EleccionDePersona = {
+  campo: "q",
+  etiqueta: "Buscar persona",
+  hrefDe: (titular) => `/constancias/emitir?personaId=${titular.id}`,
+  accion: "Emitir la constancia de",
+  ocultos: {},
+  hrefSinFiltro: "/constancias/emitir",
+};
 
 const curpDe = (titular: TitularEncontrado) =>
   titular.curp ? `CURP ${titular.curp}` : SIN_CURP;
@@ -55,11 +76,17 @@ function Curp({ curp }: { curp: string | null }) {
   );
 }
 
-function FilaDeTitular({ titular }: { titular: TitularEncontrado }) {
+function FilaDeTitular({
+  titular,
+  eleccion,
+}: {
+  titular: TitularEncontrado;
+  eleccion: EleccionDePersona;
+}) {
   return (
     <FilaDeTabla
-      href={hrefDeEmision(titular)}
-      etiquetaAccesible={`Emitir la constancia de ${titular.nombreCompleto} · ${curpDe(titular)}`}
+      href={eleccion.hrefDe(titular)}
+      etiquetaAccesible={`${eleccion.accion} ${titular.nombreCompleto} · ${curpDe(titular)}`}
     >
       <CeldaPrincipal>{titular.nombreCompleto}</CeldaPrincipal>
       <Curp curp={titular.curp} />
@@ -76,7 +103,12 @@ function FilaDeTitular({ titular }: { titular: TitularEncontrado }) {
  * lectura, y una lectura ya tiene URL propia -`?q=...`-, asi que
  * `/constancias/emitir?q=gpe` funciona con JavaScript apagado.
  */
-export function BuscadorDeTitular({ cadena, resultado }: Props) {
+export function BuscadorDeTitular({
+  cadena,
+  resultado,
+  eleccion = ELEGIR_TITULAR,
+}: Props) {
+  const { campo } = eleccion;
   const estado = estadoDeLista({
     total: resultado?.titulares.length ?? 0,
     filtro: cadena,
@@ -85,8 +117,11 @@ export function BuscadorDeTitular({ cadena, resultado }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <form method="get" className="flex max-w-[620px] flex-col gap-1">
-        <label htmlFor="q" className={CLASES_DE_ETIQUETA}>
-          Buscar persona
+        {Object.entries(eleccion.ocultos).map(([nombre, valor]) => (
+          <input key={nombre} type="hidden" name={nombre} value={valor} />
+        ))}
+        <label htmlFor={campo} className={CLASES_DE_ETIQUETA}>
+          {eleccion.etiqueta}
         </label>
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -96,17 +131,17 @@ export function BuscadorDeTitular({ cadena, resultado }: Props) {
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-caliza-apagada"
             />
             <input
-              id="q"
-              name="q"
+              id={campo}
+              name={campo}
               type="search"
               defaultValue={cadena}
-              aria-describedby="q-ayuda"
+              aria-describedby={`${campo}-ayuda`}
               className={`${clasesDeCampo()} pl-9`}
             />
           </div>
           <Boton type="submit">Buscar</Boton>
         </div>
-        <p id="q-ayuda" className={CLASES_DE_ETIQUETA}>
+        <p id={`${campo}-ayuda`} className={CLASES_DE_ETIQUETA}>
           {AYUDA}
         </p>
       </form>
@@ -115,14 +150,18 @@ export function BuscadorDeTitular({ cadena, resultado }: Props) {
         <EstadoVacio
           estado={estado}
           mensajeInicial=""
-          hrefSinFiltro="/constancias/emitir"
+          hrefSinFiltro={eleccion.hrefSinFiltro}
         />
       ) : null}
 
       {estado.clase === "con-filas" && resultado ? (
         <Tabla etiqueta="Personas encontradas" columnas={COLUMNAS}>
           {resultado.titulares.map((titular) => (
-            <FilaDeTitular key={titular.id} titular={titular} />
+            <FilaDeTitular
+              key={titular.id}
+              titular={titular}
+              eleccion={eleccion}
+            />
           ))}
         </Tabla>
       ) : null}

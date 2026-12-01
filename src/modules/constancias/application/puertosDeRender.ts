@@ -19,6 +19,8 @@ export type EntradaDeRender = {
   folio: string;
   tipo: TipoDeDocumento;
   plantillaVersion: string;
+  /** Fecha civil de emision en Merida: la de expedicion que dice la hoja. */
+  expedidaEn: string;
   datos: Snapshot;
   municipio: { nombre: string; escudo?: string };
   urlDeValidacion: string;

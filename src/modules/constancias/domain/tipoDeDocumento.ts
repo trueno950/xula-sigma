@@ -1,16 +1,27 @@
 /**
- * Union cerrada de tipos de documento. Arranca con uno solo -la constancia
- * de vecindad- porque es el unico tramite que cubre esta fase (proposal.md).
+ * Union cerrada de tipos de documento. Arranco con la constancia de vecindad
+ * (proposal.md de `constancias-oficios`); los otros cuatro entraron con
+ * `constancias-tipos` (S2). El orden es el del selector de la emision.
  * `PREFIJOS` es un `Record` total sobre la union: agregar un tipo nuevo sin
  * su fila obliga a TypeScript a marcar el error, y el test de dominio lo
  * confirma en tiempo de ejecucion recorriendo `TIPOS_DE_DOCUMENTO` entero.
  */
-export const TIPOS_DE_DOCUMENTO = ["VECINDAD"] as const;
+export const TIPOS_DE_DOCUMENTO = [
+  "VECINDAD",
+  "RESIDENCIA",
+  "ORIGEN",
+  "BAJOS_RECURSOS",
+  "DEPENDENCIA_ECONOMICA",
+] as const;
 
 export type TipoDeDocumento = (typeof TIPOS_DE_DOCUMENTO)[number];
 
 export const PREFIJOS: Record<TipoDeDocumento, string> = {
   VECINDAD: "VEC",
+  RESIDENCIA: "RES",
+  ORIGEN: "ORI",
+  BAJOS_RECURSOS: "BRE",
+  DEPENDENCIA_ECONOMICA: "DEP",
 };
 
 /**
@@ -26,7 +37,15 @@ export const PREFIJOS: Record<TipoDeDocumento, string> = {
  * `string`) para que `PLANTILLAS[version]` en `registro.ts` narrowe sin
  * `noUncheckedIndexedAccess` agregando `| undefined` a una clave que sí
  * existe.
+ *
+ * `vecindad-v1` ya no se emite pero sigue en el registro: una constancia
+ * guardada se vuelve a imprimir con la plantilla con la que salio (S4 de
+ * `constancias-tipos`).
  */
 export const VERSION_ACTUAL = {
-  VECINDAD: "vecindad-v1",
+  VECINDAD: "vecindad-v2",
+  RESIDENCIA: "residencia-v1",
+  ORIGEN: "origen-v1",
+  BAJOS_RECURSOS: "bajos-recursos-v1",
+  DEPENDENCIA_ECONOMICA: "dependencia-economica-v1",
 } as const satisfies Record<TipoDeDocumento, string>;

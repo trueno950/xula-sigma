@@ -8,7 +8,9 @@ const PIXEL_PNG =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
 const propsBase: PropsDePlantilla = {
+  tipo: "VECINDAD",
   folio: "VEC-2026-000001",
+  expedidaEn: "2026-01-15",
   datos: {
     titular: { nombreCompleto: "Juan Poot" },
     direccion: {

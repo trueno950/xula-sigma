@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
-import { z } from "zod";
 import {
   BuscadorDeTitular,
   buscarTitulares,
-  FormularioDeEmision,
+  EmisionPorTipo,
   vistaPreviaDeConstancia,
 } from "@/modules/constancias";
 import { contextoActual } from "@/shared/auth";
@@ -18,6 +17,7 @@ import {
   PaginaDePanel,
   PantallaDeMensaje,
 } from "@/shared/ui";
+import { leerParametros, type Parametros } from "./parametros";
 
 export const metadata: Metadata = { title: "Emitir constancia" };
 
@@ -40,18 +40,6 @@ type Props = {
 };
 
 type Contexto = NonNullable<Awaited<ReturnType<typeof contextoActual>>>;
-
-/**
- * `?q=a&q=b` llega como `string[]`, no `string` — Next no lo impide. El
- * `safeParse` cae a los defaults en vez de pasarle un arreglo a
- * `buscarTitulares`, que revienta con un 500 sobre una URL publica. Mismo
- * criterio que `/padron`.
- */
-const esquemaDeParametros = z.object({
-  personaId: z.string().uuid().optional(),
-  q: z.string().trim().min(1).optional(),
-  error: z.string().optional(),
-});
 
 /**
  * S4: sin `?personaId=` la pantalla busca a la persona ahi mismo; antes solo
@@ -122,15 +110,16 @@ function pantallaSinFirma(
 async function paginaConPersona(
   contexto: Contexto,
   personaId: string,
-  error: string | undefined,
+  parametros: Parametros,
 ): Promise<ReactElement> {
-  const resultado = await vistaPreviaDeConstancia(personaId, contexto).catch(
-    (fallo: unknown) => {
-      // Regla 8: una persona de otro municipio no existe en esta pantalla.
-      if (fallo instanceof NoEncontradoError) notFound();
-      throw fallo;
-    },
-  );
+  const { error, tipo, qDependiente } = parametros;
+  const resultado = await vistaPreviaDeConstancia(personaId, contexto, {
+    dependienteId: parametros.dependienteId,
+  }).catch((fallo: unknown) => {
+    // Regla 8: una persona de otro municipio no existe en esta pantalla.
+    if (fallo instanceof NoEncontradoError) notFound();
+    throw fallo;
+  });
 
   if (resultado.clase === "titular-dado-de-baja") {
     return (
@@ -163,7 +152,17 @@ async function paginaConPersona(
     >
       {error ? <Aviso tono="error">{error}</Aviso> : null}
 
-      <FormularioDeEmision personaId={personaId} vista={vista} />
+      <EmisionPorTipo
+        personaId={personaId}
+        vista={vista}
+        tipo={tipo}
+        cadenaDeDependiente={qDependiente}
+        resultadoDeDependiente={
+          qDependiente
+            ? await buscarTitulares(qDependiente, contexto)
+            : undefined
+        }
+      />
     </PaginaDePanel>
   );
 }
@@ -188,12 +187,9 @@ export default async function PaginaDeEmisionDeConstancia({
     );
   }
 
-  const analisis = esquemaDeParametros.safeParse(await searchParams);
-  const { personaId, q, error } = analisis.success
-    ? analisis.data
-    : { personaId: undefined, q: undefined, error: undefined };
+  const parametros = leerParametros(await searchParams);
 
-  return personaId
-    ? paginaConPersona(contexto, personaId, error)
-    : paginaSinPersona(contexto, q);
+  return parametros.personaId
+    ? paginaConPersona(contexto, parametros.personaId, parametros)
+    : paginaSinPersona(contexto, parametros.q);
 }

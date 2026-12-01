@@ -24,6 +24,7 @@ const entradaBase: EntradaDeRender = {
   folio: "VEC-2026-000001",
   tipo: "VECINDAD",
   plantillaVersion: "vecindad-v1",
+  expedidaEn: "2026-01-15",
   datos: {
     titular: { nombreCompleto: "Juan Poot" },
     direccion: {

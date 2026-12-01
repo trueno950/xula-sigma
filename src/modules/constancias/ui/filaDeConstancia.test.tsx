@@ -13,6 +13,7 @@ const constancia = (
 ): ConstanciaGuardada =>
   ({
     id: "11111111-1111-4111-8111-111111111111",
+    tipo: "VECINDAD",
     folio: "VEC-2026-000018",
     emitidaEn: new Date("2026-10-24T18:00:00Z"),
     canceladaEn: null,
@@ -37,7 +38,7 @@ describe("FilaDeConstancia, a quién se le emitió (S1)", () => {
       'href="/constancias/11111111-1111-4111-8111-111111111111"',
     );
     expect(html()).toContain(
-      'aria-label="Abrir la constancia VEC-2026-000018 de Canul Dzul, Wilberth Antonio, Vigente"',
+      'aria-label="Abrir la constancia de vecindad VEC-2026-000018 de Canul Dzul, Wilberth Antonio, Vigente"',
     );
   });
 });
@@ -90,5 +91,9 @@ describe("FilaDeConstancia, los tres renglones del teléfono", () => {
     expect(desdeElGrupo.indexOf("Vigente")).toBeLessThan(
       desdeElGrupo.indexOf("Canul Dzul, Wilberth Antonio"),
     );
+  });
+
+  it("la fila dice el tipo de constancia", () => {
+    expect(html({ tipo: "BAJOS_RECURSOS" })).toContain("Bajos recursos");
   });
 });

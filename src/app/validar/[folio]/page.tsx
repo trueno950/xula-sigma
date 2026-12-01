@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { validarFolio } from "@/modules/constancias";
+import {
+  ETIQUETA_DE_TIPO_DE_DOCUMENTO,
+  validarFolio,
+} from "@/modules/constancias";
 import { limitarRitmo } from "@/shared/auth/limitarRitmo";
 import { fechaYHoraEnMerida } from "@/shared/lib/fecha";
 import {
@@ -91,6 +94,14 @@ function VistaDeResultado({
         <>
           <p className="text-[15px] text-caliza-tinta">Documento vigente.</p>
           <dl className="flex flex-col gap-3">
+            <div>
+              <dt className="text-[13px] font-medium text-caliza-apagada">
+                Documento
+              </dt>
+              <dd className="text-[15px] text-caliza-tinta">
+                {ETIQUETA_DE_TIPO_DE_DOCUMENTO[resultado.tipo]}
+              </dd>
+            </div>
             <div>
               <dt className="text-[13px] font-medium text-caliza-apagada">
                 Emitida

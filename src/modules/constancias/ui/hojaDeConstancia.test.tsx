@@ -6,7 +6,8 @@ import {
 } from "./HojaDeConstancia";
 
 const DATOS: DatosDeLaHojaDeConstancia = {
-  municipio: "H. Ayuntamiento de Motul",
+  tipo: "VECINDAD",
+  municipio: "Motul",
   titular: { nombreCompleto: "Guadalupe Kumul Poot" },
   direccion: {
     texto: "Calle 20 101, Colonia Centro, Motul",
@@ -32,21 +33,37 @@ describe("HojaDeConstancia", () => {
   });
 
   /**
-   * La redaccion es la de la plantilla del PDF
-   * (`ConstanciaDeVecindadV1.tsx`): es lo que se imprime, asi que una
-   * variante en pantalla seria una promesa que el papel no cumple.
+   * La redaccion es `redactarConstancia`, la misma que usa la hoja oficial
+   * del PDF (S6 de `constancias-tipos`): una variante en pantalla seria una
+   * promesa que el papel no cumple.
    */
   it("dice el texto de la plantilla, con titular, domicilio y fecha larga", () => {
     const html = pintar();
 
-    expect(html).toContain("Quien suscribe hace constar que");
+    expect(html).toContain("A quien corresponda:");
     expect(html).toContain("es vecino(a) de este municipio, con domicilio en");
     expect(html).toContain("Guadalupe Kumul Poot");
     expect(html).toContain("Calle 20 101, Colonia Centro, Motul");
     expect(html).toContain("1 de octubre de 2026");
-    expect(html).toContain(
-      "Se expide la presente constancia a petición de la parte interesada",
-    );
+    expect(html).toContain("A solicitud de la parte interesada");
+  });
+
+  it("cada tipo lleva su titulo y su texto", () => {
+    const html = pintar({
+      tipo: "BAJOS_RECURSOS",
+      detalle: { tipo: "BAJOS_RECURSOS", fin: "BECA_ESCOLAR" },
+    });
+
+    expect(html).toContain("Constancia de bajos recursos");
+    expect(html).toContain("escasos recursos económicos");
+    expect(html).toContain("su trámite de beca escolar");
+  });
+
+  it("lo que falta capturar se ve como hueco, no como texto", () => {
+    const html = pintar({ tipo: "ORIGEN", detalle: { tipo: "ORIGEN" } });
+
+    expect(html).toContain("[localidad de nacimiento]");
+    expect(html).toContain('data-pendiente="true"');
   });
 
   it("muestra el bloque de firma de quien suscribe", () => {

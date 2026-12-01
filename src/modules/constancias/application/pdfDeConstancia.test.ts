@@ -187,6 +187,8 @@ describe("pdfDeConstancia", () => {
       folio: "VEC-2026-000001",
       tipo: "VECINDAD",
       plantillaVersion: "vecindad-v1",
+      // Medianoche UTC del 1 de enero todavia es 31 de diciembre en Merida.
+      expedidaEn: "2025-12-31",
       datos: constanciaGuardada.datos,
       municipio: { nombre: "Motul", escudo: ayuntamientoLeido.escudo },
       urlDeValidacion: `https://motul.${DOMINIO_BASE_POR_DEFECTO}/validar/VEC-2026-000001?c=abc123`,

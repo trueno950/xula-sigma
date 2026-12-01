@@ -1,5 +1,6 @@
 import { VERSION_ACTUAL } from "../../domain";
 import { ConstanciaDeVecindadV1 } from "./ConstanciaDeVecindadV1";
+import { HojaOficial } from "./HojaOficial";
 import type { ComponenteDePlantilla } from "./tipos";
 
 export type { ComponenteDePlantilla, PropsDePlantilla } from "./tipos";
@@ -20,5 +21,12 @@ export type { ComponenteDePlantilla, PropsDePlantilla } from "./tipos";
  * `in` ya probo que existe.
  */
 export const PLANTILLAS = {
-  [VERSION_ACTUAL.VECINDAD]: ConstanciaDeVecindadV1,
+  // Ya no se emite; queda para reimprimir lo emitido con ella (S4 de
+  // `constancias-tipos`).
+  "vecindad-v1": ConstanciaDeVecindadV1,
+  [VERSION_ACTUAL.VECINDAD]: HojaOficial,
+  [VERSION_ACTUAL.RESIDENCIA]: HojaOficial,
+  [VERSION_ACTUAL.ORIGEN]: HojaOficial,
+  [VERSION_ACTUAL.BAJOS_RECURSOS]: HojaOficial,
+  [VERSION_ACTUAL.DEPENDENCIA_ECONOMICA]: HojaOficial,
 } as const satisfies Record<string, ComponenteDePlantilla>;

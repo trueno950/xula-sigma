@@ -74,7 +74,7 @@ async function acceder(page: Page) {
 const ENVIO_DEL_ALTA = /^(Dar de alta|Agregar (cabecera|comisaría|colonia))$/;
 
 async function elegirTipo(page: Page, tipo: string) {
-  const selector = page.getByLabel("Tipo");
+  const selector = page.getByLabel("Tipo", { exact: true });
   if ((await selector.count()) > 0) await selector.selectOption(tipo);
 }
 

@@ -1,13 +1,33 @@
 import { fechaCivilCorta, hoyEnMerida } from "@/shared/lib/fecha";
 import { duracionCivil } from "@/shared/lib/fecha/duracion";
 import { Aviso, BarraDeAcciones, Boton } from "@/shared/ui";
+import type { BorradorDeDetalle } from "../application/redaccionDeConstancia";
 import type { VistaPreviaDeConstancia } from "../application/vistaPreviaDeConstancia";
+import type { TipoDeDocumento } from "../domain";
 import { emitirConstanciaAction } from "./actions/emitirConstanciaAction";
+import { CamposDelTipo, type DependienteElegido } from "./CamposDelTipo";
 import { HojaDeConstancia } from "./HojaDeConstancia";
 
 type Props = {
   personaId: string;
   vista: VistaPreviaDeConstancia;
+  tipo: TipoDeDocumento;
+  dependiente?: DependienteElegido | undefined;
+  hrefCambiarDependiente: string;
+};
+
+/**
+ * Lo que la vista previa ya sabe del detalle. Sin JavaScript los campos
+ * capturados no llegan a la hoja hasta emitir, asi que se ven como huecos
+ * marcados; el dependiente si, porque se eligio con una navegacion.
+ */
+const borradorDe = (
+  tipo: TipoDeDocumento,
+  dependiente: DependienteElegido | undefined,
+): BorradorDeDetalle | undefined => {
+  if (tipo === "ORIGEN" || tipo === "BAJOS_RECURSOS") return { tipo };
+  if (tipo !== "DEPENDENCIA_ECONOMICA") return undefined;
+  return dependiente ? { tipo, dependiente } : { tipo };
 };
 
 /**
@@ -44,15 +64,38 @@ const AvisoDeResidencia = ({ desdeEn }: { desdeEn: string }) => {
  * puede armar y el formulario se sigue mostrando: quien rechaza la emision es
  * `emitirConstancia` (`SinResidenciaVigenteError`), no esta pantalla.
  */
-export function FormularioDeEmision({ personaId, vista }: Props) {
+export function FormularioDeEmision({
+  personaId,
+  vista,
+  tipo,
+  dependiente,
+  hrefCambiarDependiente,
+}: Props) {
   const { direccion, firmante, municipio, titular } = vista;
+  const faltaDependiente = tipo === "DEPENDENCIA_ECONOMICA" && !dependiente;
 
   return (
     <form action={emitirConstanciaAction} className="flex flex-col gap-5">
       <input type="hidden" name="personaId" value={personaId} />
+      <input type="hidden" name="tipo" value={tipo} />
+
+      <CamposDelTipo
+        tipo={tipo}
+        dependiente={dependiente}
+        hrefCambiarDependiente={hrefCambiarDependiente}
+      />
 
       {direccion && firmante ? (
-        <HojaDeConstancia datos={{ municipio, titular, direccion, firmante }} />
+        <HojaDeConstancia
+          datos={{
+            tipo,
+            municipio,
+            titular,
+            direccion,
+            firmante,
+            detalle: borradorDe(tipo, dependiente),
+          }}
+        />
       ) : null}
 
       {direccion ? (
@@ -63,11 +106,13 @@ export function FormularioDeEmision({ personaId, vista }: Props) {
         </Aviso>
       )}
 
-      <BarraDeAcciones>
-        <Boton type="submit" variante="primaria">
-          Emitir constancia
-        </Boton>
-      </BarraDeAcciones>
+      {faltaDependiente ? null : (
+        <BarraDeAcciones>
+          <Boton type="submit" variante="primaria">
+            Emitir constancia
+          </Boton>
+        </BarraDeAcciones>
+      )}
     </form>
   );
 }
