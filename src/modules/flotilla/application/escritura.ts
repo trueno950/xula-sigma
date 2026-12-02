@@ -10,7 +10,7 @@ import {
 type Escritura<T extends string> = {
   permiso: (rol: Rol) => boolean;
   accion: string;
-  entidad: "vehiculos" | "choferes" | "viajes";
+  entidad: "vehiculos" | "choferes" | "viajes" | "cargas_de_combustible";
   trabajo: (tx: TransaccionTenant) => Promise<T>;
 };
 

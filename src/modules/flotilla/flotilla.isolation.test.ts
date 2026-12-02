@@ -26,7 +26,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await owner`TRUNCATE viajes, vehiculos, choferes`;
+  await owner`TRUNCATE cargas_de_combustible, viajes, vehiculos, choferes`;
 });
 
 afterAll(async () => {

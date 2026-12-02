@@ -2,15 +2,21 @@ import { sql } from "drizzle-orm";
 import { vehiculos } from "./esquema";
 
 /*
- * Lo que se calcula de un vehiculo a partir de sus viajes. Columnas
+ * Lo que se calcula de un vehiculo a partir de sus viajes y sus cargas. Columnas
  * calificadas a mano: dentro de la subconsulta, Drizzle escribe `"id"` sin
  * tabla y Postgres lo resolveria contra `viajes`, no contra `vehiculos`.
  */
 
-/** El odometro inicial o la llegada mas alta de sus viajes. */
+/**
+ * El odometro inicial, la llegada mas alta de sus viajes o el km mas alto de
+ * sus cargas de combustible: el odometro solo avanza, venga de donde venga.
+ */
 export const ultimoKm =
   sql<number>`GREATEST("vehiculos"."odometro_inicial", COALESCE((
   SELECT max(v.km_llegada) FROM viajes v WHERE v.vehiculo_id = "vehiculos"."id"
+), 0), COALESCE((
+  SELECT max(c.km) FROM cargas_de_combustible c
+  WHERE c.vehiculo_id = "vehiculos"."id"
 ), 0))`.mapWith(Number);
 
 /** Si tiene un viaje sin regreso. */

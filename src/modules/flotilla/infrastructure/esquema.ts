@@ -5,6 +5,7 @@ import {
   foreignKey,
   index,
   integer,
+  numeric,
   pgTable,
   text,
   timestamp,
@@ -19,6 +20,7 @@ import {
   politicaTenant,
 } from "@/shared/tenancy/esquema";
 import type {
+  CargaId,
   ChoferId,
   MotivoDeViaje,
   TipoDeVehiculo,
@@ -143,5 +145,53 @@ export const viajes = pgTable(
       sql`regresa_en IS NULL OR regresa_en >= sale_en`,
     ),
     politicaTenant("viajes"),
+  ],
+).enableRLS();
+
+/**
+ * Una carga de combustible. Sin columna de pesos: el sistema no es tesoreria
+ * (`ROADMAP.md`, seccion 2) y el control es de litros contra km. Sin
+ * `UPDATE` ni `DELETE` para la aplicacion: una carga es la evidencia que
+ * se compara contra lo recorrido.
+ */
+export const cargasDeCombustible = pgTable(
+  "cargas_de_combustible",
+  {
+    id: uuid().primaryKey().defaultRandom().$type<CargaId>(),
+    ayuntamientoId: columnaTenant(),
+    vehiculoId: uuid().notNull().$type<VehiculoId>(),
+    litros: numeric({ precision: 5, scale: 2, mode: "number" }).notNull(),
+    km: integer().notNull(),
+    folio: text().notNull(),
+    cargadaEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    registradoPorUsuarioId: uuid().notNull(),
+  },
+  (t) => [
+    index("cargas_de_combustible_tenant_idx").on(t.ayuntamientoId),
+    index("cargas_de_combustible_vehiculo_idx").on(
+      t.ayuntamientoId,
+      t.vehiculoId,
+      t.cargadaEn,
+    ),
+    foreignKey({
+      columns: [t.vehiculoId, t.ayuntamientoId],
+      foreignColumns: [vehiculos.id, vehiculos.ayuntamientoId],
+      name: "cargas_de_combustible_vehiculo_tenant_fk",
+    }),
+    foreignKey({
+      columns: [t.registradoPorUsuarioId, t.ayuntamientoId],
+      foreignColumns: [usuarios.id, usuarios.ayuntamientoId],
+      name: "cargas_de_combustible_registrado_por_tenant_fk",
+    }),
+    check(
+      "cargas_de_combustible_litros_validos",
+      sql.raw(`litros BETWEEN ${LIMITES.litros.min} AND ${LIMITES.litros.max}`),
+    ),
+    check("cargas_de_combustible_km_valido", km("km")),
+    check(
+      "cargas_de_combustible_folio_acotado",
+      largo("folio", LIMITES.folioDeCarga),
+    ),
+    politicaTenant("cargas_de_combustible"),
   ],
 ).enableRLS();

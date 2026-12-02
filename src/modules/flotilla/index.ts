@@ -1,8 +1,11 @@
 export {
+  type CargaListada,
   type ChoferGuardado,
   ESTADOS_DE_VIAJE,
   type FichaDeVehiculo as DatosDeFichaDeVehiculo,
+  type FiltrosDeCargas,
   type FiltrosDeViajes as DatosDeFiltrosDeViajes,
+  LIMITE_DE_CARGAS,
   LIMITE_DE_HISTORIAL,
   type VehiculoGuardado,
   type ViajeLeido,
@@ -10,6 +13,7 @@ export {
 export {
   bitacoraDeViajes,
   consultasDeViajes,
+  controlDeCombustible,
   gestionDeChoferes,
   gestionDeVehiculos,
 } from "./composicion";

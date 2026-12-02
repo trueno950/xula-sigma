@@ -5,6 +5,15 @@ export {
   type TipoDeVehiculo,
 } from "./catalogos";
 export {
+  type CargaParaRendimiento,
+  KmDeCargaMenorError,
+  MINIMO_DE_ANTERIORES,
+  type RendimientoDeCarga,
+  rendimientoDeCargas,
+  UMBRAL_BAJO_PROMEDIO,
+  validarCarga,
+} from "./combustible";
+export {
   ChoferDeBajaError,
   NumeroEconomicoDuplicadoError,
   VehiculoDeBajaError,
@@ -16,7 +25,9 @@ export {
   ETIQUETA_DE_TIPO_DE_VEHICULO,
 } from "./etiquetas";
 export {
+  type CargaId,
   type ChoferId,
+  comoCargaId,
   comoChoferId,
   comoVehiculoId,
   comoViajeId,

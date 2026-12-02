@@ -1,0 +1,54 @@
+import type { AyuntamientoId } from "@/shared/tenancy/ayuntamientoId";
+import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
+import type { CargaId, RendimientoDeCarga, VehiculoId } from "../domain";
+
+export type DatosDeCarga = {
+  vehiculoId: VehiculoId;
+  litros: number;
+  km: number;
+  /** El folio del vale o del ticket de la estacion. */
+  folio: string;
+};
+
+/** Lo que la carga necesita saber de la unidad, leido con la fila bloqueada. */
+export type UnidadParaCarga = { deBaja: boolean; ultimoKm: number };
+
+export type RepositorioDeCargas = {
+  /** Bloquea la fila del vehiculo: ordena la carga contra un viaje o una baja. */
+  unidadParaCarga(
+    tx: TransaccionTenant,
+    id: VehiculoId,
+  ): Promise<UnidadParaCarga | null>;
+  crear(
+    tx: TransaccionTenant,
+    datos: DatosDeCarga & {
+      ayuntamientoId: AyuntamientoId;
+      registradoPorUsuarioId: string;
+    },
+  ): Promise<CargaId>;
+};
+
+export type CargaGuardada = DatosDeCarga & {
+  id: CargaId;
+  numeroEconomico: string;
+  cargadaEn: Date;
+  /** Fecha civil `YYYY-MM-DD` de la carga en Merida. */
+  diaDeCarga: string;
+};
+
+export type CargaListada = CargaGuardada & RendimientoDeCarga;
+
+export type FiltrosDeCargas = {
+  vehiculoId?: VehiculoId | undefined;
+  /** Fechas civiles `YYYY-MM-DD`, inclusivas. */
+  desde?: string | undefined;
+  hasta?: string | undefined;
+};
+
+export type LectorDeCargas = {
+  /** De la mas vieja a la mas nueva: el rendimiento se calcula en ese orden. */
+  listar(
+    tx: TransaccionTenant,
+    filtros: { vehiculoId?: VehiculoId | undefined },
+  ): Promise<readonly CargaGuardada[]>;
+};
