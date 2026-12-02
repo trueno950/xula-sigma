@@ -43,7 +43,7 @@ promedio. Rama `feat/combustible`. Entrega: `ask-on-risk`. Runner: Vitest
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | T1 | S2-S4, S6 | inline | hecho | ver L2 |
-| T2 | S5, S6 | inline | pendiente | |
+| T2 | S5, S6 | inline | hecho | ver L4 |
 
 - T1: dominio (rendimiento y bajo promedio), migración 0030, esquema, test de
   aislamiento, caso de uso de la carga y su repositorio. Risk: item 2
@@ -85,3 +85,14 @@ Ruta inline en las dos: T2 depende de T1, no hay unidades paralelas.
   municipio para calcular el rendimiento; una flotilla municipal son decenas
   de unidades y pocos miles de cargas al año. Los rangos de litros y folio
   los valida el borde con Zod en T2; la base los respalda con CHECK.
+- **L4** — T2: pestaña «Combustible» en `/flotilla/combustible` (listado
+  con filtros por unidad y días, rendimiento por carga e insignia «Bajo el
+  promedio»), formulario `/flotilla/combustible/carga` (litros con coma o
+  punto, hasta dos decimales) y sección de combustible en la ficha con el
+  promedio, las últimas 10 cargas y la anulación con casilla (solo
+  `ADMIN_MUNICIPAL`). `BajaDeRegistro` acepta texto de casilla, botón y
+  campos ocultos. Dos filas en la tabla de formularios nativos de
+  `AGENTS.md`. `pnpm test` 4960 en verde; `pnpm check` limpio; E2E
+  `combustible.spec.ts` y `flotilla.spec.ts` 7/7. El `pnpm build` local
+  tardó ~6 min y rebasó los 180 s del `webServer`: el E2E corrió contra el
+  mismo build arrancado aparte.

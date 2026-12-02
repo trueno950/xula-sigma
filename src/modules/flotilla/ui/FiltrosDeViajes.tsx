@@ -1,14 +1,10 @@
-import {
-  Boton,
-  CampoDeLista,
-  CLASES_DE_ETIQUETA,
-  clasesDeCampo,
-} from "@/shared/ui";
+import { Boton, CampoDeLista } from "@/shared/ui";
 import type {
   ChoferGuardado,
   FiltrosDeViajes as Filtros,
   VehiculoGuardado,
 } from "../application";
+import { CampoDeFecha } from "./CampoDeFecha";
 
 type Props = {
   filtros: Filtros;
@@ -82,32 +78,5 @@ export function FiltrosDeViajes({ filtros, vehiculos, choferes }: Props) {
         </Boton>
       </div>
     </form>
-  );
-}
-
-function CampoDeFecha({
-  id,
-  name,
-  etiqueta,
-  valor,
-}: {
-  id: string;
-  name: string;
-  etiqueta: string;
-  valor: string | undefined;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className={CLASES_DE_ETIQUETA}>
-        {etiqueta}
-      </label>
-      <input
-        id={id}
-        name={name}
-        type="date"
-        defaultValue={valor}
-        className={clasesDeCampo()}
-      />
-    </div>
   );
 }

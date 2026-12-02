@@ -4,11 +4,16 @@ const SECCIONES = [
   { clave: "viajes", etiqueta: "Viajes", href: "/flotilla" },
   { clave: "vehiculos", etiqueta: "Vehículos", href: "/flotilla/vehiculos" },
   { clave: "choferes", etiqueta: "Choferes", href: "/flotilla/choferes" },
+  {
+    clave: "combustible",
+    etiqueta: "Combustible",
+    href: "/flotilla/combustible",
+  },
 ] as const;
 
 export type SeccionDeFlotilla = (typeof SECCIONES)[number]["clave"];
 
-/** Las tres vistas de `flotilla`, como enlaces: anda sin JavaScript. */
+/** Las vistas de `flotilla`, como enlaces: anda sin JavaScript. */
 export function PestanasDeFlotilla({ actual }: { actual: SeccionDeFlotilla }) {
   return (
     <Pestanas

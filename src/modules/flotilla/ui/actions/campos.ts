@@ -34,3 +34,22 @@ export const datosDeChofer = z.object({
     .transform((fecha) => fecha || null)
     .refine((fecha) => fecha === null || fechaCivilComoDate(fecha) !== null),
 });
+
+/**
+ * Hasta dos decimales, con punto o con coma: el ticket de la estacion trae
+ * los litros asi. Un tercer decimal es un error de captura, no se redondea.
+ */
+export const litros = z
+  .string()
+  .trim()
+  .transform((valor) => valor.replace(",", "."))
+  .pipe(z.string().regex(/^\d{1,3}(\.\d{1,2})?$/))
+  .transform(Number)
+  .pipe(z.number().min(LIMITES.litros.min).max(LIMITES.litros.max));
+
+export const datosDeCarga = z.object({
+  vehiculoId: z.uuid(),
+  litros,
+  km,
+  folio: texto(LIMITES.folioDeCarga),
+});

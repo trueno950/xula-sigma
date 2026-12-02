@@ -3,7 +3,7 @@ export {
   type ChoferGuardado,
   ESTADOS_DE_VIAJE,
   type FichaDeVehiculo as DatosDeFichaDeVehiculo,
-  type FiltrosDeCargas,
+  type FiltrosDeCargas as DatosDeFiltrosDeCargas,
   type FiltrosDeViajes as DatosDeFiltrosDeViajes,
   LIMITE_DE_CARGAS,
   LIMITE_DE_HISTORIAL,

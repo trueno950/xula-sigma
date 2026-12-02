@@ -382,6 +382,8 @@ que devuelva, y devolverlo sería código muerto.
 | `corregirChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `registrarSalidaAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `registrarRegresoAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `registrarCargaAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `anularCargaAction` | `flotilla` | Server Component, `<form action={...}>` |
 
 Notas que no caben en la tabla, una por fila que las necesita:
 
@@ -794,6 +796,17 @@ Notas que no caben en la tabla, una por fila que las necesita:
   `KmDeLlegadaMenorError`. El rechazo vuelve al formulario
   (`/flotilla/salida` o `/flotilla/viajes/[id]/regreso`); sin un `viajeId`
   valido no hay regreso al que volver y cae a `/flotilla`.
+- `registrarCargaAction`/`anularCargaAction` (`flotilla`, S2-S5 de
+  `odd/tasks/combustible.md`): mismo motivo y mismo catalogo que las de
+  viajes. La carga la capturan `OPERADOR` y `ADMIN_MUNICIPAL`
+  (`puedeEscribir`), no recibe la hora y acepta los litros con coma o punto
+  y hasta dos decimales; redacta ademas `VehiculoDeBajaError`,
+  `KmDeCargaMenorError` y `FolioDeCargaDuplicadoError`, y el rechazo vuelve
+  a `/flotilla/combustible/carga`. La anulacion la pide solo
+  `ADMIN_MUNICIPAL` desde la ficha de la unidad, **exige `confirmar=si`**
+  (`anular-sin-confirmar`) y vuelve a esa ficha; el `vehiculoId` del
+  formulario solo elige la ficha, la carga se busca por su id bajo RLS. Sin
+  un `vehiculoId` valido cae a `/flotilla/combustible`.
 - `cambiarColoresAction`/`restablecerColoresAction` (`marca`, S1-S8 de
   `odd/tasks/marca-colores.md`): mismo motivo que `altaDePersonaAction`, y
   **ninguna hoja cliente de la pantalla envuelve ninguna de las dos**.

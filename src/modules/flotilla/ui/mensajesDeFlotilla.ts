@@ -2,6 +2,8 @@ import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
 import { datosSegurosDeError } from "@/shared/lib/registroDeError";
 import {
   ChoferDeBajaError,
+  FolioDeCargaDuplicadoError,
+  KmDeCargaMenorError,
   KmDeLlegadaMenorError,
   KmDeSalidaMenorError,
   NumeroEconomicoDuplicadoError,
@@ -30,6 +32,12 @@ const ERRORES = {
     "El kilometraje de salida es menor que el último registrado del vehículo.",
   "km-de-llegada-menor": "El kilometraje de llegada es menor que el de salida.",
   "viaje-cerrado": "Ese viaje ya tiene registrado su regreso.",
+  "km-de-carga-menor":
+    "El kilometraje de la carga es menor que el último registrado del vehículo.",
+  "folio-duplicado":
+    "Ese folio ya está registrado en otra carga de la unidad. Revise el vale o el ticket.",
+  "anular-sin-confirmar":
+    "Para anular la carga, marque la casilla de confirmación.",
   generico: "No se pudo guardar. Intente de nuevo.",
 } as const;
 
@@ -42,6 +50,9 @@ const CONFIRMACIONES = {
   "chofer-dado-de-baja": "Chofer dado de baja.",
   "salida-registrada": "Salida registrada.",
   "regreso-registrado": "Regreso registrado.",
+  "carga-registrada": "Carga de combustible registrada.",
+  "carga-anulada":
+    "Carga anulada. Ya no cuenta para el kilometraje ni el rendimiento.",
 } as const;
 
 export type CodigoDeError = keyof typeof ERRORES;
@@ -60,6 +71,8 @@ const CODIGO_POR_ERROR: readonly [
   [KmDeSalidaMenorError, "km-de-salida-menor"],
   [KmDeLlegadaMenorError, "km-de-llegada-menor"],
   [ViajeCerradoError, "viaje-cerrado"],
+  [KmDeCargaMenorError, "km-de-carga-menor"],
+  [FolioDeCargaDuplicadoError, "folio-duplicado"],
 ];
 
 export function codigoDeError(error: unknown): CodigoDeError {

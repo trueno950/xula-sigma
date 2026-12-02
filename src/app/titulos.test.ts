@@ -36,6 +36,8 @@ const TITULOS: Record<string, string> = {
   "(panel)/flotilla/choferes/alta/page.tsx": "Registrar chofer",
   "(panel)/flotilla/choferes/[id]/corregir/page.tsx": "Corregir chofer",
   "(panel)/flotilla/salida/page.tsx": "Registrar salida",
+  "(panel)/flotilla/combustible/page.tsx": "Combustible",
+  "(panel)/flotilla/combustible/carga/page.tsx": "Registrar carga",
   "(panel)/flotilla/viajes/[id]/regreso/page.tsx": "Registrar regreso",
   "(panel)/intervenciones/[id]/page.tsx": "Intervención",
   "(panel)/intervenciones/alta/page.tsx": "Registrar intervención",
