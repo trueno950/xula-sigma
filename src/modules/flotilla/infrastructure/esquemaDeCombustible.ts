@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -41,6 +42,7 @@ export const cargasDeCombustible = pgTable(
   },
   (t) => [
     index("cargas_de_combustible_tenant_idx").on(t.ayuntamientoId),
+    unique("cargas_de_combustible_id_tenant_key").on(t.id, t.ayuntamientoId),
     index("cargas_de_combustible_vehiculo_idx").on(
       t.ayuntamientoId,
       t.vehiculoId,

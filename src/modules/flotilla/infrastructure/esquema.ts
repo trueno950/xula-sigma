@@ -17,9 +17,18 @@ import {
   enumerado,
   politicaTenant,
 } from "@/shared/tenancy/esquema";
-import type { ChoferId, MotivoDeViaje, VehiculoId, ViajeId } from "../domain";
-import { LIMITES, MOTIVOS_DE_VIAJE } from "../domain";
+import type {
+  CargaId,
+  ChoferId,
+  FotoId,
+  MomentoDeFoto,
+  MotivoDeViaje,
+  VehiculoId,
+  ViajeId,
+} from "../domain";
+import { LIMITES, MOMENTOS_DE_FOTO, MOTIVOS_DE_VIAJE } from "../domain";
 
+import { cargasDeCombustible } from "./esquemaDeCombustible";
 import { choferes, km, largo, vehiculos } from "./esquemaDeVehiculos";
 
 export { cargasDeCombustible } from "./esquemaDeCombustible";
@@ -82,5 +91,66 @@ export const viajes = pgTable(
       sql`regresa_en IS NULL OR regresa_en >= sale_en`,
     ),
     politicaTenant("viajes"),
+  ],
+).enableRLS();
+
+/**
+ * La foto de un momento de un viaje o de una carga. El archivo vive en el
+ * almacen de objetos (regla 10) y aca solo su clave, que nunca sale del
+ * servidor: la foto se entrega por `/flotilla/fotos/[id]`, que la lee bajo
+ * RLS. Solo SELECT e INSERT: una foto es evidencia y no se reemplaza.
+ */
+export const fotosDeFlotilla = pgTable(
+  "fotos_de_flotilla",
+  {
+    id: uuid().primaryKey().defaultRandom().$type<FotoId>(),
+    ayuntamientoId: columnaTenant(),
+    viajeId: uuid().$type<ViajeId>(),
+    cargaId: uuid().$type<CargaId>(),
+    momento: text().notNull().$type<MomentoDeFoto>(),
+    clave: text().notNull(),
+    tipo: text().notNull().$type<"image/jpeg" | "image/png">(),
+    subidaEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("fotos_de_flotilla_tenant_idx").on(t.ayuntamientoId),
+    foreignKey({
+      columns: [t.viajeId, t.ayuntamientoId],
+      foreignColumns: [viajes.id, viajes.ayuntamientoId],
+      name: "fotos_de_flotilla_viaje_tenant_fk",
+    }),
+    foreignKey({
+      columns: [t.cargaId, t.ayuntamientoId],
+      foreignColumns: [
+        cargasDeCombustible.id,
+        cargasDeCombustible.ayuntamientoId,
+      ],
+      name: "fotos_de_flotilla_carga_tenant_fk",
+    }),
+    uniqueIndex("fotos_de_flotilla_viaje_momento_idx")
+      .on(t.viajeId, t.momento)
+      .where(sql`viaje_id IS NOT NULL`),
+    uniqueIndex("fotos_de_flotilla_carga_momento_idx")
+      .on(t.cargaId, t.momento)
+      .where(sql`carga_id IS NOT NULL`),
+    uniqueIndex("fotos_de_flotilla_clave_idx").on(t.clave),
+    check(
+      "fotos_de_flotilla_momento_valido",
+      enumerado("momento", MOMENTOS_DE_FOTO),
+    ),
+    check(
+      "fotos_de_flotilla_de_viaje_o_de_carga",
+      sql`(momento IN ('SALIDA', 'REGRESO') AND viaje_id IS NOT NULL AND carga_id IS NULL)
+        OR (momento IN ('ODOMETRO_DE_CARGA', 'TICKET_DE_CARGA') AND carga_id IS NOT NULL AND viaje_id IS NULL)`,
+    ),
+    check(
+      "fotos_de_flotilla_tipo_valido",
+      sql`tipo IN ('image/jpeg', 'image/png')`,
+    ),
+    check(
+      "fotos_de_flotilla_clave_del_municipio",
+      sql`starts_with(clave, ayuntamiento_id::text || '/flotilla/')`,
+    ),
+    politicaTenant("fotos_de_flotilla"),
   ],
 ).enableRLS();

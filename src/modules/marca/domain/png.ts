@@ -23,8 +23,8 @@ const FIRMA_PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 /**
  * El tope de peso, exportado porque la pantalla lo necesita **antes** de
  * mandar el archivo: el navegador no puede preguntarle al servidor si un
- * archivo entra, y un archivo de varios MiB ni siquiera llega a la accion
- * —el transporte de Next corta en 2 MB—, asi que el rechazo se le muestra
+ * archivo entra, y uno de mas de 10 MB ni siquiera llega a la accion
+ * —el transporte de Next corta ahi—, asi que el rechazo se le muestra
  * con el mismo umbral y la misma oracion que usaria el servidor.
  */
 export const BYTES_MAXIMOS = 1024 * 1024;

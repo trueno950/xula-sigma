@@ -2,6 +2,7 @@ import { Boton, Campo, CampoDeLista } from "@/shared/ui";
 import type { VehiculoGuardado } from "../application";
 import { LIMITES } from "../domain";
 import { registrarCargaAction } from "./actions/registrarCargaAction";
+import { CampoDeFoto } from "./CampoDeFoto";
 import { kilometros } from "./formatos";
 
 /**
@@ -52,6 +53,20 @@ export function FormularioDeCarga({
         maxLength={LIMITES.folioDeCarga.max}
         autoComplete="off"
       />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CampoDeFoto
+          id="fotoDelOdometro"
+          name="fotoDelOdometro"
+          etiqueta="Foto del odómetro"
+          ayuda={"Opcional. Que se lea el kilometraje del tablero."}
+        />
+        <CampoDeFoto
+          id="fotoDelTicket"
+          name="fotoDelTicket"
+          etiqueta="Foto del ticket o vale"
+          ayuda="Opcional. Que se lean los litros y el folio."
+        />
+      </div>
       <div>
         <Boton type="submit">Registrar carga</Boton>
       </div>

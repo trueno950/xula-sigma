@@ -7,6 +7,7 @@ export {
   crearControlDeCombustible,
   LIMITE_DE_CARGAS,
 } from "./controlDeCombustible";
+export { crearFotosDeFlotilla, revisarFotos } from "./fotos";
 export { crearGestionDeChoferes } from "./gestionDeChoferes";
 export { crearGestionDeVehiculos } from "./gestionDeVehiculos";
 export type {
@@ -32,6 +33,15 @@ export type {
   RepositorioDeCargas,
   UnidadParaCarga,
 } from "./puertosDeCombustible";
+export type {
+  DestinoDeFoto,
+  FotoAInsertar,
+  FotoDeCaptura,
+  FotoGuardada,
+  FotoRevisada,
+  GuardadoDeFotos,
+  RepositorioDeFotos,
+} from "./puertosDeFotos";
 export {
   ESTADOS_DE_VIAJE,
   type EstadoDeViaje,

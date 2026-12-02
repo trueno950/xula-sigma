@@ -45,7 +45,7 @@ Playwright. Scope de commits: `operacion`.
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | T1 | S3 | inline | hecho | ver L3 |
-| T2 | S2, S3, S6 | inline | pendiente | |
+| T2 | S2, S3, S6 | inline | hecho | ver L4 |
 | T3 | S4, S6 | inline | pendiente | |
 | T4 | S5, S6 | inline | pendiente | |
 
@@ -86,3 +86,16 @@ PR 2 = T3 y T4.
   clave, que lleva un uuid aleatorio y nunca sale del servidor (riesgo
   aceptado, ver `almacenR2Privado.ts`). RED observado en los cinco archivos
   de test.
+- **L4** — T2: migración `0032_fotos_de_flotilla` (tabla con FORCE RLS,
+  `GRANT SELECT, INSERT`, una foto por momento, la clave obligada a la carpeta
+  de flotilla del municipio, y la clave `(id, ayuntamiento_id)` que le faltaba
+  a `cargas_de_combustible` para su FK). Las fotos se revisan antes de abrir
+  la transacción y se suben adentro, después de las reglas del km: una
+  captura rechazada no sube nada y un almacén caído la revierte entera.
+  `/flotilla/fotos/[id]` entrega la foto con sesión y bajo RLS (404 si es de
+  otro municipio). `CampoDeFoto` reduce la foto a 1600 px con JavaScript; el
+  límite de cuerpo de las Server Actions sube de 2 a 10 MB, el mismo techo
+  del proxy. RED observado en dominio de fotos, captura y acciones; la
+  reducción (`medidaReducida`) se escribió con su test en el mismo paso, sin
+  RED aparte. `pnpm test` 5015 en verde; `pnpm check` limpio; E2E de fotos,
+  combustible y flotilla 8/8.

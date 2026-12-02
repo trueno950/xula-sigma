@@ -10,6 +10,7 @@ import {
 } from "../../domain";
 import { ejecutar, volverConError } from "./borde";
 import { km } from "./campos";
+import { fotoDe } from "./fotos";
 
 const esquema = z.object({
   vehiculoId: z.uuid(),
@@ -24,6 +25,7 @@ export async function registrarSalidaAction(formData: FormData): Promise<void> {
   if (!analisis.success)
     return volverConError("/flotilla/salida", "datos-invalidos");
   const { vehiculoId, choferId, ...resto } = analisis.data;
+  const fotoDelOdometro = await fotoDe(formData, "fotoDelOdometro");
 
   await ejecutar({
     ruta: "/flotilla",
@@ -33,6 +35,7 @@ export async function registrarSalidaAction(formData: FormData): Promise<void> {
       bitacoraDeViajes.salida(
         {
           ...resto,
+          fotoDelOdometro,
           vehiculoId: comoVehiculoId(vehiculoId),
           choferId: comoChoferId(choferId),
         },

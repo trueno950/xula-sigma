@@ -1,6 +1,7 @@
 import type { AyuntamientoId } from "@/shared/tenancy/ayuntamientoId";
 import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
 import type { CargaId, RendimientoDeCarga, VehiculoId } from "../domain";
+import type { FotoDeCaptura } from "./puertosDeFotos";
 
 export type DatosDeCarga = {
   vehiculoId: VehiculoId;
@@ -44,6 +45,8 @@ export type CargaGuardada = DatosDeCarga & {
   cargadaEn: Date;
   /** Fecha civil `YYYY-MM-DD` de la carga en Merida. */
   diaDeCarga: string;
+  /** La del odometro y la del ticket, las que haya. */
+  fotos: readonly FotoDeCaptura[];
 };
 
 export type CargaListada = CargaGuardada & RendimientoDeCarga;

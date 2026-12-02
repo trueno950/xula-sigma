@@ -8,6 +8,7 @@ import {
   Tabla,
 } from "@/shared/ui";
 import type { CargaListada } from "../application";
+import { EnlacesDeFotos } from "./EnlacesDeFotos";
 import { kilometros, kmPorLitro, litrosCargados } from "./formatos";
 
 const COLUMNAS = [
@@ -17,6 +18,7 @@ const COLUMNAS = [
   { clave: "km", etiqueta: "Km", ancho: "minmax(7rem,0.8fr)" },
   { clave: "folio", etiqueta: "Folio", ancho: "minmax(0,0.8fr)" },
   { clave: "rendimiento", etiqueta: "Rendimiento", ancho: "minmax(9rem,1fr)" },
+  { clave: "fotos", etiqueta: "Fotos", ancho: "minmax(7rem,0.8fr)" },
 ] as const;
 
 /**
@@ -40,6 +42,7 @@ export function ListadoDeCargas({
           <CeldaDeDato>{kilometros(carga.km)}</CeldaDeDato>
           <CeldaDeApoyo>{carga.folio}</CeldaDeApoyo>
           <Rendimiento carga={carga} />
+          <EnlacesDeFotos fotos={carga.fotos} />
         </FilaDeTabla>
       ))}
     </Tabla>

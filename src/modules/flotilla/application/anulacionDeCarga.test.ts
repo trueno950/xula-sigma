@@ -31,7 +31,11 @@ const repositorio = {
   anular: vi.fn(),
 } satisfies RepositorioDeCargas;
 const lector = { listar: vi.fn() } satisfies LectorDeCargas;
-const control = crearControlDeCombustible({ repositorio, lector });
+const control = crearControlDeCombustible({
+  repositorio,
+  lector,
+  guardarFotos: vi.fn(),
+});
 
 beforeEach(() => {
   vi.resetAllMocks();

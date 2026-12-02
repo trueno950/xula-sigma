@@ -14,8 +14,14 @@ export {
   bitacoraDeViajes,
   consultasDeViajes,
   controlDeCombustible,
+  fotosDeFlotilla,
   gestionDeChoferes,
   gestionDeVehiculos,
 } from "./composicion";
-export { comoChoferId, comoVehiculoId, comoViajeId } from "./domain";
+export {
+  comoChoferId,
+  comoFotoId,
+  comoVehiculoId,
+  comoViajeId,
+} from "./domain";
 export * from "./ui";

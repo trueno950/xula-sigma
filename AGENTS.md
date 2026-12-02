@@ -796,6 +796,16 @@ Notas que no caben en la tabla, una por fila que las necesita:
   `KmDeLlegadaMenorError`. El rechazo vuelve al formulario
   (`/flotilla/salida` o `/flotilla/viajes/[id]/regreso`); sin un `viajeId`
   valido no hay regreso al que volver y cae a `/flotilla`.
+- `registrarSalidaAction`/`registrarRegresoAction`/`registrarCargaAction`
+  (`flotilla`, fotos de `odd/tasks/captura-de-chofer.md`, S2): los tres
+  formularios llevan `CampoDeFoto` (`"use client"`), la foto del odómetro y,
+  en la carga, la del ticket. Esa hoja no envuelve la acción ni lee su
+  retorno: reemplaza en el mismo `<input type="file">` la foto elegida por
+  una reducida a 1600 px, y el envío sigue siendo el POST nativo. Sin
+  JavaScript viaja la original, hasta 8 MB. La foto es opcional en el
+  palacio; redactan además `FotoInvalidaError` (`foto-muy-pesada`,
+  `foto-no-es-imagen`) y `FotoNoGuardadaError` (`foto-no-guardada`, nada de
+  la captura se guarda).
 - `registrarCargaAction`/`anularCargaAction` (`flotilla`, S2-S5 de
   `odd/tasks/combustible.md`): mismo motivo y mismo catalogo que las de
   viajes. La carga la capturan `OPERADOR` y `ADMIN_MUNICIPAL`
@@ -854,14 +864,13 @@ Notas que no caben en la tabla, una por fila que las necesita:
   dibuja el `<input>` y su error, y rechaza en el navegador un archivo de más
   de 1 MiB con la misma oración del catálogo: no envuelve la acción ni lee su
   retorno, y sin JavaScript el envío sigue siendo el POST nativo. Hace falta
-  porque el transporte de Next corta el cuerpo en 2 MB
+  porque el transporte de Next corta el cuerpo en 10 MB
   (`next.config.ts`) y un archivo mayor nunca llega a la acción: con
   JavaScript se descarta antes de salir; **sin JavaScript** el corte lo
   responde el framework —«Internal Server Error», en inglés— porque no hay
-  render de la aplicación que un `error.tsx` pueda interceptar. Esa mitad
-  sigue sin resolver y no se arregla desde `marca`: pide subir
-  `serverActions.bodySizeLimit` o mover el transporte del escudo a un Route
-  Handler.
+  render de la aplicación que un `error.tsx` pueda interceptar. Entre 1 MiB
+  y 10 MB, sin JavaScript, el archivo sí llega y la acción lo rechaza con su
+  mensaje; arriba de 10 MB esa mitad sigue sin resolver.
 - `quitarEscudoAction` (`marca`, S7 de `marca-exportacion-ux`): el
   `<form>` de «Quitar escudo», adentro de la fila del escudo de `/marca`.
   Mismo motivo que `cambiarEscudoAction` —sin componente cliente que lea un

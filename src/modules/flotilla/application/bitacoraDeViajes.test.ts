@@ -46,7 +46,7 @@ const repositorio = {
   paraRegreso: vi.fn(),
   cerrar: vi.fn(),
 } satisfies RepositorioDeViajes;
-const viajes = crearBitacoraDeViajes(repositorio);
+const viajes = crearBitacoraDeViajes(repositorio, vi.fn());
 
 beforeEach(() => {
   vi.clearAllMocks();
