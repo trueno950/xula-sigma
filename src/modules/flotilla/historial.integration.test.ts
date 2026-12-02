@@ -108,6 +108,30 @@ describe("historial de viajes contra Postgres", () => {
     expect(delChofer.map((v) => v.id)).toEqual([reciente, viejo]);
   });
 
+  it("el dia de salida es el de Merida, no el de UTC", async () => {
+    const p03 = await unidadDePrueba(motul, "P-03");
+    const deNoche = await viaje(p03, 1000, 1010);
+    // 23:30 del 30 de noviembre en Merida ya es 1 de diciembre en UTC.
+    await withTenant(motul, (tx) =>
+      tx.execute(sql`UPDATE viajes
+        SET sale_en = '2026-11-30T23:30:00-06:00',
+          regresa_en = '2026-12-01T01:00:00-06:00'
+        WHERE id = ${deNoche}`),
+    );
+
+    const del30 = await consultasDeViajes.listar(
+      { desde: "2026-11-30", hasta: "2026-11-30" },
+      operador(),
+    );
+    const del1 = await consultasDeViajes.listar(
+      { desde: "2026-12-01", hasta: "2026-12-01" },
+      operador(),
+    );
+
+    expect(del30.map((v) => v.id)).toEqual([deNoche]);
+    expect(del1).toEqual([]);
+  });
+
   it("la ficha suma los km del mes y trae los ultimos viajes", async () => {
     const p03 = await unidadDePrueba(motul, "P-03");
     const delMesPasado = await viaje(p03, 1000, 1100);

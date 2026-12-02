@@ -33,6 +33,18 @@ describe("filtros del historial de viajes", () => {
     ).toEqual({});
   });
 
+  it("el formulario enviado sin tocar manda todo vacio y no filtra nada", () => {
+    expect(
+      filtrosDeViajesDe({
+        vehiculoId: "",
+        choferId: "",
+        estado: "",
+        desde: "",
+        hasta: "",
+      }),
+    ).toEqual({});
+  });
+
   it("un rango al reves se invierte", () => {
     expect(
       filtrosDeViajesDe({ desde: "2026-11-30", hasta: "2026-11-01" }),

@@ -9,13 +9,14 @@ import {
   MOTIVOS_DE_VIAJE,
 } from "../../domain";
 import { ejecutar, volverConError } from "./borde";
+import { km } from "./campos";
 
 const esquema = z.object({
   vehiculoId: z.uuid(),
   choferId: z.uuid(),
   motivo: z.enum(MOTIVOS_DE_VIAJE),
   destino: z.string().trim().min(LIMITES.destino.min).max(LIMITES.destino.max),
-  kmSalida: z.coerce.number().int().min(LIMITES.km.min).max(LIMITES.km.max),
+  kmSalida: km,
 });
 
 export async function registrarSalidaAction(formData: FormData): Promise<void> {

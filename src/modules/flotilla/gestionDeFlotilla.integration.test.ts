@@ -74,7 +74,10 @@ describe("gestion de vehiculos contra Postgres", () => {
           destino: "Izamal",
           kmSalida: 1000,
           kmLlegada: 1080,
-          regresaEn: new Date(),
+          // Las dos horas del mismo reloj: `sale_en` por defecto es el
+          // now() de Postgres y podria quedar despues de un Date de la app.
+          saleEn: new Date(Date.now() - 3_600_000),
+          regresaEn: new Date(Date.now() - 1_800_000),
           registradoPorUsuarioId: gente.motul.OPERADOR,
         },
       ]),
@@ -84,6 +87,59 @@ describe("gestion de vehiculos contra Postgres", () => {
 
     expect(vehiculo?.ultimoKm).toBe(1080);
     expect(vehiculo?.enViaje).toBe(false);
+  });
+
+  it("sin viajes el ultimo km es el inicial, una llegada menor no lo baja y uno abierto marca en viaje", async () => {
+    const sinViajes = await unidadDePrueba(motul, "A-1");
+    const conLlegadaMenor = await unidadDePrueba(motul, "A-2");
+    const enCamino = await unidadDePrueba(motul, "A-3");
+    const viaje = (unidad: typeof sinViajes, kmLlegada?: number) => ({
+      ayuntamientoId: motul,
+      ...unidad,
+      motivo: "OBRA_PUBLICA" as const,
+      destino: "Izamal",
+      kmSalida: 800,
+      ...(kmLlegada === undefined
+        ? {}
+        : {
+            kmLlegada,
+            saleEn: new Date(Date.now() - 3_600_000),
+            regresaEn: new Date(Date.now() - 1_800_000),
+          }),
+      registradoPorUsuarioId: gente.motul.OPERADOR,
+    });
+    await withTenant(motul, (tx) =>
+      tx.insert(viajes).values([viaje(conLlegadaMenor, 900), viaje(enCamino)]),
+    );
+
+    const listado = await gestionDeVehiculos.listar(admin());
+    const de = (id: string) => listado.find((v) => v.id === id);
+
+    expect(de(sinViajes.vehiculoId)).toMatchObject({
+      ultimoKm: 1000,
+      enViaje: false,
+    });
+    expect(de(conLlegadaMenor.vehiculoId)).toMatchObject({
+      ultimoKm: 1000,
+      enViaje: false,
+    });
+    expect(de(enCamino.vehiculoId)?.enViaje).toBe(true);
+  });
+
+  it("el administrador de otro municipio no da de baja una unidad ni un chofer ajenos", async () => {
+    const { vehiculoId, choferId } = await unidadDePrueba(motul);
+    const adminDeTicul = contextoDe(gente, "ticul", "ADMIN_MUNICIPAL");
+
+    await expect(
+      gestionDeVehiculos.darDeBaja(vehiculoId, adminDeTicul),
+    ).rejects.toThrow(NoEncontradoError);
+    await expect(
+      gestionDeChoferes.darDeBaja(choferId, adminDeTicul),
+    ).rejects.toThrow(NoEncontradoError);
+    const [vehiculo] = await gestionDeVehiculos.listar(admin());
+    const [chofer] = await gestionDeChoferes.listar(admin());
+    expect(vehiculo?.bajaEn).toBeNull();
+    expect(chofer?.bajaEn).toBeNull();
   });
 
   it("una unidad con viaje abierto no se da de baja", async () => {

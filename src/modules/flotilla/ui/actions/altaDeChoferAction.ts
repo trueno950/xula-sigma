@@ -28,6 +28,7 @@ export async function altaDeChoferAction(formData: FormData): Promise<void> {
 
   await ejecutar({
     ruta: RUTA,
+    rutaDeError: `${RUTA}/alta`,
     ok: "chofer-registrado",
     trabajo: (contexto) => gestionDeChoferes.alta(analisis.data, contexto),
   });

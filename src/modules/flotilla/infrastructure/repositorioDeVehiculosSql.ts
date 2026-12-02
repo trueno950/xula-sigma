@@ -23,15 +23,21 @@ export const repositorioDeVehiculosSql: RepositorioDeVehiculos = {
   },
 
   async darDeBaja(tx, id) {
-    // El lock ordena la baja contra una salida que llegue a la vez: la salida
-    // bloquea la misma fila antes de insertar su viaje.
+    // Lock y lectura en dos sentencias: en READ COMMITTED, la que espero el
+    // lock de una salida evalua sus subconsultas con la foto de antes de
+    // esperar y no ve el viaje que esa salida acaba de confirmar. La
+    // segunda sentencia toma una foto nueva.
     const [activo] = await tx
-      .select({ id: vehiculos.id, enViaje })
+      .select({ id: vehiculos.id })
       .from(vehiculos)
       .where(and(eq(vehiculos.id, id), isNull(vehiculos.bajaEn)))
       .for("update");
     if (!activo) return "no-encontrado";
-    if (activo.enViaje) return "en-viaje";
+    const [estado] = await tx
+      .select({ enViaje })
+      .from(vehiculos)
+      .where(eq(vehiculos.id, id));
+    if (estado?.enViaje) return "en-viaje";
 
     await tx
       .update(vehiculos)

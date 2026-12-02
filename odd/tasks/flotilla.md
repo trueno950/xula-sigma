@@ -41,10 +41,11 @@ con su kilometraje, como base del control de combustible posterior. Rama
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| T1 | S3-S6, S8 | inline | hecho | 3224411 |
-| T2 | S2-S4, S8 | inline | hecho | 3224411 |
-| T3 | S5, S6, S8 | inline | hecho | c2ff484 |
-| T4 | S7, S8 | inline | hecho | ver L5 |
+| T1 | S3-S6, S8 | inline | hecho | 0575da9, 4175500 |
+| T2 | S2-S4, S8 | inline | hecho | 593367e |
+| T3 | S5, S6, S8 | inline | hecho | ab576a8 |
+| T4 | S7, S8 | inline | hecho | b11548c |
+| T5 | S3, S5, S6, S8 | inline | hecho | ver L6 |
 
 - T1: módulo `flotilla` con sus cuatro capas, dominio (tipos, motivos, reglas
   del odómetro), migración 0029 con tres tablas y tests de aislamiento.
@@ -54,6 +55,7 @@ con su kilometraje, como base del control de combustible posterior. Rama
 - T3: casos de uso y pantallas de salida y regreso de un viaje.
 - T4: listado de viajes con filtros, ficha del vehículo, E2E y filas en la
   tabla de formularios nativos de `AGENTS.md`.
+- T5: correcciones de la revisión por tramos (L6).
 
 Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
 
@@ -93,3 +95,19 @@ Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
   E2E `e2e/flotilla.spec.ts` 4/4 (uno sin JavaScript); `pnpm test` 4872 en
   verde; `pnpm check` limpio. Pendiente fuera de esta entrega: la
   corrección de vehículos y choferes de S3 y S4 (solo alta y baja).
+- **L6** (2026-12-01) — A «¿Parto `3224411` en dos…?»: «Pártela». La rama
+  entera no cabía en el presupuesto del revisor; se partió en snapshot de
+  Drizzle (`0575da9`, generado, sin revisar: no cabe solo), esquema y casos
+  de uso (`4175500`, riesgo alto) y pantallas (`593367e`), y se reaplicaron
+  T3 y T4. Árbol idéntico al de antes de partir (rama de respaldo
+  `respaldo/flotilla-sin-partir`). A la segunda revisión: «Autorizo todas las
+  revisiones de esta sesión no preguntes de nuevo». Los cuatro tramos
+  quedaron aprobados y acusados, sin bloqueos. De sus hallazgos consultivos
+  se corrigieron en T5: la baja y la salida leían «en viaje» con la foto de
+  antes de esperar el lock (RED observado: la baja pasaba con un viaje
+  recién abierto); un km en blanco se guardaba como 0; el alta rechazada
+  volvía al listado y no al formulario; y faltaban tests (acciones, dos
+  salidas a la vez, baja de otro municipio, último km sin viajes, día de
+  Mérida contra UTC, filtros vacíos). Queda como riesgo aceptado el doble
+  envío: un segundo POST del mismo formulario muestra un error aunque el
+  primero se guardó; no hay datos corruptos.

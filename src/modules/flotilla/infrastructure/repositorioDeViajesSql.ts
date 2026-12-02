@@ -7,11 +7,18 @@ import { violaRestriccionUnica } from "./violacionDeRestriccion";
 
 export const repositorioDeViajesSql: RepositorioDeViajes = {
   async unidadParaSalida(tx, id) {
-    const [fila] = await tx
-      .select({ bajaEn: vehiculos.bajaEn, enViaje, ultimoKm })
+    // Mismo motivo que `darDeBaja` en `repositorioDeVehiculosSql`: primero el
+    // lock, despues la lectura con una foto que ya ve lo confirmado.
+    const [bloqueada] = await tx
+      .select({ id: vehiculos.id })
       .from(vehiculos)
       .where(eq(vehiculos.id, id))
       .for("update");
+    if (!bloqueada) return null;
+    const [fila] = await tx
+      .select({ bajaEn: vehiculos.bajaEn, enViaje, ultimoKm })
+      .from(vehiculos)
+      .where(eq(vehiculos.id, id));
     if (!fila) return null;
     return {
       deBaja: fila.bajaEn !== null,

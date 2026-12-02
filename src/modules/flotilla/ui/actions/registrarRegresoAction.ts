@@ -2,12 +2,13 @@
 
 import { z } from "zod";
 import { bitacoraDeViajes } from "../../composicion";
-import { comoViajeId, LIMITES } from "../../domain";
+import { comoViajeId } from "../../domain";
 import { ejecutar, volverConError } from "./borde";
+import { km } from "./campos";
 
 const esquema = z.object({
   viajeId: z.uuid(),
-  kmLlegada: z.coerce.number().int().min(LIMITES.km.min).max(LIMITES.km.max),
+  kmLlegada: km,
 });
 
 export async function registrarRegresoAction(
