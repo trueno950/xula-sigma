@@ -46,9 +46,9 @@ async function salidaEnCurso(
   const liberada = new Promise<void>((resolver) => {
     soltar = resolver;
   });
-  let avisar = () => {};
+  let avisar: (xid: string) => void = () => {};
   let fallar: (error: unknown) => void = () => {};
-  const tomada = new Promise<void>((resolver, rechazar) => {
+  const tomada = new Promise<string>((resolver, rechazar) => {
     avisar = resolver;
     fallar = rechazar;
   });
@@ -60,25 +60,31 @@ async function salidaEnCurso(
         registrado_por_usuario_id, motivo, destino, km_salida)
       VALUES (${motul}, ${unidad.vehiculoId}, ${unidad.choferId},
         ${registradoPor}, 'OBRA_PUBLICA', 'Kini', 1000)`;
-    avisar();
+    // El xid de 32 bits es el que `pg_locks.transactionid` muestra.
+    const [{ xid } = { xid: "" }] = await tx<{ xid: string }[]>`
+      SELECT (txid_current() % 4294967296)::text AS xid`;
+    avisar(xid);
     await liberada;
   });
   // Si la siembra falla antes de avisar, el test cae con la causa real en
   // vez de colgarse hasta el timeout.
   transaccion.catch(fallar);
-  await tomada;
-  return { soltar, transaccion };
+  const xid = await tomada;
+  return { soltar, transaccion, xid };
 }
 
 /**
  * Espera a que la operacion concurrente este de verdad bloqueada en el lock.
  * Un tiempo fijo podria soltar antes de que llegue, y el test pasaria sin
- * probar la carrera. `pg_locks` lo ve cualquier rol.
+ * probar la carrera. `pg_locks` lo ve cualquier rol; se cuenta solo a quien
+ * espera la transaccion de esta salida, no a cualquier proceso de la base.
  */
-async function aEsperarElLock() {
+async function aEsperarElLock(xid: string) {
   for (let intento = 0; intento < 100; intento++) {
     const [fila] = await owner<{ esperando: number }[]>`
-      SELECT count(*)::int AS esperando FROM pg_locks WHERE NOT granted`;
+      SELECT count(*)::int AS esperando FROM pg_locks
+      WHERE NOT granted AND locktype = 'transactionid'
+        AND transactionid::text = ${xid}`;
     if ((fila?.esperando ?? 0) > 0) return;
     await new Promise((resolver) => setTimeout(resolver, 50));
   }
@@ -88,14 +94,14 @@ async function aEsperarElLock() {
 describe("flotilla bajo concurrencia", () => {
   it("una baja que espero a una salida ve el viaje que esa salida abrio", async () => {
     const unidad = await unidadDePrueba(motul);
-    const { soltar, transaccion } = await salidaEnCurso(unidad);
+    const { soltar, transaccion, xid } = await salidaEnCurso(unidad);
 
     const baja = gestionDeVehiculos.darDeBaja(unidad.vehiculoId, admin());
     const resultado = baja.then(
       () => "dado-de-baja",
       (error: unknown) => error,
     );
-    await aEsperarElLock();
+    await aEsperarElLock(xid);
     soltar();
     await transaccion;
 
@@ -106,7 +112,7 @@ describe("flotilla bajo concurrencia", () => {
 
   it("una segunda salida de la misma unidad, a la vez, es viaje abierto", async () => {
     const unidad = await unidadDePrueba(motul);
-    const { soltar, transaccion } = await salidaEnCurso(unidad);
+    const { soltar, transaccion, xid } = await salidaEnCurso(unidad);
 
     const salida = bitacoraDeViajes
       .salida(
@@ -117,7 +123,7 @@ describe("flotilla bajo concurrencia", () => {
         () => "salio",
         (error: unknown) => error,
       );
-    await aEsperarElLock();
+    await aEsperarElLock(xid);
     soltar();
     await transaccion;
 
