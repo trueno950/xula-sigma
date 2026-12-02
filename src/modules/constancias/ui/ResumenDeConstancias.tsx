@@ -1,11 +1,17 @@
+import { fechaCivilCorta } from "@/shared/lib/fecha";
 import { ChipDeFiltro } from "@/shared/ui";
 import type { FiltrosDeListado } from "../application/puertos";
 import {
+  ETIQUETA_CORTA_DE_TIPO_DE_DOCUMENTO,
   ETIQUETA_DE_ESTADO_DE_CONSTANCIA,
   type OrdenDeConstancias,
 } from "../domain";
 import { descripcionDelOrdenDeConstancias } from "./descripcionDeFiltros";
-import { hrefSinBusqueda, hrefSinEstado } from "./hrefsDeListado";
+import {
+  type CampoDeFiltro,
+  hrefSinBusqueda,
+  hrefSinFiltro,
+} from "./hrefsDeListado";
 
 type Props = {
   /** Cuantas constancias trae la pagina que se esta viendo. */
@@ -16,10 +22,30 @@ type Props = {
   orden?: OrdenDeConstancias | undefined;
 };
 
+/** Un chip por filtro puesto, en el orden del formulario. */
+function chipsDeFiltros({ estado, tipo, desde, hasta }: FiltrosDeListado) {
+  const chips: { campo: CampoDeFiltro; etiqueta: string }[] = [];
+  if (estado)
+    chips.push({
+      campo: "estado",
+      etiqueta: `Estado: ${ETIQUETA_DE_ESTADO_DE_CONSTANCIA[estado]}`,
+    });
+  if (tipo)
+    chips.push({
+      campo: "tipo",
+      etiqueta: `Tipo: ${ETIQUETA_CORTA_DE_TIPO_DE_DOCUMENTO[tipo]}`,
+    });
+  if (desde)
+    chips.push({ campo: "desde", etiqueta: `Desde ${fechaCivilCorta(desde)}` });
+  if (hasta)
+    chips.push({ campo: "hasta", etiqueta: `Hasta ${fechaCivilCorta(hasta)}` });
+  return chips;
+}
+
 /**
  * La linea de resultado de S2: cuantas constancias, con que busqueda, con
- * que orden, y un chip por cada filtro puesto -la busqueda y el estado, cada
- * uno se quita solo a si mismo y conserva el otro-.
+ * que orden, y un chip por cada filtro puesto -cada uno se quita solo a si
+ * mismo y conserva los demas-.
  *
  * El numero es el de la pagina, no el del municipio: `listarConstancias` y
  * `buscarConstancias` piden `limite + 1` filas y no hacen un `COUNT(*)`,
@@ -27,6 +53,8 @@ type Props = {
  * (`PieDeConstancias`). Mismo criterio que `padron/ui/ResumenDeListado`.
  */
 export function ResumenDeConstancias({ total, filtros, q, orden }: Props) {
+  const chips = chipsDeFiltros(filtros);
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-[15px] text-caliza-tinta">
@@ -37,7 +65,7 @@ export function ResumenDeConstancias({ total, filtros, q, orden }: Props) {
           {` · ${descripcionDelOrdenDeConstancias(orden)}`}
         </span>
       </p>
-      {q || filtros.estado ? (
+      {q || chips.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {q ? (
             <ChipDeFiltro
@@ -45,12 +73,13 @@ export function ResumenDeConstancias({ total, filtros, q, orden }: Props) {
               hrefQuitar={hrefSinBusqueda({ filtros, orden })}
             />
           ) : null}
-          {filtros.estado ? (
+          {chips.map(({ campo, etiqueta }) => (
             <ChipDeFiltro
-              etiqueta={`Estado: ${ETIQUETA_DE_ESTADO_DE_CONSTANCIA[filtros.estado]}`}
-              hrefQuitar={hrefSinEstado({ q, orden })}
+              key={campo}
+              etiqueta={etiqueta}
+              hrefQuitar={hrefSinFiltro({ filtros, q, orden }, campo)}
             />
-          ) : null}
+          ))}
         </div>
       ) : null}
     </div>

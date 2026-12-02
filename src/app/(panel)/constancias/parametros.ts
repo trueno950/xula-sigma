@@ -4,10 +4,12 @@ import {
   type FiltrosDeListado,
   type OrdenDeConstancias,
   TAMANO_DE_PAGINA,
+  TIPOS_DE_DOCUMENTO,
 } from "@/modules/constancias";
+import { fechaCivilComoDate } from "@/shared/lib/fecha";
 
 /**
- * La lectura de `?estado=&q=&limite=&ordenar=&direccion=&error=`.
+ * La lectura de `?estado=&tipo=&desde=&hasta=&q=&limite=&ordenar=&direccion=&error=`.
  *
  * Vive aparte de `page.tsx` por el mismo motivo que
  * `reportes/parametros.ts`: aca se interpreta la URL, alla se compone la
@@ -34,8 +36,18 @@ export type ParametrosDeConstancias = {
  * `?estado=a&estado=b` (`string[]`) cae por el mismo `.catch()`, sin
  * necesitar un chequeo aparte.
  */
+/** Una fecha civil que existe; `2026-02-30` cae como si no viniera. */
+const fecha = z
+  .string()
+  .refine((valor) => fechaCivilComoDate(valor) !== null)
+  .optional()
+  .catch(undefined);
+
 const esquemaDeParametros = z.object({
   estado: z.enum(ESTADOS_DE_CONSTANCIA).optional().catch(undefined),
+  tipo: z.enum(TIPOS_DE_DOCUMENTO).optional().catch(undefined),
+  desde: fecha,
+  hasta: fecha,
   q: z.string().trim().min(1).optional().catch(undefined),
   limite: z.coerce
     .number()
@@ -55,8 +67,17 @@ export const leerParametros = (
   // Cada campo ya cae solo con `.catch()`: este parse no falla.
   const datos = esquemaDeParametros.parse(searchParams);
 
+  // Un rango escrito al reves pide lo mismo que al derecho: invertirlo es
+  // mejor que devolver una lista vacia que no explica por que.
+  const [desde, hasta] =
+    datos.desde && datos.hasta && datos.desde > datos.hasta
+      ? [datos.hasta, datos.desde]
+      : [datos.desde, datos.hasta];
   const filtros: FiltrosDeListado = {
     ...(datos.estado ? { estado: datos.estado } : {}),
+    ...(datos.tipo ? { tipo: datos.tipo } : {}),
+    ...(desde ? { desde } : {}),
+    ...(hasta ? { hasta } : {}),
   };
   const orden = datos.ordenar
     ? { campo: datos.ordenar, direccion: datos.direccion || "asc" }

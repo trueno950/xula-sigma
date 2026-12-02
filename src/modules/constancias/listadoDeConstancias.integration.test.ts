@@ -4,6 +4,7 @@ import {
   type GentePorMunicipio,
   sembrarGente,
 } from "@/shared/auth/genteDePrueba";
+import { hoyEnMerida } from "@/shared/lib/fecha";
 import { limpiar, owner, sembrar } from "@/shared/tenancy/municipiosDePrueba";
 import { cerrarConexion } from "@/shared/tenancy/withTenant";
 import { crearBuscarConstancias } from "./application/buscarConstancias";
@@ -129,5 +130,38 @@ describe("listarConstancias con filtro de estado contra Postgres real", () => {
     expect(vigentes.constancias.map((c) => c.id)).not.toContain(idCancelada);
     expect(canceladas.constancias.map((c) => c.id)).toContain(idCancelada);
     expect(canceladas.constancias.map((c) => c.id)).not.toContain(idVigente);
+  });
+});
+
+/** La fecha civil `dias` despues de `fecha`, sin pasar por la hora local. */
+const sumarDias = (fecha: string, dias: number) =>
+  new Date(Date.parse(`${fecha}T12:00:00Z`) + dias * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+
+describe("listarConstancias por tipo y fecha de emision contra Postgres real", () => {
+  it("el tipo acota a su serie y la fecha se compara en hora de Merida", async () => {
+    const admin = actor("ADMIN_MUNICIPAL");
+    const { personaId } = await titularConResidenciaVigente("PorTipo", admin);
+    await configurarFirmaDePrueba(admin);
+    const vecindad = await emitirConstancia(personaId, actor("OPERADOR"));
+    const residencia = await emitirConstancia(personaId, actor("OPERADOR"), {
+      tipo: "RESIDENCIA",
+    });
+    const hoy = hoyEnMerida();
+    const ids = async (filtros: Parameters<typeof listarConstancias>[0]) =>
+      (await listarConstancias(filtros, admin)).constancias.map((c) => c.id);
+
+    expect(await ids({ tipo: "RESIDENCIA" })).toEqual([residencia]);
+    expect(await ids({ desde: hoy, hasta: hoy })).toEqual(
+      expect.arrayContaining([vecindad, residencia]),
+    );
+    expect(await ids({ desde: sumarDias(hoy, 1) })).toEqual([]);
+    expect(await ids({ hasta: sumarDias(hoy, -1) })).toEqual([]);
+
+    const encontradas = await buscarConstancias("PorTipo", admin, {
+      filtros: { tipo: "VECINDAD", hasta: hoy },
+    });
+    expect(encontradas.constancias.map((c) => c.id)).toEqual([vecindad]);
   });
 });

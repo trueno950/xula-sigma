@@ -2,6 +2,7 @@ import {
   and,
   asc,
   desc,
+  eq,
   ilike,
   isNotNull,
   isNull,
@@ -27,17 +28,26 @@ import { constancias } from "./esquema";
  */
 
 /**
- * `estado` de `FiltrosDeListado` no es una columna: se deriva de
- * `canceladaEn` (`domain/estadoDeConstancia.ts`). VIGENTE es
- * `canceladaEn IS NULL`, CANCELADA lo contrario.
+ * La fecha civil de emision en Merida. `emitida_en` es `timestamptz` en UTC
+ * y una constancia de las 19:00 del 31 ya es dia 1 en UTC; Postgres hace la
+ * conversion con su propia base de zonas horarias.
  */
-const condicionesDeFiltros = (filtros: FiltrosDeListado): SQL[] => {
-  if (filtros.estado === "VIGENTE") return [isNull(constancias.canceladaEn)];
-  if (filtros.estado === "CANCELADA") {
-    return [isNotNull(constancias.canceladaEn)];
-  }
-  return [];
-};
+const diaDeEmision = sql`(${constancias.emitidaEn} AT TIME ZONE 'America/Merida')::date`;
+
+/**
+ * `estado` no es una columna: se deriva de `canceladaEn`
+ * (`domain/estadoDeConstancia.ts`). VIGENTE es `canceladaEn IS NULL`,
+ * CANCELADA lo contrario.
+ */
+const condicionesDeFiltros = (filtros: FiltrosDeListado): SQL[] => [
+  ...(filtros.estado === "VIGENTE" ? [isNull(constancias.canceladaEn)] : []),
+  ...(filtros.estado === "CANCELADA"
+    ? [isNotNull(constancias.canceladaEn)]
+    : []),
+  ...(filtros.tipo ? [eq(constancias.tipo, filtros.tipo)] : []),
+  ...(filtros.desde ? [sql`${diaDeEmision} >= ${filtros.desde}::date`] : []),
+  ...(filtros.hasta ? [sql`${diaDeEmision} <= ${filtros.hasta}::date`] : []),
+];
 
 /**
  * `datos->'titular'->>'nombreCompleto'`: acceso jsonb-a-texto de Postgres,

@@ -14,6 +14,15 @@ describe("descripcionDeFiltrosDeConstancias", () => {
       descripcionDeFiltrosDeConstancias({ estado: "CANCELADA" }, "gomez"),
     ).toBe('Estado "Cancelada", búsqueda "gomez"');
   });
+
+  it("nombra el tipo y el rango de emision", () => {
+    expect(
+      descripcionDeFiltrosDeConstancias(
+        { tipo: "ORIGEN", desde: "2026-01-05", hasta: "2026-02-10" },
+        undefined,
+      ),
+    ).toBe('Tipo "Origen", emitidas desde el 5 ene 2026, hasta el 10 feb 2026');
+  });
 });
 
 describe("descripcionDelOrdenDeConstancias", () => {

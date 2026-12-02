@@ -84,6 +84,19 @@ describe("ResumenDeConstancias, los chips de lo puesto (S2)", () => {
     );
   });
 
+  it("tipo y fechas tienen cada uno su chip", () => {
+    const resumen = html(2, {
+      filtros: { tipo: "ORIGEN", desde: "2026-01-05", hasta: "2026-02-10" },
+    });
+
+    expect(resumen).toContain("Quitar filtro: Tipo: Origen");
+    expect(resumen).toContain("Quitar filtro: Desde 5 ene 2026");
+    expect(resumen).toContain("Quitar filtro: Hasta 10 feb 2026");
+    expect(resumen).toContain(
+      'href="/constancias?desde=2026-01-05&amp;hasta=2026-02-10"',
+    );
+  });
+
   it("sin filtros ni búsqueda no hay chips", () => {
     expect(html(6)).not.toContain("Quitar filtro");
   });

@@ -1,5 +1,7 @@
+import { fechaCivilCorta } from "@/shared/lib/fecha";
 import type { FiltrosDeListado } from "../application/puertos";
 import {
+  ETIQUETA_CORTA_DE_TIPO_DE_DOCUMENTO,
   ETIQUETA_DE_ESTADO_DE_CONSTANCIA,
   type OrdenDeConstancias,
 } from "../domain";
@@ -9,11 +11,16 @@ import {
  * mensaje, un listado vacio por `estado` no decia por que.
  */
 export const descripcionDeFiltrosDeConstancias = (
-  { estado }: FiltrosDeListado,
+  { estado, tipo, desde, hasta }: FiltrosDeListado,
   q: string | undefined,
 ): string | undefined => {
   const partes = [
     estado ? `Estado "${ETIQUETA_DE_ESTADO_DE_CONSTANCIA[estado]}"` : null,
+    tipo ? `Tipo "${ETIQUETA_CORTA_DE_TIPO_DE_DOCUMENTO[tipo]}"` : null,
+    desde ? `emitidas desde el ${fechaCivilCorta(desde)}` : null,
+    hasta
+      ? `${desde ? "" : "emitidas "}hasta el ${fechaCivilCorta(hasta)}`
+      : null,
     q ? `búsqueda "${q}"` : null,
   ].filter((parte) => parte !== null);
 
