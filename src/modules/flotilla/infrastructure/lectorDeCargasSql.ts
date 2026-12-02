@@ -20,6 +20,7 @@ export const lectorDeCargasSql: LectorDeCargas = {
           cargadaEn: cargasDeCombustible.cargadaEn,
           diaDeCarga,
           fotos: fotosDeLaFila("carga_id", cargasDeCombustible.id),
+          capturadoPorChofer: sql<boolean>`${cargasDeCombustible.registradoPorChoferId} IS NOT NULL`,
         })
         .from(cargasDeCombustible)
         .innerJoin(vehiculos, eq(vehiculos.id, cargasDeCombustible.vehiculoId))

@@ -7,6 +7,7 @@ const columnas = {
   nombre: choferes.nombre,
   licenciaVence: choferes.licenciaVence,
   bajaEn: choferes.bajaEn,
+  tienePin: sql<boolean>`${choferes.pinHash} IS NOT NULL`,
 };
 
 export const repositorioDeChoferesSql: RepositorioDeChoferes = {
@@ -32,6 +33,15 @@ export const repositorioDeChoferesSql: RepositorioDeChoferes = {
     const filas = await tx
       .update(choferes)
       .set(datos)
+      .where(and(eq(choferes.id, id), isNull(choferes.bajaEn)))
+      .returning({ id: choferes.id });
+    return filas.length > 0;
+  },
+
+  async asignarPin(tx, id, digest) {
+    const filas = await tx
+      .update(choferes)
+      .set({ pinHash: digest, pinAsignadoEn: new Date() })
       .where(and(eq(choferes.id, id), isNull(choferes.bajaEn)))
       .returning({ id: choferes.id });
     return filas.length > 0;

@@ -9,7 +9,7 @@ import {
 } from "@/shared/ui";
 import type { ViajeLeido } from "../application";
 import { ETIQUETA_DE_MOTIVO_DE_VIAJE, kmRecorridos } from "../domain";
-import { EnlacesDeFotos } from "./EnlacesDeFotos";
+import { EvidenciaDeCaptura } from "./EnlacesDeFotos";
 import { kilometros } from "./formatos";
 
 const COLUMNAS = [
@@ -18,7 +18,7 @@ const COLUMNAS = [
   { clave: "chofer", etiqueta: "Chofer", ancho: "minmax(0,1.1fr)" },
   { clave: "destino", etiqueta: "Destino y motivo", ancho: "minmax(0,1.5fr)" },
   { clave: "km", etiqueta: "Km recorridos", ancho: "minmax(7rem,0.8fr)" },
-  { clave: "fotos", etiqueta: "Fotos", ancho: "minmax(7rem,0.8fr)" },
+  { clave: "fotos", etiqueta: "Evidencia", ancho: "minmax(8rem,0.9fr)" },
 ] as const;
 
 /** Cada viaje con sus km; uno sin regreso lo dice con texto, no con un cero. */
@@ -48,7 +48,10 @@ export function HistorialDeViajes({
             ) : (
               <CeldaDeDato>{kilometros(km)}</CeldaDeDato>
             )}
-            <EnlacesDeFotos fotos={viaje.fotos} />
+            <EvidenciaDeCaptura
+              fotos={viaje.fotos}
+              capturadoPorChofer={viaje.capturadoPorChofer}
+            />
           </FilaDeTabla>
         );
       })}

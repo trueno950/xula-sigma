@@ -1,4 +1,10 @@
 export {
+  FotoFaltanteError,
+  nombresCortos,
+  PinIncorrectoError,
+  SinViajeAbiertoError,
+} from "./capturaDeChofer";
+export {
   MOTIVOS_DE_VIAJE,
   type MotivoDeViaje,
   TIPOS_DE_VEHICULO,
@@ -56,3 +62,9 @@ export {
   validarRegreso,
   validarSalida,
 } from "./odometro";
+export {
+  LARGO_DE_PIN,
+  type MotivoDePinInvalido,
+  PinInvalidoError,
+  validarPin,
+} from "./pin";

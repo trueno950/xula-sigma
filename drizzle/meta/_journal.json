@@ -232,6 +232,27 @@
       "when": 1796232036806,
       "tag": "0032_fotos_de_flotilla",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796235341811,
+      "tag": "0033_pin_de_chofer",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796236824061,
+      "tag": "0034_captura_de_chofer",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796239550054,
+      "tag": "0035_regreso_por_chofer",
+      "breakpoints": true
     }
   ]
 }

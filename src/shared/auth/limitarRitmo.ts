@@ -109,3 +109,51 @@ export const limitarRitmoDeAcceso = (
       : [{ tipo: "correo" as const, valor: datos.correo }]),
     { tipo: "ip" as const, valor: datos.ip },
   ]);
+
+/**
+ * La forma para un secreto corto, como el PIN del chofer: cuenta **solo los
+ * fallos**. Con `limitarRitmo` cada captura gastaria la ventana, y un chofer
+ * que sale, carga y regresa en la misma media hora se quedaria afuera.
+ *
+ * Si alguna ventana esta llena lanza `RitmoExcedidoError` sin llamar a
+ * `intento`: el PIN ni se verifica. Contar, verificar y anotar el fallo van
+ * en **una** transaccion que toma primero un `pg_advisory_xact_lock` por
+ * clave: sin el, ocho envios en paralelo leian la ventana vacia y los ocho
+ * verificaban su PIN (lo encontro la revision). Las claves se bloquean en
+ * orden para que dos envios con las mismas no se esperen en cruz. `intento`
+ * recibe la transaccion para no pedir una segunda conexion con el lock
+ * tomado; si lanza, no se anota nada.
+ */
+export async function limitarFallos(
+  ayuntamientoId: AyuntamientoId,
+  ventanas: readonly Ventana[],
+  intento: (tx: TransaccionTenant) => Promise<boolean>,
+): Promise<boolean> {
+  const claves = ventanas.map((v) => ({
+    tipo: v.tipo,
+    clave: claveDe(v.valor),
+  }));
+  const candados = claves.map((v) => `${v.tipo}:${v.clave}`).sort();
+
+  const resultado = await withTenant(ayuntamientoId, async (tx) => {
+    for (const candado of candados) {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${candado}))`);
+    }
+    const conteos = await Promise.all(
+      claves.map((v) => intentosEnLaVentana(tx, v.clave, v.tipo)),
+    );
+    const lleno = claves.find((v, i) =>
+      superaElLimite(v.tipo, conteos[i] as number),
+    );
+    if (lleno) return lleno.tipo;
+    if (await intento(tx)) return true;
+    await tx
+      .insert(intentosAcceso)
+      .values(
+        claves.map((v) => ({ ayuntamientoId, clave: v.clave, tipo: v.tipo })),
+      );
+    return false;
+  });
+  if (typeof resultado === "string") throw new RitmoExcedidoError(resultado);
+  return resultado;
+}

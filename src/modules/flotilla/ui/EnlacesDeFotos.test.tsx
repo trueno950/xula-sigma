@@ -22,3 +22,20 @@ describe("EnlacesDeFotos", () => {
     );
   });
 });
+
+describe("EvidenciaDeCaptura", () => {
+  it("marca lo que capturo el chofer desde el QR", async () => {
+    const { EvidenciaDeCaptura } = await import("./EnlacesDeFotos");
+
+    expect(
+      renderToStaticMarkup(
+        <EvidenciaDeCaptura fotos={[]} capturadoPorChofer={true} />,
+      ),
+    ).toContain("Capturado por el chofer");
+    expect(
+      renderToStaticMarkup(
+        <EvidenciaDeCaptura fotos={[]} capturadoPorChofer={false} />,
+      ),
+    ).not.toContain("Capturado por el chofer");
+  });
+});

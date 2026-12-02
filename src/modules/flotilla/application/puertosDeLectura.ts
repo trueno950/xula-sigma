@@ -18,6 +18,8 @@ export type ViajeLeido = {
   kmLlegada: number | null;
   /** La de salida y la de regreso, las que haya. */
   fotos: readonly FotoDeCaptura[];
+  /** La salida la capturo el chofer desde el QR, no el palacio. */
+  capturadoPorChofer: boolean;
 };
 
 export const ESTADOS_DE_VIAJE = ["abiertos", "cerrados"] as const;

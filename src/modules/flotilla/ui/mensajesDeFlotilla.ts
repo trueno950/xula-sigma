@@ -1,14 +1,19 @@
+import { RitmoExcedidoError } from "@/shared/auth/ritmo";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
 import { datosSegurosDeError } from "@/shared/lib/registroDeError";
 import {
   ChoferDeBajaError,
   FolioDeCargaDuplicadoError,
+  FotoFaltanteError,
   FotoInvalidaError,
   FotoNoGuardadaError,
   KmDeCargaMenorError,
   KmDeLlegadaMenorError,
   KmDeSalidaMenorError,
   NumeroEconomicoDuplicadoError,
+  PinIncorrectoError,
+  PinInvalidoError,
+  SinViajeAbiertoError,
   VehiculoDeBajaError,
   ViajeAbiertoError,
   ViajeCerradoError,
@@ -44,6 +49,18 @@ const ERRORES = {
     "No se pudo guardar la foto y no se registró nada. Intente de nuevo.",
   "anular-sin-confirmar":
     "Para anular la carga, marque la casilla de confirmación.",
+  "pin-invalido": "El PIN tiene que ser de 4 números.",
+  "pin-facil":
+    "Ese PIN es muy fácil de adivinar. Evite números iguales o seguidos, como 1111 o 1234.",
+  "sin-chofer": "Toque su nombre antes de guardar.",
+  "pin-incorrecto": "El PIN no coincide. Revíselo e intente de nuevo.",
+  "demasiados-intentos":
+    "Demasiados intentos con un PIN equivocado. Espere 15 minutos o pida ayuda en el palacio.",
+  "falta-foto":
+    "Falta la foto del tablero. Tómela para que se lea el kilometraje.",
+  "falta-foto-ticket": "Falta la foto del ticket o vale de la carga.",
+  "sin-viaje-abierto":
+    "Esta unidad no tiene una salida registrada sin regreso.",
   generico: "No se pudo guardar. Intente de nuevo.",
 } as const;
 
@@ -54,6 +71,7 @@ const CONFIRMACIONES = {
   "vehiculo-corregido": "Datos del vehículo corregidos.",
   "chofer-corregido": "Datos del chofer corregidos.",
   "chofer-dado-de-baja": "Chofer dado de baja.",
+  "pin-asignado": "PIN asignado. Dígaselo al chofer en persona.",
   "salida-registrada": "Salida registrada.",
   "regreso-registrado": "Regreso registrado.",
   "carga-registrada": "Carga de combustible registrada.",
@@ -80,6 +98,8 @@ const CODIGO_POR_ERROR: readonly [
   [KmDeCargaMenorError, "km-de-carga-menor"],
   [FolioDeCargaDuplicadoError, "folio-duplicado"],
   [FotoNoGuardadaError, "foto-no-guardada"],
+  [PinIncorrectoError, "pin-incorrecto"],
+  [SinViajeAbiertoError, "sin-viaje-abierto"],
 ];
 
 export function codigoDeError(error: unknown): CodigoDeError {
@@ -87,6 +107,15 @@ export function codigoDeError(error: unknown): CodigoDeError {
     return error.motivo === "DEMASIADO_GRANDE"
       ? "foto-muy-pesada"
       : "foto-no-es-imagen";
+  }
+  if (error instanceof FotoFaltanteError) {
+    return error.momento === "TICKET_DE_CARGA"
+      ? "falta-foto-ticket"
+      : "falta-foto";
+  }
+  if (error instanceof RitmoExcedidoError) return "demasiados-intentos";
+  if (error instanceof PinInvalidoError) {
+    return error.motivo === "TRIVIAL" ? "pin-facil" : "pin-invalido";
   }
   const conocido = CODIGO_POR_ERROR.find(([clase]) => error instanceof clase);
   if (conocido) return conocido[1];

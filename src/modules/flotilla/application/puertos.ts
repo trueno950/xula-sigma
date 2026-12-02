@@ -31,6 +31,9 @@ export type VehiculoGuardado = DatosDeVehiculo & {
   enViaje: boolean;
 };
 
+/** Quien captura: un usuario del panel o un chofer desde el QR de la unidad. */
+export type Capturista = { usuarioId: string } | { choferId: ChoferId };
+
 export type DatosDeChofer = {
   nombre: string;
   /** Fecha civil `YYYY-MM-DD`, o `null` si no se capturo. */
@@ -40,6 +43,8 @@ export type DatosDeChofer = {
 export type ChoferGuardado = DatosDeChofer & {
   id: ChoferId;
   bajaEn: Date | null;
+  /** Si puede capturar desde el celular. El hash nunca sale del repositorio. */
+  tienePin: boolean;
 };
 
 /** Lo que pasa al pedir la baja de un vehiculo activo. */
@@ -77,9 +82,18 @@ export type RepositorioDeChoferes = {
     id: ChoferId,
     datos: DatosDeChofer,
   ): Promise<boolean>;
+  /** `false` si no esta activo en el municipio. */
+  asignarPin(
+    tx: TransaccionTenant,
+    id: ChoferId,
+    digest: string,
+  ): Promise<boolean>;
   porId(tx: TransaccionTenant, id: ChoferId): Promise<ChoferGuardado | null>;
   listar(tx: TransaccionTenant): Promise<readonly ChoferGuardado[]>;
 };
+
+/** Hashea un PIN ya validado. Lo implementa `shared/auth`. */
+export type HasheoDePin = (pin: string) => Promise<string>;
 
 /** Lo que la salida necesita saber de la unidad, leido con la fila bloqueada. */
 export type UnidadParaSalida = {
@@ -113,7 +127,7 @@ export type RepositorioDeViajes = {
     tx: TransaccionTenant,
     datos: DatosDeSalida & {
       ayuntamientoId: AyuntamientoId;
-      registradoPorUsuarioId: string;
+      registradoPor: Capturista;
     },
   ): Promise<ViajeId>;
   /** Bloquea la fila del viaje: dos regresos a la vez no lo cierran dos veces. */
@@ -121,5 +135,9 @@ export type RepositorioDeViajes = {
     tx: TransaccionTenant,
     id: ViajeId,
   ): Promise<ViajeParaRegreso | null>;
-  cerrar(tx: TransaccionTenant, id: ViajeId, kmLlegada: number): Promise<void>;
+  cerrar(
+    tx: TransaccionTenant,
+    id: ViajeId,
+    regreso: { kmLlegada: number; registradoPor: Capturista },
+  ): Promise<void>;
 };

@@ -31,3 +31,23 @@ export function EnlacesDeFotos({ fotos }: { fotos: readonly FotoDeCaptura[] }) {
     </span>
   );
 }
+
+/** Las fotos y, si la capturo el chofer desde el QR, la marca (S5). */
+export function EvidenciaDeCaptura({
+  fotos,
+  capturadoPorChofer,
+}: {
+  fotos: readonly FotoDeCaptura[];
+  capturadoPorChofer: boolean;
+}) {
+  return (
+    <span className="flex flex-col gap-1">
+      <EnlacesDeFotos fotos={fotos} />
+      {capturadoPorChofer ? (
+        <span className="text-[13px] text-caliza-apagada">
+          Capturado por el chofer
+        </span>
+      ) : null}
+    </span>
+  );
+}

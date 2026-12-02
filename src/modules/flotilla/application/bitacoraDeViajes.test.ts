@@ -75,7 +75,7 @@ describe("salida de un viaje", () => {
       {
         ...salida,
         ayuntamientoId: OPERADOR.ayuntamientoId,
-        registradoPorUsuarioId: "usuario-1",
+        registradoPor: { usuarioId: "usuario-1" },
       },
     );
     expect(registrarMock).toHaveBeenCalledWith(
@@ -150,7 +150,10 @@ describe("regreso de un viaje", () => {
   it("cierra el viaje con el km de llegada y deja traza", async () => {
     await viajes.regreso({ viajeId: VIAJE, kmLlegada: 12_560 }, OPERADOR);
 
-    expect(repositorio.cerrar).toHaveBeenCalledWith({}, VIAJE, 12_560);
+    expect(repositorio.cerrar).toHaveBeenCalledWith({}, VIAJE, {
+      kmLlegada: 12_560,
+      registradoPor: { usuarioId: "usuario-1" },
+    });
     expect(registrarMock).toHaveBeenCalledWith(
       {},
       expect.objectContaining({

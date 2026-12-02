@@ -27,7 +27,11 @@ Playwright. Scope de commits: `operacion`.
   chofer un PIN de 4 dígitos (se guarda con hash, nunca en claro) y puede
   cambiarlo. Cada unidad tiene un QR imprimible desde su ficha que abre
   `/chofer/<unidad>`. La pantalla no pide cuenta: el chofer elige su nombre y
-  escribe su PIN en cada captura. Tras 5 PIN equivocados del mismo chofer en
+  escribe su PIN en cada captura. A «¿cómo dice el chofer quién es antes de
+  poner su PIN?»: «Toca su nombre (Recomendado)», que decía: «Lista de
+  choferes activos como «Jorge C.» (nombre e inicial), toca el suyo y pone
+  su PIN.» Un PIN de dígitos iguales o en serie (1111, 1234) se rechaza
+  (supuesto). Tras 5 PIN equivocados del mismo chofer en
   15 minutos se rechaza todo intento de ese chofer hasta que pase la ventana.
 - **S5** — Captura del chofer: una sola pantalla con «Salgo» (motivo,
   destino, km y foto del odómetro), «Regresé» (km y foto del odómetro) y
@@ -46,8 +50,8 @@ Playwright. Scope de commits: `operacion`.
 |---|---|---|---|---|
 | T1 | S3 | inline | hecho | ver L3 |
 | T2 | S2, S3, S6 | inline | hecho | ver L4 |
-| T3 | S4, S6 | inline | pendiente | |
-| T4 | S5, S6 | inline | pendiente | |
+| T3 | S4, S6 | inline | hecho | ef45b7f |
+| T4 | S5, S6 | inline | hecho | 2fed3c6, d9b5240 |
 
 - T1: `shared/almacen` con la conexión a R2 que comparte el escudo y un
   almacén de archivos privados (guardar y leer por clave, con tipo de
@@ -99,3 +103,33 @@ PR 2 = T3 y T4.
   reducción (`medidaReducida`) se escribió con su test en el mismo paso, sin
   RED aparte. `pnpm test` 5015 en verde; `pnpm check` limpio; E2E de fotos,
   combustible y flotilla 8/8.
+- **L5** (2026-12-02) — El usuario eligió «Toca su nombre (Recomendado)».
+  T3 en `feat/acceso-de-chofer`: migración `0033_pin_de_chofer`
+  (`choferes.pin_hash` con CHECK de prefijo argon2id, `pin_asignado_en`, y
+  el tipo `chofer` en el CHECK de `intentos_acceso` con límite 5 por
+  ventana), `hashDePin` en `shared/auth`, `validarPin` en el dominio,
+  `asignarPin` solo para `ADMIN_MUNICIPAL` con traza `ASIGNACION_DE_PIN`,
+  formulario en la corrección del chofer, «Con PIN»/«Sin PIN» en el
+  listado, y la hoja imprimible `/flotilla/vehiculos/[id]/qr` (el layout
+  del panel esconde la navegación al imprimir). RED observado en el
+  dominio, el hash, la asignación contra Postgres y la acción; el trazo del
+  QR y la hoja se escribieron con su test en el mismo paso. `pnpm test` 5046
+  en verde, `pnpm check` limpio, E2E de PIN y flotilla 6/6.
+- **L6** — T4: migración `0034_captura_de_chofer` (`viajes` y
+  `cargas_de_combustible` admiten `registrado_por_chofer_id` con FK compuesta
+  al chofer del municipio y CHECK `*_un_autor`: exactamente un autor; el
+  usuario deja de ser obligatorio). `escribirComo` separa la autoría del
+  permiso: el palacio firma con su usuario y el chofer sin actor, con
+  acciones `*_POR_CHOFER`. `capturaDeChofer` exige fotos, después el PIN
+  (`limitarFallos` cuenta solo los fallos; con `limitarRitmo` cada captura
+  gastaba la ventana) y reutiliza `salidaComo`, `regresoComo` y
+  `registrarComo`. Pantalla pública `/chofer/[vehiculoId]` sin sesión, con
+  nombres cortos (`nombresCortos`) de los choferes con PIN; los listados
+  marcan «Capturado por el chofer». RED observado en aislamiento,
+  `limitarFallos`, dominio, caso de uso, acciones y pantalla.
+- **L7** — Revisión de f39f11c (corrección): `limitarFallos` contaba, verificaba
+  y anotaba en transacciones separadas y ocho envíos en paralelo verificaban
+  ocho PIN; ahora todo va en una transacción con `pg_advisory_xact_lock` por
+  clave (RED observado: 8 verificaciones contra 5). El regreso del chofer no
+  guardaba quién lo capturó: migración `0035_regreso_por_chofer`
+  (`viajes.regreso_por_chofer_id` con FK compuesta).

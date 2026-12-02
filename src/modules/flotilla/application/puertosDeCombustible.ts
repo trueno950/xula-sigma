@@ -1,6 +1,7 @@
 import type { AyuntamientoId } from "@/shared/tenancy/ayuntamientoId";
 import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
 import type { CargaId, RendimientoDeCarga, VehiculoId } from "../domain";
+import type { Capturista } from "./puertos";
 import type { FotoDeCaptura } from "./puertosDeFotos";
 
 export type DatosDeCarga = {
@@ -24,7 +25,7 @@ export type RepositorioDeCargas = {
     tx: TransaccionTenant,
     datos: DatosDeCarga & {
       ayuntamientoId: AyuntamientoId;
-      registradoPorUsuarioId: string;
+      registradoPor: Capturista;
     },
   ): Promise<CargaId>;
   /**
@@ -47,6 +48,8 @@ export type CargaGuardada = DatosDeCarga & {
   diaDeCarga: string;
   /** La del odometro y la del ticket, las que haya. */
   fotos: readonly FotoDeCaptura[];
+  /** La capturo el chofer desde el QR, no el palacio. */
+  capturadoPorChofer: boolean;
 };
 
 export type CargaListada = CargaGuardada & RendimientoDeCarga;

@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextoActual } from "@/shared/auth/contexto";
 import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
-import { type ChoferId, type VehiculoId, ViajeAbiertoError } from "../domain";
+import {
+  type ChoferId,
+  PinInvalidoError,
+  type VehiculoId,
+  ViajeAbiertoError,
+} from "../domain";
 import type { RepositorioDeChoferes, RepositorioDeVehiculos } from "./puertos";
 
 const withTenantMock = vi.hoisted(() => vi.fn());
@@ -42,11 +47,13 @@ const choferes = {
   crear: vi.fn(),
   darDeBaja: vi.fn(),
   corregir: vi.fn(),
+  asignarPin: vi.fn(),
   porId: vi.fn(),
   listar: vi.fn(),
 } satisfies RepositorioDeChoferes;
 const gestion = crearGestionDeVehiculos(vehiculos);
-const gestionDeChoferes = crearGestionDeChoferes(choferes);
+const hashDePin = vi.fn(async (pin: string) => `hash-de-${pin}`);
+const gestionDeChoferes = crearGestionDeChoferes(choferes, hashDePin);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -159,5 +166,32 @@ describe("choferes", () => {
     await expect(gestionDeChoferes.darDeBaja(CHOFER, ADMIN)).rejects.toThrow(
       NoEncontradoError,
     );
+  });
+});
+
+describe("PIN del chofer", () => {
+  it("guarda el hash del PIN limpio, nunca el PIN", async () => {
+    choferes.asignarPin.mockResolvedValue(true);
+
+    await gestionDeChoferes.asignarPin(CHOFER, " 4815 ", ADMIN);
+
+    expect(hashDePin).toHaveBeenCalledWith("4815");
+    expect(choferes.asignarPin).toHaveBeenCalledWith(
+      {},
+      CHOFER,
+      "hash-de-4815",
+    );
+  });
+
+  it("sin permiso o con un PIN facil no hashea ni abre transaccion", async () => {
+    await expect(
+      gestionDeChoferes.asignarPin(CHOFER, "4815", contextoCon("OPERADOR")),
+    ).rejects.toThrow(NoAutorizadoError);
+    await expect(
+      gestionDeChoferes.asignarPin(CHOFER, "1111", ADMIN),
+    ).rejects.toThrow(PinInvalidoError);
+
+    expect(hashDePin).not.toHaveBeenCalled();
+    expect(withTenantMock).not.toHaveBeenCalled();
   });
 });

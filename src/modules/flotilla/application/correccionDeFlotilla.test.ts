@@ -34,11 +34,13 @@ const choferes = {
   crear: vi.fn(),
   darDeBaja: vi.fn(),
   corregir: vi.fn(),
+  asignarPin: vi.fn(),
   porId: vi.fn(),
   listar: vi.fn(),
 } satisfies RepositorioDeChoferes;
 const gestion = crearGestionDeVehiculos(vehiculos);
-const gestionDeChoferes = crearGestionDeChoferes(choferes);
+const hashDePin = vi.fn(async (pin: string) => `hash-de-${pin}`);
+const gestionDeChoferes = crearGestionDeChoferes(choferes, hashDePin);
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -100,12 +100,12 @@ export default async function LayoutDePanel({
 
   return (
     <div
-      className="min-h-dvh bg-caliza-fondo transition-[grid-template-columns] duration-200 ease-salida motion-reduce:transition-none lg:grid lg:grid-cols-[264px_1fr] lg:has-[>aside[data-lateral=plegado]]:grid-cols-[72px_1fr]"
+      className="min-h-dvh bg-caliza-fondo transition-[grid-template-columns] duration-200 ease-salida motion-reduce:transition-none lg:grid lg:grid-cols-[264px_1fr] lg:has-[>aside[data-lateral=plegado]]:grid-cols-[72px_1fr] print:block print:bg-transparent"
       style={variablesDeMarca(marca)}
     >
       <aside
         data-lateral={plegado ? "plegado" : "abierto"}
-        className="group/lateral sticky top-0 hidden h-dvh flex-col overflow-x-hidden overflow-y-auto border-r border-caliza-divisor bg-caliza-lienzo lg:flex"
+        className="group/lateral sticky top-0 hidden h-dvh flex-col overflow-x-hidden overflow-y-auto border-r border-caliza-divisor bg-caliza-lienzo lg:flex print:hidden"
       >
         <BloqueDeMunicipio nombre={ayuntamiento.nombre} escudo={marca.escudo} />
         <div className="flex-1">
@@ -122,13 +122,13 @@ export default async function LayoutDePanel({
           municipio. Un segundo `nav` competiria con la barra inferior, y
           sin landmark su contenido queda fuera de todo (`region`, axe).
         */}
-        <header className="border-b border-caliza-divisor lg:hidden">
+        <header className="border-b border-caliza-divisor lg:hidden print:hidden">
           <BloqueDeMunicipio
             nombre={ayuntamiento.nombre}
             escudo={marca.escudo}
           />
         </header>
-        <div className="pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <div className="pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0 print:pb-0">
           {children}
         </div>
       </div>

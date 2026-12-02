@@ -26,7 +26,7 @@ import type { TipoIntento } from "./intentosAcceso";
 export const VENTANA_MINUTOS = 15;
 
 /**
- * Tres ventanas separadas y con numeros distintos.
+ * Ventanas separadas y con numeros distintos.
  *
  * 5 por correo frena la prueba de contrasenias sin dejar afuera a quien se
  * equivoca dos veces. 20 por IP tolera que el palacio entero salga por una
@@ -37,8 +37,12 @@ export const VENTANA_MINUTOS = 15;
  * esa ventana no obtuvo ningun dato personal -sin codigo correcto la
  * respuesta nunca trae titular ni direccion-. Protege contra raspado, no
  * contra fuga.
+ *
+ * 5 por chofer (S5 de `captura-de-chofer`) es el mismo numero que por correo
+ * y por la misma razon: el PIN son cuatro digitos, y lo que lo sostiene es
+ * que cada chofer solo admite cinco intentos por ventana.
  */
-export const LIMITES = { correo: 5, ip: 20, folio: 30 } as const;
+export const LIMITES = { correo: 5, ip: 20, folio: 30, chofer: 5 } as const;
 
 const pimienta = process.env.PIMIENTA_INTENTOS;
 
