@@ -4,10 +4,14 @@ import { NoEncontradoError } from "@/shared/lib/errores";
 import { withTenant } from "@/shared/tenancy/withTenant";
 import { type VehiculoId, ViajeAbiertoError } from "../domain";
 import { escribir } from "./escritura";
-import type { DatosDeVehiculo, RepositorioDeVehiculos } from "./puertos";
+import type {
+  CorreccionDeVehiculo,
+  DatosDeVehiculo,
+  RepositorioDeVehiculos,
+} from "./puertos";
 
 /**
- * Alta y baja de las unidades. El listado no lleva guarda de rol: leer que
+ * Alta, correccion y baja de las unidades. El listado no lleva guarda de rol: leer que
  * vehiculos tiene el municipio no es administrarlos, mismo criterio que
  * `listarCalles` de `territorio`.
  */
@@ -34,6 +38,23 @@ export function crearGestionDeVehiculos(repositorio: RepositorioDeVehiculos) {
           const resultado = await repositorio.darDeBaja(tx, id);
           if (resultado === "en-viaje") throw new ViajeAbiertoError();
           if (resultado === "no-encontrado") throw new NoEncontradoError();
+          return id;
+        },
+      }),
+
+    corregir: (
+      id: VehiculoId,
+      datos: CorreccionDeVehiculo,
+      contexto: ContextoActual,
+    ) =>
+      escribir(contexto, {
+        permiso: puedeAdministrarFlotilla,
+        accion: "CORRECCION_DE_VEHICULO",
+        entidad: "vehiculos",
+        trabajo: async (tx) => {
+          if (!(await repositorio.corregir(tx, id, datos))) {
+            throw new NoEncontradoError();
+          }
           return id;
         },
       }),

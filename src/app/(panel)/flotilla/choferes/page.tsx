@@ -63,7 +63,7 @@ export default async function PaginaDeChoferes({ searchParams }: Props) {
           Todavía no hay choferes registrados.
         </p>
       ) : (
-        <ListadoDeChoferes choferes={choferes} />
+        <ListadoDeChoferes choferes={choferes} puedeCorregir={administra} />
       )}
       {administra ? (
         <BajaDeRegistro

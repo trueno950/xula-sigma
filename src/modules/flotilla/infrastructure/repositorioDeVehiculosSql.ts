@@ -46,6 +46,22 @@ export const repositorioDeVehiculosSql: RepositorioDeVehiculos = {
     return "dado-de-baja";
   },
 
+  async corregir(tx, id, datos) {
+    try {
+      const filas = await tx
+        .update(vehiculos)
+        .set(datos)
+        .where(and(eq(vehiculos.id, id), isNull(vehiculos.bajaEn)))
+        .returning({ id: vehiculos.id });
+      return filas.length > 0;
+    } catch (error) {
+      if (violaRestriccionUnica(error, "vehiculos_numero_activo_idx")) {
+        throw new NumeroEconomicoDuplicadoError();
+      }
+      throw error;
+    }
+  },
+
   listar(tx) {
     return tx
       .select(columnasDeVehiculo)

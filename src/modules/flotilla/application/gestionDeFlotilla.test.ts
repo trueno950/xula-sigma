@@ -35,11 +35,14 @@ const datosDeVehiculo = {
 const vehiculos = {
   crear: vi.fn(),
   darDeBaja: vi.fn(),
+  corregir: vi.fn(),
   listar: vi.fn(),
 } satisfies RepositorioDeVehiculos;
 const choferes = {
   crear: vi.fn(),
   darDeBaja: vi.fn(),
+  corregir: vi.fn(),
+  porId: vi.fn(),
   listar: vi.fn(),
 } satisfies RepositorioDeChoferes;
 const gestion = crearGestionDeVehiculos(vehiculos);

@@ -112,6 +112,39 @@ test("la ficha suma lo recorrido en el mes", async ({ page }) => {
   ).toContainText("Comisaría Kini");
 });
 
+test("corregir la unidad desde su ficha y al chofer desde el listado", async ({
+  page,
+}) => {
+  await accederAMotul(page);
+
+  await page.goto(urlDe("motul", "/flotilla/vehiculos"));
+  await page
+    .getByRole("link", { name: new RegExp(`ficha de ${numero}`) })
+    .click();
+  await page.getByRole("link", { name: "Corregir datos" }).click();
+  await expect(page.getByLabel("Número económico")).toHaveValue(numero);
+  await expect(page.getByLabel("Kilometraje actual")).toHaveCount(0);
+  await page.getByLabel("Marca y modelo").fill("Nissan NP300 2020");
+  await page.getByRole("button", { name: "Guardar corrección" }).click();
+
+  await page.waitForURL(/ok=vehiculo-corregido/);
+  await expect(page.getByText("Datos del vehículo corregidos.")).toBeVisible();
+  await expect(page.getByText("Nissan NP300 2020")).toBeVisible();
+
+  await page.goto(urlDe("motul", "/flotilla/choferes"));
+  await page
+    .getByRole("link", { name: `Corregir los datos de ${chofer}` })
+    .click();
+  await page.getByLabel("Nombre completo").fill(`${chofer} Pech`);
+  await page.getByRole("button", { name: "Guardar corrección" }).click();
+
+  await page.waitForURL(/ok=chofer-corregido/);
+  // La baja de la misma pantalla tambien lo ofrece: se busca su fila.
+  await expect(
+    page.getByRole("link", { name: `Corregir los datos de ${chofer} Pech` }),
+  ).toBeVisible();
+});
+
 test("sin JavaScript, el alta de chofer y su baja con casilla son POST nativos", async ({
   page,
   browser,

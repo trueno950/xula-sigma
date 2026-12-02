@@ -46,6 +46,7 @@ con su kilometraje, como base del control de combustible posterior. Rama
 | T3 | S5, S6, S8 | inline | hecho | ab576a8 |
 | T4 | S7, S8 | inline | hecho | b11548c |
 | T5 | S3, S5, S6, S8 | inline | hecho | 396f532 y ver L7 |
+| T6 | S3, S4, S8 | inline | hecho | rama `feat/flotilla-edicion` |
 
 - T1: módulo `flotilla` con sus cuatro capas, dominio (tipos, motivos, reglas
   del odómetro), migración 0029 con tres tablas y tests de aislamiento.
@@ -56,6 +57,7 @@ con su kilometraje, como base del control de combustible posterior. Rama
 - T4: listado de viajes con filtros, ficha del vehículo, E2E y filas en la
   tabla de formularios nativos de `AGENTS.md`.
 - T5: correcciones de la revisión por tramos (L6).
+- T6: corrección de vehículos y choferes (L8).
 
 Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
 
@@ -119,3 +121,13 @@ Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
   tiene su test. El usuario autorizó revisiones, commits, push, PR y merge
   sin preguntar: «No me vuelvas a pedir autorización autorizo or merge
   commits etc tu dale».
+- **L8** (2026-12-02) — «Continúa con lo pendiente». PR #177 fusionado
+  (`2abde54`). T6 en `feat/flotilla-edicion`: corrección de vehículos (desde
+  la ficha, «Corregir datos») y de choferes (fila del listado), solo
+  `ADMIN_MUNICIPAL`, con traza `CORRECCION_DE_VEHICULO` y
+  `CORRECCION_DE_CHOFER`. El odómetro inicial no se corrige (supuesto de L3).
+  Una unidad o un chofer de baja no se corrigen: 404. El alta y la
+  corrección comparten esquemas (`ui/actions/campos.ts`) y campos
+  (`CamposDeVehiculo`, `CamposDeChofer`). RED observado en los casos de uso.
+  E2E 5/5. La migración 0029 en cada entorno queda para quien despliega: no
+  hay autorización para operar bases remotas.

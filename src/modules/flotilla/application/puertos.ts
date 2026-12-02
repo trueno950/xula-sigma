@@ -16,6 +16,12 @@ export type DatosDeVehiculo = {
   odometroInicial: number;
 };
 
+/**
+ * Lo que se corrige de una unidad. El odometro inicial no: es el punto del
+ * que parte cada viaje, y cambiarlo despues moveria el ultimo km conocido.
+ */
+export type CorreccionDeVehiculo = Omit<DatosDeVehiculo, "odometroInicial">;
+
 export type VehiculoGuardado = DatosDeVehiculo & {
   id: VehiculoId;
   bajaEn: Date | null;
@@ -46,6 +52,15 @@ export type RepositorioDeVehiculos = {
     datos: DatosDeVehiculo & { ayuntamientoId: AyuntamientoId },
   ): Promise<VehiculoId>;
   darDeBaja(tx: TransaccionTenant, id: VehiculoId): Promise<ResultadoDeBaja>;
+  /**
+   * `false` si no esta activo en el municipio. Lanza
+   * `NumeroEconomicoDuplicadoError` si el numero nuevo choca con otro activo.
+   */
+  corregir(
+    tx: TransaccionTenant,
+    id: VehiculoId,
+    datos: CorreccionDeVehiculo,
+  ): Promise<boolean>;
   listar(tx: TransaccionTenant): Promise<readonly VehiculoGuardado[]>;
 };
 
@@ -56,6 +71,13 @@ export type RepositorioDeChoferes = {
   ): Promise<ChoferId>;
   /** `false` si no existe en el municipio o ya estaba de baja. */
   darDeBaja(tx: TransaccionTenant, id: ChoferId): Promise<boolean>;
+  /** `false` si no esta activo en el municipio. */
+  corregir(
+    tx: TransaccionTenant,
+    id: ChoferId,
+    datos: DatosDeChofer,
+  ): Promise<boolean>;
+  porId(tx: TransaccionTenant, id: ChoferId): Promise<ChoferGuardado | null>;
   listar(tx: TransaccionTenant): Promise<readonly ChoferGuardado[]>;
 };
 
