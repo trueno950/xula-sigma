@@ -374,6 +374,10 @@ que devuelva, y devolverlo sería código muerto.
 | `reactivarUsuarioAction` | `usuarios` | Server Component, `<form action={...}>` |
 | `descartarClaveMostradaAction` | `usuarios` | Server Component, `<form action={...}>` |
 | `cambiarContraseniaPropiaAction` | `usuarios` | Server Component, `<form action={...}>` |
+| `altaDeVehiculoAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `darDeBajaVehiculoAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `altaDeChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `darDeBajaChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
 
 Notas que no caben en la tabla, una por fila que las necesita:
 
@@ -750,6 +754,21 @@ Notas que no caben en la tabla, una por fila que las necesita:
   marca de S1 puesta y sin bitácora, y `POST /api/auth/update-user` se
   rechaza con la marca puesta (`autoservicio.ts`). Los dos casos tienen su
   prueba de integración en `src/shared/auth/autoservicio.integration.test.ts`.
+- Las cuatro de `flotilla` (`odd/tasks/flotilla.md`, S3, S4 y S8):
+  `altaDeVehiculoAction`, `darDeBajaVehiculoAction`, `altaDeChoferAction` y
+  `darDeBajaChoferAction`. Mismo motivo que `altaDeLugarAction`: ninguna hoja
+  cliente de por medio, el envio es el POST nativo. La URL lleva un **codigo**
+  del catalogo cerrado de `ui/mensajesDeFlotilla.ts` y la pantalla pone la
+  oracion, mismo criterio que `marca`; `codigoDeError` traduce
+  `NoAutorizadoError`, `NoEncontradoError`, `NumeroEconomicoDuplicadoError`
+  -dos activos con el mismo numero, `vehiculos_numero_activo_idx`- y
+  `ViajeAbiertoError` -la unidad tiene un viaje sin regreso y no se da de
+  baja-, y deja cualquier otra caida en el log con el generico. Las dos bajas
+  **exigen `confirmar=si`**: la casilla `required` de `BajaDeRegistro` es la
+  unica confirmacion sin JavaScript y el borde la vuelve a pedir
+  (`sin-confirmar`). Los campos del alta no llevan `required` ni `min`, por
+  la misma razon que el alta de usuarios: el mensaje lo escribiria el
+  navegador.
 - `cambiarColoresAction`/`restablecerColoresAction` (`marca`, S1-S8 de
   `odd/tasks/marca-colores.md`): mismo motivo que `altaDePersonaAction`, y
   **ninguna hoja cliente de la pantalla envuelve ninguna de las dos**.
