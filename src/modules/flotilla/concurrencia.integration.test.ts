@@ -47,8 +47,10 @@ async function salidaEnCurso(
     soltar = resolver;
   });
   let avisar = () => {};
-  const tomada = new Promise<void>((resolver) => {
+  let fallar: (error: unknown) => void = () => {};
+  const tomada = new Promise<void>((resolver, rechazar) => {
     avisar = resolver;
+    fallar = rechazar;
   });
   const registradoPor = admin().usuario.id;
 
@@ -61,6 +63,9 @@ async function salidaEnCurso(
     avisar();
     await liberada;
   });
+  // Si la siembra falla antes de avisar, el test cae con la causa real en
+  // vez de colgarse hasta el timeout.
+  transaccion.catch(fallar);
   await tomada;
   return { soltar, transaccion };
 }

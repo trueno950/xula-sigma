@@ -45,7 +45,7 @@ con su kilometraje, como base del control de combustible posterior. Rama
 | T2 | S2-S4, S8 | inline | hecho | 593367e |
 | T3 | S5, S6, S8 | inline | hecho | ab576a8 |
 | T4 | S7, S8 | inline | hecho | b11548c |
-| T5 | S3, S5, S6, S8 | inline | hecho | ver L6 |
+| T5 | S3, S5, S6, S8 | inline | hecho | 396f532 y ver L7 |
 
 - T1: módulo `flotilla` con sus cuatro capas, dominio (tipos, motivos, reglas
   del odómetro), migración 0029 con tres tablas y tests de aislamiento.
@@ -111,3 +111,11 @@ Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
   Mérida contra UTC, filtros vacíos). Queda como riesgo aceptado el doble
   envío: un segundo POST del mismo formulario muestra un error aunque el
   primero se guardó; no hay datos corruptos.
+- **L7** — Revisión de T5 (`396f532`) aprobada. Sus hallazgos de tests se
+  corrigieron: la espera fija de 300 ms se cambió por sondear `pg_locks`
+  hasta ver el lock en espera (RED reconfirmado con el repositorio viejo),
+  el helper de concurrencia falla rápido si la siembra cae, `resetAllMocks`
+  evita que un rechazo se filtre entre tests y el alta de chofer rechazada
+  tiene su test. El usuario autorizó revisiones, commits, push, PR y merge
+  sin preguntar: «No me vuelvas a pedir autorización autorizo or merge
+  commits etc tu dale».

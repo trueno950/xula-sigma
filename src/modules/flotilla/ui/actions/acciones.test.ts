@@ -23,6 +23,7 @@ vi.mock("@/shared/auth", () => ({
 vi.mock("../../composicion", () => composicion);
 
 const { altaDeVehiculoAction } = await import("./altaDeVehiculoAction");
+const { altaDeChoferAction } = await import("./altaDeChoferAction");
 const { darDeBajaVehiculoAction } = await import("./darDeBajaVehiculoAction");
 const { registrarSalidaAction } = await import("./registrarSalidaAction");
 const { registrarRegresoAction } = await import("./registrarRegresoAction");
@@ -54,7 +55,8 @@ const salida = {
   kmSalida: "12500",
 };
 
-beforeEach(() => vi.clearAllMocks());
+// `reset` y no `clear`: un `mockRejectedValue` no se filtra al test siguiente.
+beforeEach(() => vi.resetAllMocks());
 
 describe("acciones de flotilla", () => {
   it.each([
@@ -104,6 +106,23 @@ describe("acciones de flotilla", () => {
 
     expect(await destinoDe(altaDeVehiculoAction(formulario(vehiculo)))).toBe(
       "/flotilla/vehiculos/alta?error=numero-duplicado",
+    );
+  });
+
+  it("un chofer rechazado vuelve a su formulario de alta", async () => {
+    composicion.gestionDeChoferes.alta.mockRejectedValue(new Error("caida"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(
+      await destinoDe(
+        altaDeChoferAction(
+          formulario({ nombre: "Jose Can", licenciaVence: "" }),
+        ),
+      ),
+    ).toBe("/flotilla/choferes/alta?error=generico");
+    expect(composicion.gestionDeChoferes.alta).toHaveBeenCalledWith(
+      { nombre: "Jose Can", licenciaVence: null },
+      expect.anything(),
     );
   });
 
