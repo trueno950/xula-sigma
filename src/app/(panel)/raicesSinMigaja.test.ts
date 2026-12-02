@@ -17,6 +17,7 @@ const ARCHIVO_DE_RAIZ: Record<string, string> = {
   "/territorio": "territorio/TerritorioCargado.tsx",
   "/mapa-operativo": "mapa-operativo/page.tsx",
   "/intervenciones": "intervenciones/page.tsx",
+  "/flotilla": "flotilla/page.tsx",
   "/marca": "marca/page.tsx",
   "/usuarios": "usuarios/page.tsx",
   "/exportacion": "exportacion/page.tsx",

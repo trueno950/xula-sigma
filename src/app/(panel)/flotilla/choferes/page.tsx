@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   AvisosDeFlotilla,
   BajaDeRegistro,
@@ -15,6 +16,8 @@ import {
   PantallaDeMensaje,
 } from "@/shared/ui";
 import { avisosDe } from "../avisos";
+
+export const metadata: Metadata = { title: "Choferes" };
 
 type Props = { searchParams: Promise<Record<string, unknown>> };
 

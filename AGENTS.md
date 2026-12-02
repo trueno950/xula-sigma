@@ -378,6 +378,8 @@ que devuelva, y devolverlo sería código muerto.
 | `darDeBajaVehiculoAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `altaDeChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `darDeBajaChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `registrarSalidaAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `registrarRegresoAction` | `flotilla` | Server Component, `<form action={...}>` |
 
 Notas que no caben en la tabla, una por fila que las necesita:
 
@@ -769,6 +771,16 @@ Notas que no caben en la tabla, una por fila que las necesita:
   (`sin-confirmar`). Los campos del alta no llevan `required` ni `min`, por
   la misma razon que el alta de usuarios: el mensaje lo escribiria el
   navegador.
+- `registrarSalidaAction`/`registrarRegresoAction` (`flotilla`, S5 y S6):
+  mismo motivo y mismo catalogo que las cuatro de arriba. Las capturan
+  `OPERADOR` y `ADMIN_MUNICIPAL` (`puedeEscribir`). Ninguna recibe la hora:
+  la salida toma el `now()` del `INSERT` y el regreso el del `UPDATE`. La
+  salida redacta ademas `VehiculoDeBajaError`, `ChoferDeBajaError`,
+  `ViajeAbiertoError` y `KmDeSalidaMenorError` -menos km que el ultimo
+  conocido de la unidad-; el regreso, `ViajeCerradoError` y
+  `KmDeLlegadaMenorError`. El rechazo vuelve al formulario
+  (`/flotilla/salida` o `/flotilla/viajes/[id]/regreso`); sin un `viajeId`
+  valido no hay regreso al que volver y cae a `/flotilla`.
 - `cambiarColoresAction`/`restablecerColoresAction` (`marca`, S1-S8 de
   `odd/tasks/marca-colores.md`): mismo motivo que `altaDePersonaAction`, y
   **ninguna hoja cliente de la pantalla envuelve ninguna de las dos**.

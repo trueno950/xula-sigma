@@ -1,19 +1,9 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { RepositorioDeVehiculos } from "../application/puertos";
 import { NumeroEconomicoDuplicadoError } from "../domain";
+import { enViaje, ultimoKm } from "./columnasDeVehiculo";
 import { vehiculos } from "./esquema";
 import { violaRestriccionUnica } from "./violacionDeRestriccion";
-
-// Columnas calificadas a mano: dentro de la subconsulta, Drizzle escribe
-// `"id"` sin tabla y Postgres lo resolveria contra `viajes`, no `vehiculos`.
-const ultimoKm = sql<number>`GREATEST("vehiculos"."odometro_inicial", COALESCE((
-  SELECT max(v.km_llegada) FROM viajes v WHERE v.vehiculo_id = "vehiculos"."id"
-), 0))`.mapWith(Number);
-
-const enViaje = sql<boolean>`EXISTS (
-  SELECT 1 FROM viajes v
-  WHERE v.vehiculo_id = "vehiculos"."id" AND v.regresa_en IS NULL
-)`.mapWith(Boolean);
 
 export const repositorioDeVehiculosSql: RepositorioDeVehiculos = {
   async crear(tx, datos) {

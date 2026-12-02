@@ -43,7 +43,7 @@ con su kilometraje, como base del control de combustible posterior. Rama
 |---|---|---|---|---|
 | T1 | S3-S6, S8 | inline | hecho | ver L3 |
 | T2 | S2-S4, S8 | inline | hecho | ver L3 |
-| T3 | S5, S6, S8 | inline | pendiente | |
+| T3 | S5, S6, S8 | inline | hecho | ver L4 |
 | T4 | S7, S8 | inline | pendiente | |
 
 - T1: módulo `flotilla` con sus cuatro capas, dominio (tipos, motivos, reglas
@@ -78,3 +78,11 @@ Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
   es el punto de partida de cada viaje). La corrección de vehículos y choferes
   queda fuera de T2: alta, listado y baja. 29 unitarios y 12 de integración en
   verde; `pnpm check` limpio. RED observado en dominio, permiso y casos de uso.
+- **L4** — T3: `crearBitacoraDeViajes` (salida y regreso con la fila del
+  vehículo o del viaje bloqueada `FOR UPDATE`; hora `now()` de la base),
+  `consultasDeViajes`, pantallas `/flotilla` (en camino), `/flotilla/salida` y
+  `/flotilla/viajes/[id]/regreso`. El rechazo vuelve al formulario. Flotilla
+  entra a la navegación en un grupo nuevo, «Operación», visible para todos
+  los roles: el mostrador captura los viajes. Se agregaron los títulos de las
+  siete pantallas (faltaban desde T2: `titulos.test.ts` no corre en
+  `pnpm check`). `pnpm test` 4863 en verde con la base; `pnpm check` limpio.

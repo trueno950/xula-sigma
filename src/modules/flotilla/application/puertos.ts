@@ -1,6 +1,12 @@
 import type { AyuntamientoId } from "@/shared/tenancy/ayuntamientoId";
 import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
-import type { ChoferId, TipoDeVehiculo, VehiculoId } from "../domain";
+import type {
+  ChoferId,
+  MotivoDeViaje,
+  TipoDeVehiculo,
+  VehiculoId,
+  ViajeId,
+} from "../domain";
 
 export type DatosDeVehiculo = {
   numeroEconomico: string;
@@ -51,4 +57,47 @@ export type RepositorioDeChoferes = {
   /** `false` si no existe en el municipio o ya estaba de baja. */
   darDeBaja(tx: TransaccionTenant, id: ChoferId): Promise<boolean>;
   listar(tx: TransaccionTenant): Promise<readonly ChoferGuardado[]>;
+};
+
+/** Lo que la salida necesita saber de la unidad, leido con la fila bloqueada. */
+export type UnidadParaSalida = {
+  deBaja: boolean;
+  enViaje: boolean;
+  ultimoKm: number;
+};
+
+export type DatosDeSalida = {
+  vehiculoId: VehiculoId;
+  choferId: ChoferId;
+  motivo: MotivoDeViaje;
+  destino: string;
+  kmSalida: number;
+};
+
+export type ViajeParaRegreso = { kmSalida: number; cerrado: boolean };
+
+export type RepositorioDeViajes = {
+  /** Bloquea la fila del vehiculo: ordena la salida contra otra salida o una baja. */
+  unidadParaSalida(
+    tx: TransaccionTenant,
+    id: VehiculoId,
+  ): Promise<UnidadParaSalida | null>;
+  /** `null` si el chofer no es del municipio. */
+  choferEstaActivo(
+    tx: TransaccionTenant,
+    id: ChoferId,
+  ): Promise<boolean | null>;
+  crear(
+    tx: TransaccionTenant,
+    datos: DatosDeSalida & {
+      ayuntamientoId: AyuntamientoId;
+      registradoPorUsuarioId: string;
+    },
+  ): Promise<ViajeId>;
+  /** Bloquea la fila del viaje: dos regresos a la vez no lo cierran dos veces. */
+  paraRegreso(
+    tx: TransaccionTenant,
+    id: ViajeId,
+  ): Promise<ViajeParaRegreso | null>;
+  cerrar(tx: TransaccionTenant, id: ViajeId, kmLlegada: number): Promise<void>;
 };

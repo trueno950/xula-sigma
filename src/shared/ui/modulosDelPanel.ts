@@ -4,6 +4,7 @@ import {
   MapPinLine,
   MapTrifold,
   Palette,
+  Truck,
   UserGear,
   UsersThree,
   Warning,
@@ -20,6 +21,7 @@ import {
 export const GRUPOS_DE_MODULOS = [
   "Atención",
   "Territorio",
+  "Operación",
   "Administración",
 ] as const;
 
@@ -91,6 +93,13 @@ export const MODULOS_DEL_PANEL: readonly ModuloDelPanel[] = [
     descripcion: "Obras y trabajos del municipio en calles y lugares.",
     grupo: "Territorio",
     Icono: Wrench,
+  },
+  {
+    nombre: "Flotilla",
+    ruta: "/flotilla",
+    descripcion: "Vehículos, choferes y la salida y regreso de cada viaje.",
+    grupo: "Operación",
+    Icono: Truck,
   },
   {
     nombre: "Usuarios",

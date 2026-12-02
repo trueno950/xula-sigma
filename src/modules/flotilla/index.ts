@@ -1,3 +1,13 @@
-export type { ChoferGuardado, VehiculoGuardado } from "./application";
-export { gestionDeChoferes, gestionDeVehiculos } from "./composicion";
+export type {
+  ChoferGuardado,
+  VehiculoGuardado,
+  ViajeLeido,
+} from "./application";
+export {
+  bitacoraDeViajes,
+  consultasDeViajes,
+  gestionDeChoferes,
+  gestionDeVehiculos,
+} from "./composicion";
+export { comoViajeId } from "./domain";
 export * from "./ui";

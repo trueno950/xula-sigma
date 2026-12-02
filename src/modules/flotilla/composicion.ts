@@ -1,7 +1,14 @@
-import { crearGestionDeChoferes, crearGestionDeVehiculos } from "./application";
 import {
+  crearBitacoraDeViajes,
+  crearConsultasDeViajes,
+  crearGestionDeChoferes,
+  crearGestionDeVehiculos,
+} from "./application";
+import {
+  lectorDeViajesSql,
   repositorioDeChoferesSql,
   repositorioDeVehiculosSql,
+  repositorioDeViajesSql,
 } from "./infrastructure";
 
 export const gestionDeVehiculos = crearGestionDeVehiculos(
@@ -10,3 +17,5 @@ export const gestionDeVehiculos = crearGestionDeVehiculos(
 export const gestionDeChoferes = crearGestionDeChoferes(
   repositorioDeChoferesSql,
 );
+export const bitacoraDeViajes = crearBitacoraDeViajes(repositorioDeViajesSql);
+export const consultasDeViajes = crearConsultasDeViajes(lectorDeViajesSql);

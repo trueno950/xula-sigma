@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { AvisosDeFlotilla, FormularioDeAltaDeChofer } from "@/modules/flotilla";
 import { contextoActual } from "@/shared/auth";
 import { puedeAdministrarFlotilla } from "@/shared/auth/roles";
 import { Migaja, PaginaDePanel, PantallaDeMensaje } from "@/shared/ui";
 import { avisosDe } from "../../avisos";
+
+export const metadata: Metadata = { title: "Registrar chofer" };
 
 type Props = { searchParams: Promise<Record<string, unknown>> };
 
