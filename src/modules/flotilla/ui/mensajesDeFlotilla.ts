@@ -1,0 +1,83 @@
+import { NoAutorizadoError, NoEncontradoError } from "@/shared/lib/errores";
+import { datosSegurosDeError } from "@/shared/lib/registroDeError";
+import {
+  ChoferDeBajaError,
+  KmDeLlegadaMenorError,
+  KmDeSalidaMenorError,
+  NumeroEconomicoDuplicadoError,
+  VehiculoDeBajaError,
+  ViajeAbiertoError,
+  ViajeCerradoError,
+} from "../domain";
+
+/**
+ * Lo que las pantallas de `flotilla` le dicen a la operadora. La URL lleva
+ * el **codigo** y la pantalla pone la oracion: un `?error=` que no esta en
+ * el catalogo no se pinta, y ninguna oracion es el texto de una excepcion.
+ */
+const ERRORES = {
+  "sin-permiso": "Su rol no tiene permiso para esta acción.",
+  "no-encontrado": "No se encontró el registro. Puede que ya no esté activo.",
+  "datos-invalidos": "Revise los datos marcados e intente de nuevo.",
+  "sin-confirmar": "Para dar de baja, marque la casilla de confirmación.",
+  "numero-duplicado":
+    "Ya hay un vehículo activo con ese número económico. Use otro.",
+  "en-viaje":
+    "El vehículo tiene un viaje sin regreso. Registre primero el regreso.",
+  "vehiculo-de-baja": "El vehículo está dado de baja.",
+  "chofer-de-baja": "El chofer está dado de baja.",
+  "km-de-salida-menor":
+    "El kilometraje de salida es menor que el último registrado del vehículo.",
+  "km-de-llegada-menor": "El kilometraje de llegada es menor que el de salida.",
+  "viaje-cerrado": "Ese viaje ya tiene registrado su regreso.",
+  generico: "No se pudo guardar. Intente de nuevo.",
+} as const;
+
+const CONFIRMACIONES = {
+  "vehiculo-registrado": "Vehículo registrado.",
+  "vehiculo-dado-de-baja": "Vehículo dado de baja.",
+  "chofer-registrado": "Chofer registrado.",
+  "chofer-dado-de-baja": "Chofer dado de baja.",
+  "salida-registrada": "Salida registrada.",
+  "regreso-registrado": "Regreso registrado.",
+} as const;
+
+export type CodigoDeError = keyof typeof ERRORES;
+export type CodigoDeConfirmacion = keyof typeof CONFIRMACIONES;
+
+const CODIGO_POR_ERROR: readonly [
+  new (...args: never[]) => Error,
+  CodigoDeError,
+][] = [
+  [NoAutorizadoError, "sin-permiso"],
+  [NoEncontradoError, "no-encontrado"],
+  [NumeroEconomicoDuplicadoError, "numero-duplicado"],
+  [ViajeAbiertoError, "en-viaje"],
+  [VehiculoDeBajaError, "vehiculo-de-baja"],
+  [ChoferDeBajaError, "chofer-de-baja"],
+  [KmDeSalidaMenorError, "km-de-salida-menor"],
+  [KmDeLlegadaMenorError, "km-de-llegada-menor"],
+  [ViajeCerradoError, "viaje-cerrado"],
+];
+
+export function codigoDeError(error: unknown): CodigoDeError {
+  const conocido = CODIGO_POR_ERROR.find(([clase]) => error instanceof clase);
+  if (conocido) return conocido[1];
+
+  console.error("[flotilla] escritura fallo", datosSegurosDeError(error));
+  return "generico";
+}
+
+const esClaveDe = <T extends object>(
+  catalogo: T,
+  clave: string | undefined,
+): clave is Extract<keyof T, string> =>
+  clave !== undefined && Object.hasOwn(catalogo, clave);
+
+export const mensajeDeError = (codigo: string | undefined): string | null =>
+  esClaveDe(ERRORES, codigo) ? ERRORES[codigo] : null;
+
+export const mensajeDeConfirmacion = (
+  codigo: string | undefined,
+): string | null =>
+  esClaveDe(CONFIRMACIONES, codigo) ? CONFIRMACIONES[codigo] : null;
