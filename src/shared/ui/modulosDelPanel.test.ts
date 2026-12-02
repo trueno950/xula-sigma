@@ -19,12 +19,13 @@ describe("modulosDelPanel", () => {
     }
   });
 
-  it("agrupa en Atencion, Territorio y Administracion para el administrador", () => {
+  it("agrupa en Atencion, Territorio, Operacion y Administracion para el administrador", () => {
     const grupos = modulosAgrupados("ADMIN_MUNICIPAL");
 
     expect(grupos.map((grupo) => grupo.titulo)).toEqual([
       "Atención",
       "Territorio",
+      "Operación",
       "Administración",
     ]);
     expect(rutas(grupos[0]?.modulos ?? [])).toEqual([
@@ -37,7 +38,8 @@ describe("modulosDelPanel", () => {
       "/mapa-operativo",
       "/intervenciones",
     ]);
-    expect(rutas(grupos[2]?.modulos ?? [])).toEqual([
+    expect(rutas(grupos[2]?.modulos ?? [])).toEqual(["/flotilla"]);
+    expect(rutas(grupos[3]?.modulos ?? [])).toEqual([
       "/usuarios",
       "/marca",
       "/exportacion",
@@ -55,6 +57,13 @@ describe("modulosDelPanel", () => {
       expect(rutas(modulosVisibles(rol))).not.toContain("/marca");
       expect(rutas(modulosVisibles(rol))).not.toContain("/usuarios");
       expect(rutas(modulosVisibles(rol))).not.toContain("/exportacion");
+    },
+  );
+
+  it.each(ROLES)(
+    "flotilla se ve con %s: el mostrador captura los viajes",
+    (rol) => {
+      expect(rutas(modulosVisibles(rol))).toContain("/flotilla");
     },
   );
 

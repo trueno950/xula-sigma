@@ -144,3 +144,11 @@ export const puedeAdministrarReportes = (rol: Rol) => rol === "ADMIN_MUNICIPAL";
 
 export const puedeAdministrarIntervenciones = (rol: Rol) =>
   rol === "ADMIN_MUNICIPAL";
+
+/**
+ * Alta, correccion y baja de vehiculos y choferes de `flotilla`. Registrar un
+ * viaje es mostrador (`puedeEscribir`); decidir que unidades y que choferes
+ * existen es estructura. Mismo criterio que `puedeAdministrarTerritorio`, y
+ * nunca `SUPER_ADMIN`.
+ */
+export const puedeAdministrarFlotilla = (rol: Rol) => rol === "ADMIN_MUNICIPAL";
