@@ -18,6 +18,14 @@ export class KmDeCargaMenorError extends Error {
   }
 }
 
+/** El mismo vale o ticket no se carga dos veces en la misma unidad. */
+export class FolioDeCargaDuplicadoError extends Error {
+  constructor() {
+    super("Ese folio ya esta registrado en otra carga de la unidad.");
+    this.name = "FolioDeCargaDuplicadoError";
+  }
+}
+
 export function validarCarga({
   ultimoKm,
   km,
@@ -35,7 +43,7 @@ export type RendimientoDeCarga = {
   bajoPromedio: boolean;
 };
 
-const promedio = (valores: readonly number[]) =>
+export const promedio = (valores: readonly number[]) =>
   valores.reduce((suma, valor) => suma + valor, 0) / valores.length;
 
 /** Las cargas de una sola unidad, de la mas vieja a la mas nueva. */

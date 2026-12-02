@@ -6,8 +6,10 @@ export {
 } from "./catalogos";
 export {
   type CargaParaRendimiento,
+  FolioDeCargaDuplicadoError,
   KmDeCargaMenorError,
   MINIMO_DE_ANTERIORES,
+  promedio,
   type RendimientoDeCarga,
   rendimientoDeCargas,
   UMBRAL_BAJO_PROMEDIO,

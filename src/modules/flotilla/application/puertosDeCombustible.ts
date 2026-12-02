@@ -26,6 +26,16 @@ export type RepositorioDeCargas = {
       registradoPorUsuarioId: string;
     },
   ): Promise<CargaId>;
+  /**
+   * Marca la carga como anulada. `false` si no es del municipio o ya estaba
+   * anulada. Lanza `FolioDeCargaDuplicadoError` desde `crear` si el folio ya
+   * esta en otra carga vigente de la misma unidad.
+   */
+  anular(
+    tx: TransaccionTenant,
+    id: CargaId,
+    anuladaPorUsuarioId: string,
+  ): Promise<boolean>;
 };
 
 export type CargaGuardada = DatosDeCarga & {
@@ -46,7 +56,10 @@ export type FiltrosDeCargas = {
 };
 
 export type LectorDeCargas = {
-  /** De la mas vieja a la mas nueva: el rendimiento se calcula en ese orden. */
+  /**
+   * Solo las vigentes, en el orden del odometro: el rendimiento se calcula
+   * en ese orden.
+   */
   listar(
     tx: TransaccionTenant,
     filtros: { vehiculoId?: VehiculoId | undefined },

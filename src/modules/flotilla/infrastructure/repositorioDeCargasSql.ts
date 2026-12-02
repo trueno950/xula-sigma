@@ -1,7 +1,9 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { RepositorioDeCargas } from "../application/puertosDeCombustible";
+import { FolioDeCargaDuplicadoError } from "../domain";
 import { ultimoKm } from "./columnasDeVehiculo";
 import { cargasDeCombustible, vehiculos } from "./esquema";
+import { violaRestriccionUnica } from "./violacionDeRestriccion";
 
 export const repositorioDeCargasSql: RepositorioDeCargas = {
   async unidadParaCarga(tx, id) {
@@ -22,11 +24,34 @@ export const repositorioDeCargasSql: RepositorioDeCargas = {
   },
 
   async crear(tx, datos) {
-    const [fila] = await tx
-      .insert(cargasDeCombustible)
-      .values(datos)
+    try {
+      const [fila] = await tx
+        .insert(cargasDeCombustible)
+        .values(datos)
+        .returning({ id: cargasDeCombustible.id });
+      if (!fila) throw new Error("La carga no devolvio su id.");
+      return fila.id;
+    } catch (error) {
+      if (
+        violaRestriccionUnica(error, "cargas_de_combustible_folio_vigente_idx")
+      ) {
+        throw new FolioDeCargaDuplicadoError();
+      }
+      throw error;
+    }
+  },
+
+  async anular(tx, id, anuladaPorUsuarioId) {
+    const filas = await tx
+      .update(cargasDeCombustible)
+      .set({ anuladaEn: new Date(), anuladaPorUsuarioId })
+      .where(
+        and(
+          eq(cargasDeCombustible.id, id),
+          isNull(cargasDeCombustible.anuladaEn),
+        ),
+      )
       .returning({ id: cargasDeCombustible.id });
-    if (!fila) throw new Error("La carga no devolvio su id.");
-    return fila.id;
+    return filas.length > 0;
   },
 };

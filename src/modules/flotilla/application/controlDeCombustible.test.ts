@@ -37,6 +37,7 @@ const carga = { vehiculoId: VEHICULO, litros: 40.5, km: 12_900, folio: "T-88" };
 const repositorio = {
   unidadParaCarga: vi.fn(),
   crear: vi.fn(),
+  anular: vi.fn(),
 } satisfies RepositorioDeCargas;
 const lector = { listar: vi.fn() } satisfies LectorDeCargas;
 const control = crearControlDeCombustible({ repositorio, lector });

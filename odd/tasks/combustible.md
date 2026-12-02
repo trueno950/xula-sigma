@@ -21,7 +21,10 @@ promedio. Rama `feat/combustible`. Entrega: `ask-on-risk`. Runner: Vitest
   montos en pesos.
 - **S3** — Odómetro: el km de una carga no puede ser menor que el último km
   conocido de la unidad, y una carga también lo mueve (supuesto: el odómetro
-  solo avanza, venga de un viaje o de una carga).
+  solo avanza, venga de un viaje o de una carga). Una carga no se corrige: el
+  administrador la anula y se captura otra; la anulada deja de contar para
+  el último km y el rendimiento. El folio no se repite entre las cargas
+  vigentes de una misma unidad (supuestos, ver L3).
 - **S4** — Rendimiento (supuestos en el método y el umbral): tanque lleno,
   así que el rendimiento de una carga es `(km de esta carga - km de la carga
   anterior) / litros de esta carga`. La primera carga de una unidad no tiene
@@ -66,3 +69,19 @@ Ruta inline en las dos: T2 depende de T1, no hay unidades paralelas.
   Riesgo aceptado: un regreso y una carga simultáneos no se ordenan (el
   regreso bloquea el viaje, no el vehículo), así que una carga podría
   guardar menos km que esa llegada.
+- **L3** — Revisión de `1cd0f74` aprobada, con hallazgos consultivos.
+  Corregidos: (a) una carga inmutable con un km capturado de más bloqueaba
+  para siempre los viajes y cargas de la unidad, y un doble envío guardaba
+  la misma carga dos veces: migración `0031_anular_cargas` con anulación
+  lógica (`anulada_en`, `anulada_por_usuario_id`, `GRANT UPDATE` solo sobre
+  esas dos columnas), anula solo `ADMIN_MUNICIPAL` con traza
+  `ANULACION_DE_CARGA`, y folio único entre las vigentes de la unidad
+  (`FolioDeCargaDuplicadoError`); (b) la serie se ordena por km y no por
+  `cargada_en`, que es el inicio de la transacción; (c) tests nuevos: dos
+  cargas a la vez (RED sin el lock), día de Mérida contra UTC, filtro por
+  unidad con dos unidades, anulación y folio. El esquema se partió en
+  `esquemaDeVehiculos.ts` y `esquemaDeCombustible.ts` (Drizzle: «No schema
+  changes»). Sin cambio, a propósito: el listado lee la historia entera del
+  municipio para calcular el rendimiento; una flotilla municipal son decenas
+  de unidades y pocos miles de cargas al año. Los rangos de litros y folio
+  los valida el borde con Zod en T2; la base los respalda con CHECK.

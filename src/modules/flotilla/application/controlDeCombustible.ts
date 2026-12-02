@@ -1,8 +1,10 @@
 import type { ContextoActual } from "@/shared/auth/contexto";
-import { puedeEscribir } from "@/shared/auth/roles";
+import { puedeAdministrarFlotilla, puedeEscribir } from "@/shared/auth/roles";
 import { NoEncontradoError } from "@/shared/lib/errores";
 import { withTenant } from "@/shared/tenancy/withTenant";
 import {
+  type CargaId,
+  promedio,
   rendimientoDeCargas,
   VehiculoDeBajaError,
   type VehiculoId,
@@ -56,8 +58,7 @@ function promedioDeRendimiento(cargas: readonly CargaListada[]) {
   const valores = cargas.flatMap((c) =>
     c.rendimiento === null ? [] : [c.rendimiento],
   );
-  if (valores.length === 0) return null;
-  return valores.reduce((suma, valor) => suma + valor, 0) / valores.length;
+  return valores.length === 0 ? null : promedio(valores);
 }
 
 /**
@@ -91,6 +92,24 @@ export function crearControlDeCombustible({
             ayuntamientoId: contexto.ayuntamientoId,
             registradoPorUsuarioId: contexto.usuario.id,
           });
+        },
+      }),
+
+    /**
+     * Una carga no se corrige: se anula y se captura otra. Asi queda la
+     * evidencia de lo que se anoto primero, y un km mal capturado deja de
+     * contar para el ultimo km de la unidad.
+     */
+    anular: (id: CargaId, contexto: ContextoActual) =>
+      escribir(contexto, {
+        permiso: puedeAdministrarFlotilla,
+        accion: "ANULACION_DE_CARGA",
+        entidad: "cargas_de_combustible",
+        trabajo: async (tx) => {
+          if (!(await repositorio.anular(tx, id, contexto.usuario.id))) {
+            throw new NoEncontradoError();
+          }
+          return id;
         },
       }),
 

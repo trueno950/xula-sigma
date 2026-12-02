@@ -9,14 +9,15 @@ import { vehiculos } from "./esquema";
 
 /**
  * El odometro inicial, la llegada mas alta de sus viajes o el km mas alto de
- * sus cargas de combustible: el odometro solo avanza, venga de donde venga.
+ * sus cargas vigentes: el odometro solo avanza, venga de donde venga. Una
+ * carga anulada no cuenta, asi se deshace un km capturado de mas.
  */
 export const ultimoKm =
   sql<number>`GREATEST("vehiculos"."odometro_inicial", COALESCE((
   SELECT max(v.km_llegada) FROM viajes v WHERE v.vehiculo_id = "vehiculos"."id"
 ), 0), COALESCE((
   SELECT max(c.km) FROM cargas_de_combustible c
-  WHERE c.vehiculo_id = "vehiculos"."id"
+  WHERE c.vehiculo_id = "vehiculos"."id" AND c.anulada_en IS NULL
 ), 0))`.mapWith(Number);
 
 /** Si tiene un viaje sin regreso. */

@@ -218,6 +218,13 @@
       "when": 1796221147689,
       "tag": "0030_combustible",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796222000527,
+      "tag": "0031_anular_cargas",
+      "breakpoints": true
     }
   ]
 }
