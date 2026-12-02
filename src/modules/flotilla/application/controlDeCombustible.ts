@@ -10,7 +10,13 @@ import {
   type VehiculoId,
   validarCarga,
 } from "../domain";
-import { escribir } from "./escritura";
+import {
+  type Autoria,
+  autoriaDe,
+  escribir,
+  escribirComo,
+  exigirPermiso,
+} from "./escritura";
 import { revisarFotos } from "./fotos";
 import type {
   CargaGuardada,
@@ -83,41 +89,48 @@ export function crearControlDeCombustible({
   lector: LectorDeCargas;
   guardarFotos: GuardadoDeFotos;
 }) {
+  async function registrarComo(
+    autoria: Autoria,
+    { fotoDelOdometro, fotoDelTicket, ...datos }: DatosDeCarga & FotosDeCarga,
+    accion = "CARGA_DE_COMBUSTIBLE",
+  ) {
+    const fotos = revisarFotos({
+      ODOMETRO_DE_CARGA: fotoDelOdometro,
+      TICKET_DE_CARGA: fotoDelTicket,
+    });
+    return escribirComo(autoria, {
+      accion,
+      entidad: "cargas_de_combustible",
+      trabajo: async (tx) => {
+        const unidad = await repositorio.unidadParaCarga(tx, datos.vehiculoId);
+        if (!unidad) throw new NoEncontradoError();
+        if (unidad.deBaja) throw new VehiculoDeBajaError();
+        validarCarga({ ultimoKm: unidad.ultimoKm, km: datos.km });
+        const cargaId = await repositorio.crear(tx, {
+          ...datos,
+          ayuntamientoId: autoria.ayuntamientoId,
+          registradoPor: autoria.registradoPor,
+        });
+        await guardarFotos(tx, {
+          ayuntamientoId: autoria.ayuntamientoId,
+          destino: { cargaId },
+          fotos,
+        });
+        return cargaId;
+      },
+    });
+  }
+
   return {
     registrar: async (
-      { fotoDelOdometro, fotoDelTicket, ...datos }: DatosDeCarga & FotosDeCarga,
+      datos: DatosDeCarga & FotosDeCarga,
       contexto: ContextoActual,
     ) => {
-      const fotos = revisarFotos({
-        ODOMETRO_DE_CARGA: fotoDelOdometro,
-        TICKET_DE_CARGA: fotoDelTicket,
-      });
-      return escribir(contexto, {
-        permiso: puedeEscribir,
-        accion: "CARGA_DE_COMBUSTIBLE",
-        entidad: "cargas_de_combustible",
-        trabajo: async (tx) => {
-          const unidad = await repositorio.unidadParaCarga(
-            tx,
-            datos.vehiculoId,
-          );
-          if (!unidad) throw new NoEncontradoError();
-          if (unidad.deBaja) throw new VehiculoDeBajaError();
-          validarCarga({ ultimoKm: unidad.ultimoKm, km: datos.km });
-          const cargaId = await repositorio.crear(tx, {
-            ...datos,
-            ayuntamientoId: contexto.ayuntamientoId,
-            registradoPorUsuarioId: contexto.usuario.id,
-          });
-          await guardarFotos(tx, {
-            ayuntamientoId: contexto.ayuntamientoId,
-            destino: { cargaId },
-            fotos,
-          });
-          return cargaId;
-        },
-      });
+      exigirPermiso(contexto, puedeEscribir);
+      return registrarComo(autoriaDe(contexto), datos);
     },
+
+    registrarComo,
 
     /**
      * Una carga no se corrige: se anula y se captura otra. Asi queda la

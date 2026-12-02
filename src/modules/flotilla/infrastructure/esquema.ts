@@ -47,7 +47,9 @@ export const viajes = pgTable(
     kmSalida: integer().notNull(),
     regresaEn: timestamp({ withTimezone: true }),
     kmLlegada: integer(),
-    registradoPorUsuarioId: uuid().notNull(),
+    /** Quien capturo la salida: un usuario del panel o el chofer por QR. */
+    registradoPorUsuarioId: uuid(),
+    registradoPorChoferId: uuid().$type<ChoferId>(),
   },
   (t) => [
     index("viajes_tenant_idx").on(t.ayuntamientoId),
@@ -74,6 +76,15 @@ export const viajes = pgTable(
       foreignColumns: [usuarios.id, usuarios.ayuntamientoId],
       name: "viajes_registrado_por_tenant_fk",
     }),
+    foreignKey({
+      columns: [t.registradoPorChoferId, t.ayuntamientoId],
+      foreignColumns: [choferes.id, choferes.ayuntamientoId],
+      name: "viajes_registrado_por_chofer_tenant_fk",
+    }),
+    check(
+      "viajes_un_autor",
+      sql`num_nonnulls(registrado_por_usuario_id, registrado_por_chofer_id) = 1`,
+    ),
     check("viajes_motivo_valido", enumerado("motivo", MOTIVOS_DE_VIAJE)),
     check("viajes_destino_acotado", largo("destino", LIMITES.destino)),
     check("viajes_km_salida_valido", km("km_salida")),

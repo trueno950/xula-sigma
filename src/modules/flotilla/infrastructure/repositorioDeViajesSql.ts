@@ -1,6 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { RepositorioDeViajes } from "../application/puertos";
 import { ViajeAbiertoError } from "../domain";
+import { columnasDeAutor } from "./columnasDeAutor";
 import { enViaje, ultimoKm } from "./columnasDeVehiculo";
 import { choferes, vehiculos, viajes } from "./esquema";
 import { violaRestriccionUnica } from "./violacionDeRestriccion";
@@ -35,11 +36,11 @@ export const repositorioDeViajesSql: RepositorioDeViajes = {
     return fila ? fila.bajaEn === null : null;
   },
 
-  async crear(tx, datos) {
+  async crear(tx, { registradoPor, ...datos }) {
     try {
       const [fila] = await tx
         .insert(viajes)
-        .values(datos)
+        .values({ ...datos, ...columnasDeAutor(registradoPor) })
         .returning({ id: viajes.id });
       if (!fila) throw new Error("La salida no devolvio el id del viaje.");
       return fila.id;

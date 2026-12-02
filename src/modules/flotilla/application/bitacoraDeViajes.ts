@@ -13,7 +13,12 @@ import {
   validarRegreso,
   validarSalida,
 } from "../domain";
-import { escribir } from "./escritura";
+import {
+  type Autoria,
+  autoriaDe,
+  escribirComo,
+  exigirPermiso,
+} from "./escritura";
 import { revisarFotos } from "./fotos";
 import type { DatosDeSalida, RepositorioDeViajes } from "./puertos";
 import type { GuardadoDeFotos } from "./puertosDeFotos";
@@ -45,61 +50,81 @@ export function crearBitacoraDeViajes(
     return unidad;
   }
 
+  /** La salida con sus reglas, para quien ya sabe que la autoria puede escribir. */
+  async function salidaComo(
+    autoria: Autoria,
+    { fotoDelOdometro, ...datos }: DatosDeSalida & ConFoto,
+    accion = "SALIDA_DE_VIAJE",
+  ) {
+    const fotos = revisarFotos({ SALIDA: fotoDelOdometro });
+    return escribirComo(autoria, {
+      accion,
+      entidad: "viajes",
+      trabajo: async (tx) => {
+        const { ultimoKm } = await exigirUnidad(tx, datos);
+        validarSalida({ ultimoKm, kmSalida: datos.kmSalida });
+        const viajeId = await repositorio.crear(tx, {
+          ...datos,
+          ayuntamientoId: autoria.ayuntamientoId,
+          registradoPor: autoria.registradoPor,
+        });
+        await guardarFotos(tx, {
+          ayuntamientoId: autoria.ayuntamientoId,
+          destino: { viajeId },
+          fotos,
+        });
+        return viajeId;
+      },
+    });
+  }
+
+  async function regresoComo(
+    autoria: Autoria,
+    {
+      viajeId,
+      kmLlegada,
+      fotoDelOdometro,
+    }: { viajeId: ViajeId; kmLlegada: number } & ConFoto,
+    accion = "REGRESO_DE_VIAJE",
+  ) {
+    const fotos = revisarFotos({ REGRESO: fotoDelOdometro });
+    return escribirComo(autoria, {
+      accion,
+      entidad: "viajes",
+      trabajo: async (tx) => {
+        const viaje = await repositorio.paraRegreso(tx, viajeId);
+        if (!viaje) throw new NoEncontradoError();
+        if (viaje.cerrado) throw new ViajeCerradoError();
+        validarRegreso({ kmSalida: viaje.kmSalida, kmLlegada });
+        await repositorio.cerrar(tx, viajeId, kmLlegada);
+        await guardarFotos(tx, {
+          ayuntamientoId: autoria.ayuntamientoId,
+          destino: { viajeId },
+          fotos,
+        });
+        return viajeId;
+      },
+    });
+  }
+
   return {
     salida: async (
-      { fotoDelOdometro, ...datos }: DatosDeSalida & ConFoto,
+      datos: DatosDeSalida & ConFoto,
       contexto: ContextoActual,
     ) => {
-      const fotos = revisarFotos({ SALIDA: fotoDelOdometro });
-      return escribir(contexto, {
-        permiso: puedeEscribir,
-        accion: "SALIDA_DE_VIAJE",
-        entidad: "viajes",
-        trabajo: async (tx) => {
-          const { ultimoKm } = await exigirUnidad(tx, datos);
-          validarSalida({ ultimoKm, kmSalida: datos.kmSalida });
-          const viajeId = await repositorio.crear(tx, {
-            ...datos,
-            ayuntamientoId: contexto.ayuntamientoId,
-            registradoPorUsuarioId: contexto.usuario.id,
-          });
-          await guardarFotos(tx, {
-            ayuntamientoId: contexto.ayuntamientoId,
-            destino: { viajeId },
-            fotos,
-          });
-          return viajeId;
-        },
-      });
+      exigirPermiso(contexto, puedeEscribir);
+      return salidaComo(autoriaDe(contexto), datos);
     },
 
     regreso: async (
-      {
-        viajeId,
-        kmLlegada,
-        fotoDelOdometro,
-      }: { viajeId: ViajeId; kmLlegada: number } & ConFoto,
+      datos: { viajeId: ViajeId; kmLlegada: number } & ConFoto,
       contexto: ContextoActual,
     ) => {
-      const fotos = revisarFotos({ REGRESO: fotoDelOdometro });
-      return escribir(contexto, {
-        permiso: puedeEscribir,
-        accion: "REGRESO_DE_VIAJE",
-        entidad: "viajes",
-        trabajo: async (tx) => {
-          const viaje = await repositorio.paraRegreso(tx, viajeId);
-          if (!viaje) throw new NoEncontradoError();
-          if (viaje.cerrado) throw new ViajeCerradoError();
-          validarRegreso({ kmSalida: viaje.kmSalida, kmLlegada });
-          await repositorio.cerrar(tx, viajeId, kmLlegada);
-          await guardarFotos(tx, {
-            ayuntamientoId: contexto.ayuntamientoId,
-            destino: { viajeId },
-            fotos,
-          });
-          return viajeId;
-        },
-      });
+      exigirPermiso(contexto, puedeEscribir);
+      return regresoComo(autoriaDe(contexto), datos);
     },
+
+    salidaComo,
+    regresoComo,
   };
 }

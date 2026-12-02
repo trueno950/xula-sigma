@@ -14,10 +14,10 @@ import {
 } from "drizzle-orm/pg-core";
 import { usuarios } from "@/shared/auth/esquema";
 import { columnaTenant, politicaTenant } from "@/shared/tenancy/esquema";
-import type { CargaId, VehiculoId } from "../domain";
+import type { CargaId, ChoferId, VehiculoId } from "../domain";
 import { LIMITES } from "../domain";
 
-import { km, largo, vehiculos } from "./esquemaDeVehiculos";
+import { choferes, km, largo, vehiculos } from "./esquemaDeVehiculos";
 
 /**
  * Una carga de combustible. Sin columna de pesos: el sistema no es tesoreria
@@ -36,7 +36,9 @@ export const cargasDeCombustible = pgTable(
     km: integer().notNull(),
     folio: text().notNull(),
     cargadaEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    registradoPorUsuarioId: uuid().notNull(),
+    /** Quien capturo la carga: un usuario del panel o el chofer por QR. */
+    registradoPorUsuarioId: uuid(),
+    registradoPorChoferId: uuid().$type<ChoferId>(),
     anuladaEn: timestamp({ withTimezone: true }),
     anuladaPorUsuarioId: uuid(),
   },
@@ -58,6 +60,15 @@ export const cargasDeCombustible = pgTable(
       foreignColumns: [usuarios.id, usuarios.ayuntamientoId],
       name: "cargas_de_combustible_registrado_por_tenant_fk",
     }),
+    foreignKey({
+      columns: [t.registradoPorChoferId, t.ayuntamientoId],
+      foreignColumns: [choferes.id, choferes.ayuntamientoId],
+      name: "cargas_de_combustible_registrado_por_chofer_tenant_fk",
+    }),
+    check(
+      "cargas_de_combustible_un_autor",
+      sql`num_nonnulls(registrado_por_usuario_id, registrado_por_chofer_id) = 1`,
+    ),
     foreignKey({
       columns: [t.anuladaPorUsuarioId, t.ayuntamientoId],
       foreignColumns: [usuarios.id, usuarios.ayuntamientoId],

@@ -31,6 +31,9 @@ export type VehiculoGuardado = DatosDeVehiculo & {
   enViaje: boolean;
 };
 
+/** Quien captura: un usuario del panel o un chofer desde el QR de la unidad. */
+export type Capturista = { usuarioId: string } | { choferId: ChoferId };
+
 export type DatosDeChofer = {
   nombre: string;
   /** Fecha civil `YYYY-MM-DD`, o `null` si no se capturo. */
@@ -124,7 +127,7 @@ export type RepositorioDeViajes = {
     tx: TransaccionTenant,
     datos: DatosDeSalida & {
       ayuntamientoId: AyuntamientoId;
-      registradoPorUsuarioId: string;
+      registradoPor: Capturista;
     },
   ): Promise<ViajeId>;
   /** Bloquea la fila del viaje: dos regresos a la vez no lo cierran dos veces. */

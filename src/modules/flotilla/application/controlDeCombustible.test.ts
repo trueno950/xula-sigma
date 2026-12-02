@@ -67,7 +67,7 @@ describe("registrar una carga", () => {
       {
         ...carga,
         ayuntamientoId: OPERADOR.ayuntamientoId,
-        registradoPorUsuarioId: "usuario-1",
+        registradoPor: { usuarioId: "usuario-1" },
       },
     );
     expect(registrarMock).toHaveBeenCalledWith(
@@ -118,6 +118,7 @@ const guardada = (
   cargadaEn: new Date(`${dia}T15:00:00Z`),
   diaDeCarga: dia,
   fotos: [],
+  capturadoPorChofer: false,
 });
 
 describe("listado de cargas", () => {

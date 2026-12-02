@@ -109,3 +109,43 @@ export const limitarRitmoDeAcceso = (
       : [{ tipo: "correo" as const, valor: datos.correo }]),
     { tipo: "ip" as const, valor: datos.ip },
   ]);
+
+/**
+ * La forma para un secreto corto, como el PIN del chofer: cuenta **solo los
+ * fallos**. Con `limitarRitmo` cada captura gastaria la ventana, y un chofer
+ * que sale, carga y regresa en la misma media hora se quedaria afuera.
+ *
+ * Si alguna ventana esta llena lanza `RitmoExcedidoError` sin llamar a
+ * `intento`: el PIN ni se verifica. Si `intento` devuelve `false`, el fallo
+ * se anota en su propia transaccion, afuera de la de quien llama, por la
+ * misma razon que el nucleo: un fallo que se revierte es un intento gratis.
+ */
+export async function limitarFallos(
+  ayuntamientoId: AyuntamientoId,
+  ventanas: readonly Ventana[],
+  intento: () => Promise<boolean>,
+): Promise<boolean> {
+  const claves = ventanas.map((v) => ({
+    tipo: v.tipo,
+    clave: claveDe(v.valor),
+  }));
+
+  const lleno = await withTenant(ayuntamientoId, async (tx) => {
+    const conteos = await Promise.all(
+      claves.map((v) => intentosEnLaVentana(tx, v.clave, v.tipo)),
+    );
+    return claves.find((v, i) => superaElLimite(v.tipo, conteos[i] as number));
+  });
+  if (lleno) throw new RitmoExcedidoError(lleno.tipo);
+
+  if (await intento()) return true;
+
+  await withTenant(ayuntamientoId, (tx) =>
+    tx
+      .insert(intentosAcceso)
+      .values(
+        claves.map((v) => ({ ayuntamientoId, clave: v.clave, tipo: v.tipo })),
+      ),
+  );
+  return false;
+}

@@ -385,6 +385,9 @@ que devuelva, y devolverlo sería código muerto.
 | `registrarCargaAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `anularCargaAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `asignarPinAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `salidaDelChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `regresoDelChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `cargaDelChoferAction` | `flotilla` | Server Component, `<form action={...}>` |
 
 Notas que no caben en la tabla, una por fila que las necesita:
 
@@ -817,6 +820,23 @@ Notas que no caben en la tabla, una por fila que las necesita:
   y `NoEncontradoError`, que cae al listado. Guarda solo el hash argon2id y
   el PIN no viaja en la URL ni al log. El éxito vuelve al listado, que dice
   «Con PIN» o «Sin PIN» y nunca el PIN.
+- `salidaDelChoferAction`/`regresoDelChoferAction`/`cargaDelChoferAction`
+  (`flotilla`, S5 de `odd/tasks/captura-de-chofer.md`): los tres `<form>` de
+  `/chofer/[vehiculoId]`, la pantalla **sin sesión** que abre el QR de la
+  unidad. Mismo motivo que `registrarSalidaAction`: la única hoja cliente es
+  `CampoDeFoto`, que no envuelve la acción, y el envío es el POST nativo;
+  la pantalla anda sin JavaScript. El municipio sale del subdominio
+  (`exigirAyuntamiento`), nunca del formulario; el chofer y su PIN sí vienen
+  del formulario y los verifica `capturaDeChofer` contando solo los fallos
+  (`limitarFallos`, 5 por chofer y 20 por IP cada 15 minutos). Las fotos son
+  obligatorias y se revisan antes que el PIN. Redactan `sin-chofer`,
+  `pin-incorrecto` -también un chofer de baja, sin PIN o de otro municipio:
+  desde afuera no se distinguen-, `demasiados-intentos`, `falta-foto`,
+  `falta-foto-ticket`, `sin-viaje-abierto` y las mismas reglas de km, folio y
+  viaje abierto que el palacio. Todo vuelve a `/chofer/[vehiculoId]`; sin un
+  `vehiculoId` válido no hay pantalla y cae a `/chofer`, que es 404. La
+  bitácora queda sin actor -el chofer no es usuario- con acciones `*_POR_CHOFER`,
+  y la fila guarda `registrado_por_chofer_id`.
 - `registrarCargaAction`/`anularCargaAction` (`flotilla`, S2-S5 de
   `odd/tasks/combustible.md`): mismo motivo y mismo catalogo que las de
   viajes. La carga la capturan `OPERADOR` y `ADMIN_MUNICIPAL`

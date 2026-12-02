@@ -12,6 +12,7 @@ export {
 } from "./application";
 export {
   bitacoraDeViajes,
+  capturaDeChofer,
   consultasDeViajes,
   controlDeCombustible,
   fotosDeFlotilla,

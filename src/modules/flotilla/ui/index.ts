@@ -3,6 +3,7 @@ export { altaDeChoferAction } from "./actions/altaDeChoferAction";
 export { altaDeVehiculoAction } from "./actions/altaDeVehiculoAction";
 export { anularCargaAction } from "./actions/anularCargaAction";
 export { asignarPinAction } from "./actions/asignarPinAction";
+export { cargaDelChoferAction } from "./actions/cargaDelChoferAction";
 export { corregirChoferAction } from "./actions/corregirChoferAction";
 export { corregirVehiculoAction } from "./actions/corregirVehiculoAction";
 export { darDeBajaChoferAction } from "./actions/darDeBajaChoferAction";
@@ -10,6 +11,8 @@ export { darDeBajaVehiculoAction } from "./actions/darDeBajaVehiculoAction";
 export { registrarCargaAction } from "./actions/registrarCargaAction";
 export { registrarRegresoAction } from "./actions/registrarRegresoAction";
 export { registrarSalidaAction } from "./actions/registrarSalidaAction";
+export { regresoDelChoferAction } from "./actions/regresoDelChoferAction";
+export { salidaDelChoferAction } from "./actions/salidaDelChoferAction";
 export { BajaDeRegistro } from "./BajaDeRegistro";
 export { CombustibleDeVehiculo } from "./CombustibleDeVehiculo";
 export { FichaDeVehiculo } from "./FichaDeVehiculo";
@@ -29,6 +32,7 @@ export { HojaDeQrDeUnidad } from "./HojaDeQrDeUnidad";
 export { ListadoDeCargas } from "./ListadoDeCargas";
 export { ListadoDeChoferes } from "./ListadoDeChoferes";
 export { ListadoDeVehiculos } from "./ListadoDeVehiculos";
+export { PantallaDeChofer } from "./PantallaDeChofer";
 export {
   PestanasDeFlotilla,
   type SeccionDeFlotilla,

@@ -75,7 +75,7 @@ describe("salida de un viaje", () => {
       {
         ...salida,
         ayuntamientoId: OPERADOR.ayuntamientoId,
-        registradoPorUsuarioId: "usuario-1",
+        registradoPor: { usuarioId: "usuario-1" },
       },
     );
     expect(registrarMock).toHaveBeenCalledWith(

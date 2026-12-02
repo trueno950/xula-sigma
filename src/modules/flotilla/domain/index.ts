@@ -1,4 +1,10 @@
 export {
+  FotoFaltanteError,
+  nombresCortos,
+  PinIncorrectoError,
+  SinViajeAbiertoError,
+} from "./capturaDeChofer";
+export {
   MOTIVOS_DE_VIAJE,
   type MotivoDeViaje,
   TIPOS_DE_VEHICULO,

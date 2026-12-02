@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { RepositorioDeCargas } from "../application/puertosDeCombustible";
 import { FolioDeCargaDuplicadoError } from "../domain";
+import { columnasDeAutor } from "./columnasDeAutor";
 import { ultimoKm } from "./columnasDeVehiculo";
 import { cargasDeCombustible, vehiculos } from "./esquema";
 import { violaRestriccionUnica } from "./violacionDeRestriccion";
@@ -23,11 +24,11 @@ export const repositorioDeCargasSql: RepositorioDeCargas = {
     return { deBaja: fila.bajaEn !== null, ultimoKm: fila.ultimoKm };
   },
 
-  async crear(tx, datos) {
+  async crear(tx, { registradoPor, ...datos }) {
     try {
       const [fila] = await tx
         .insert(cargasDeCombustible)
-        .values(datos)
+        .values({ ...datos, ...columnasDeAutor(registradoPor) })
         .returning({ id: cargasDeCombustible.id });
       if (!fila) throw new Error("La carga no devolvio su id.");
       return fila.id;

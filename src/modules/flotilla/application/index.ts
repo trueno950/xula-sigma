@@ -1,4 +1,5 @@
 export { crearBitacoraDeViajes } from "./bitacoraDeViajes";
+export { crearCapturaDeChofer } from "./capturaDeChofer";
 export {
   crearConsultasDeViajes,
   LIMITE_DE_HISTORIAL,
@@ -25,6 +26,12 @@ export type {
   VehiculoGuardado,
   ViajeParaRegreso,
 } from "./puertos";
+export type {
+  IdentidadDeChofer,
+  LectorDeCapturaDeChofer,
+  UnidadDelChofer,
+  VerificacionDePin,
+} from "./puertosDeCapturaDeChofer";
 export type {
   CargaGuardada,
   CargaListada,

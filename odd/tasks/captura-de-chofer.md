@@ -51,7 +51,7 @@ Playwright. Scope de commits: `operacion`.
 | T1 | S3 | inline | hecho | ver L3 |
 | T2 | S2, S3, S6 | inline | hecho | ver L4 |
 | T3 | S4, S6 | inline | hecho | ver L5 |
-| T4 | S5, S6 | inline | pendiente | |
+| T4 | S5, S6 | inline | en curso | ver L6 |
 
 - T1: `shared/almacen` con la conexión a R2 que comparte el escudo y un
   almacén de archivos privados (guardar y leer por clave, con tipo de
@@ -115,3 +115,15 @@ PR 2 = T3 y T4.
   dominio, el hash, la asignación contra Postgres y la acción; el trazo del
   QR y la hoja se escribieron con su test en el mismo paso. `pnpm test` 5046
   en verde, `pnpm check` limpio, E2E de PIN y flotilla 6/6.
+- **L6** — T4: migración `0034_captura_de_chofer` (`viajes` y
+  `cargas_de_combustible` admiten `registrado_por_chofer_id` con FK compuesta
+  al chofer del municipio y CHECK `*_un_autor`: exactamente un autor; el
+  usuario deja de ser obligatorio). `escribirComo` separa la autoría del
+  permiso: el palacio firma con su usuario y el chofer sin actor, con
+  acciones `*_POR_CHOFER`. `capturaDeChofer` exige fotos, después el PIN
+  (`limitarFallos` cuenta solo los fallos; con `limitarRitmo` cada captura
+  gastaba la ventana) y reutiliza `salidaComo`, `regresoComo` y
+  `registrarComo`. Pantalla pública `/chofer/[vehiculoId]` sin sesión, con
+  nombres cortos (`nombresCortos`) de los choferes con PIN; los listados
+  marcan «Capturado por el chofer». RED observado en aislamiento,
+  `limitarFallos`, dominio, caso de uso, acciones y pantalla.
