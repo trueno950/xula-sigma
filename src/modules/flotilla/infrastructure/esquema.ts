@@ -50,6 +50,8 @@ export const viajes = pgTable(
     /** Quien capturo la salida: un usuario del panel o el chofer por QR. */
     registradoPorUsuarioId: uuid(),
     registradoPorChoferId: uuid().$type<ChoferId>(),
+    // Quien cerro el viaje desde el QR; el palacio queda en la bitacora.
+    regresoPorChoferId: uuid().$type<ChoferId>(),
   },
   (t) => [
     index("viajes_tenant_idx").on(t.ayuntamientoId),
@@ -80,6 +82,11 @@ export const viajes = pgTable(
       columns: [t.registradoPorChoferId, t.ayuntamientoId],
       foreignColumns: [choferes.id, choferes.ayuntamientoId],
       name: "viajes_registrado_por_chofer_tenant_fk",
+    }),
+    foreignKey({
+      columns: [t.regresoPorChoferId, t.ayuntamientoId],
+      foreignColumns: [choferes.id, choferes.ayuntamientoId],
+      name: "viajes_regreso_por_chofer_tenant_fk",
     }),
     check(
       "viajes_un_autor",

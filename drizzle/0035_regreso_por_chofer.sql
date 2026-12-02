@@ -1,0 +1,2 @@
+ALTER TABLE "viajes" ADD COLUMN "regreso_por_chofer_id" uuid;--> statement-breakpoint
+ALTER TABLE "viajes" ADD CONSTRAINT "viajes_regreso_por_chofer_tenant_fk" FOREIGN KEY ("regreso_por_chofer_id","ayuntamiento_id") REFERENCES "public"."choferes"("id","ayuntamiento_id") ON DELETE no action ON UPDATE no action;

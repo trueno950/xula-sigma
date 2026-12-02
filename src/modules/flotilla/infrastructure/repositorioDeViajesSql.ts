@@ -65,10 +65,15 @@ export const repositorioDeViajesSql: RepositorioDeViajes = {
       : null;
   },
 
-  async cerrar(tx, id, kmLlegada) {
+  async cerrar(tx, id, { kmLlegada, registradoPor }) {
     await tx
       .update(viajes)
-      .set({ kmLlegada, regresaEn: sql`now()` })
+      .set({
+        kmLlegada,
+        regresaEn: sql`now()`,
+        regresoPorChoferId:
+          columnasDeAutor(registradoPor).registradoPorChoferId,
+      })
       .where(and(eq(viajes.id, id), isNull(viajes.regresaEn)));
   },
 };

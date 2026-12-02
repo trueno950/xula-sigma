@@ -1,7 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { verificarClave } from "@/shared/auth/contrasenia";
 import { limitarFallos } from "@/shared/auth/limitarRitmo";
-import { withTenant } from "@/shared/tenancy/withTenant";
 import type { VerificacionDePin } from "../application/puertosDeCapturaDeChofer";
 import { choferes } from "./esquema";
 
@@ -20,13 +19,11 @@ export const verificarPinDeChofer: VerificacionDePin = (
       { tipo: "chofer", valor: choferId },
       { tipo: "ip", valor: ip },
     ],
-    async () => {
-      const [fila] = await withTenant(ayuntamientoId, (tx) =>
-        tx
-          .select({ pinHash: choferes.pinHash })
-          .from(choferes)
-          .where(and(eq(choferes.id, choferId), isNull(choferes.bajaEn))),
-      );
+    async (tx) => {
+      const [fila] = await tx
+        .select({ pinHash: choferes.pinHash })
+        .from(choferes)
+        .where(and(eq(choferes.id, choferId), isNull(choferes.bajaEn)));
       return fila?.pinHash ? verificarClave(fila.pinHash, pin) : false;
     },
   );

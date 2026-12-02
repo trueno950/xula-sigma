@@ -25,9 +25,11 @@ import {
 import { cerrarConexion, withTenant } from "@/shared/tenancy/withTenant";
 import { KmDeSalidaMenorError, PinIncorrectoError } from "./domain";
 import { unidadDePrueba } from "./flotillaDePrueba";
+import { viajes } from "./infrastructure/esquema";
 
 vi.stubEnv("XULA_ALMACEN_EN_MEMORIA", "1");
 const {
+  bitacoraDeViajes,
   capturaDeChofer,
   consultasDeViajes,
   controlDeCombustible,
@@ -75,6 +77,30 @@ const salida = (kmSalida = 1010) => ({
 });
 
 describe("captura del chofer contra Postgres", () => {
+  it("el regreso del chofer sobre una salida del palacio queda firmado por el", async () => {
+    const { identidad, vehiculoId, choferId } = await unidadConPin();
+    const operador = contextoDe(gente, "motul", "OPERADOR");
+    const viajeId = await bitacoraDeViajes.salida(
+      { ...salida(), vehiculoId, choferId },
+      operador,
+    );
+
+    await capturaDeChofer.regreso(identidad, {
+      kmLlegada: 1050,
+      fotoDelOdometro: JPEG,
+    });
+
+    const [fila] = await withTenant(motul, (tx) =>
+      tx
+        .select({ regresoPorChoferId: viajes.regresoPorChoferId })
+        .from(viajes)
+        .where(eq(viajes.id, viajeId)),
+    );
+    expect(fila?.regresoPorChoferId).toBe(choferId);
+    const [viaje] = await consultasDeViajes.listar({}, admin());
+    expect(viaje?.capturadoPorChofer).toBe(true);
+  });
+
   it("salida, carga y regreso quedan firmados por el chofer", async () => {
     const { identidad } = await unidadConPin();
 

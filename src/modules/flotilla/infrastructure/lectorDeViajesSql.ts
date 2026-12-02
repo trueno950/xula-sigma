@@ -20,7 +20,7 @@ const columnas = {
   regresaEn: viajes.regresaEn,
   kmLlegada: viajes.kmLlegada,
   fotos: fotosDeLaFila("viaje_id", viajes.id),
-  capturadoPorChofer: sql<boolean>`${viajes.registradoPorChoferId} IS NOT NULL`,
+  capturadoPorChofer: sql<boolean>`num_nonnulls(${viajes.registradoPorChoferId}, ${viajes.regresoPorChoferId}) > 0`,
 };
 
 /** El dia civil de la salida: el servidor corre en UTC. */

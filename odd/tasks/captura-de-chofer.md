@@ -127,3 +127,9 @@ PR 2 = T3 y T4.
   nombres cortos (`nombresCortos`) de los choferes con PIN; los listados
   marcan «Capturado por el chofer». RED observado en aislamiento,
   `limitarFallos`, dominio, caso de uso, acciones y pantalla.
+- **L7** — Revisión de f39f11c (corrección): `limitarFallos` contaba, verificaba
+  y anotaba en transacciones separadas y ocho envíos en paralelo verificaban
+  ocho PIN; ahora todo va en una transacción con `pg_advisory_xact_lock` por
+  clave (RED observado: 8 verificaciones contra 5). El regreso del chofer no
+  guardaba quién lo capturó: migración `0035_regreso_por_chofer`
+  (`viajes.regreso_por_chofer_id` con FK compuesta).

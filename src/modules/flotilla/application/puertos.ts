@@ -135,5 +135,9 @@ export type RepositorioDeViajes = {
     tx: TransaccionTenant,
     id: ViajeId,
   ): Promise<ViajeParaRegreso | null>;
-  cerrar(tx: TransaccionTenant, id: ViajeId, kmLlegada: number): Promise<void>;
+  cerrar(
+    tx: TransaccionTenant,
+    id: ViajeId,
+    regreso: { kmLlegada: number; registradoPor: Capturista },
+  ): Promise<void>;
 };

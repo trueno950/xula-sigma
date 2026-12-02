@@ -96,7 +96,10 @@ export function crearBitacoraDeViajes(
         if (!viaje) throw new NoEncontradoError();
         if (viaje.cerrado) throw new ViajeCerradoError();
         validarRegreso({ kmSalida: viaje.kmSalida, kmLlegada });
-        await repositorio.cerrar(tx, viajeId, kmLlegada);
+        await repositorio.cerrar(tx, viajeId, {
+          kmLlegada,
+          registradoPor: autoria.registradoPor,
+        });
         await guardarFotos(tx, {
           ayuntamientoId: autoria.ayuntamientoId,
           destino: { viajeId },

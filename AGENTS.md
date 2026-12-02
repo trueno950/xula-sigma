@@ -836,7 +836,8 @@ Notas que no caben en la tabla, una por fila que las necesita:
   viaje abierto que el palacio. Todo vuelve a `/chofer/[vehiculoId]`; sin un
   `vehiculoId` válido no hay pantalla y cae a `/chofer`, que es 404. La
   bitácora queda sin actor -el chofer no es usuario- con acciones `*_POR_CHOFER`,
-  y la fila guarda `registrado_por_chofer_id`.
+  y la fila guarda `registrado_por_chofer_id` o, en el regreso,
+  `regreso_por_chofer_id`.
 - `registrarCargaAction`/`anularCargaAction` (`flotilla`, S2-S5 de
   `odd/tasks/combustible.md`): mismo motivo y mismo catalogo que las de
   viajes. La carga la capturan `OPERADOR` y `ADMIN_MUNICIPAL`

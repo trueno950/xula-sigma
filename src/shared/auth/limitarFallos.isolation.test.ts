@@ -65,6 +65,25 @@ describe("limitarFallos", () => {
     expect(acertar).not.toHaveBeenCalled();
   });
 
+  it("ocho fallos en paralelo no verifican mas PIN que el limite", async () => {
+    const verificados = vi.fn(async () => {
+      // Lo que tarda argon2: el hueco entre contar y anotar.
+      await new Promise((listo) => setTimeout(listo, 40));
+      return false;
+    });
+
+    const resultados = await Promise.allSettled(
+      Array.from({ length: 8 }, () =>
+        limitarFallos(motul, ventanas, verificados),
+      ),
+    );
+
+    expect(verificados).toHaveBeenCalledTimes(LIMITES.chofer);
+    expect(
+      resultados.filter((r) => r.status === "rejected").map((r) => r.reason),
+    ).toEqual(Array(8 - LIMITES.chofer).fill(expect.any(RitmoExcedidoError)));
+  });
+
   it("los fallos de un municipio no cuentan en otro", async () => {
     for (let i = 0; i < LIMITES.chofer; i += 1) await fallar();
 
