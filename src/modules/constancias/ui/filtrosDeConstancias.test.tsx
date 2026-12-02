@@ -45,6 +45,28 @@ describe("FiltrosDeConstancias, el formulario nativo", () => {
     expect(filtros).toContain(">Buscar<");
   });
 
+  it("ofrece tipo y rango de emision en el mismo GET y conserva lo elegido", () => {
+    const filtros = html({
+      tipo: "ORIGEN",
+      desde: "2026-01-05",
+      hasta: "2026-02-10",
+    });
+
+    expect(filtros).toMatch(/<option value="ORIGEN"[^>]*selected/);
+    expect(filtros).toMatch(
+      /<input[^>]*name="desde"[^>]*type="date"|<input[^>]*type="date"[^>]*name="desde"/,
+    );
+    expect(filtros).toContain('value="2026-01-05"');
+    expect(filtros).toContain('value="2026-02-10"');
+    expect(textoPlano(filtros)).toContain("Emitida desde");
+    expect(textoPlano(filtros)).toContain("Emitida hasta");
+  });
+
+  // Ningun campo de filtro es obligatorio: «Todos» y vacio son respuestas.
+  it("no pide validacion del navegador", () => {
+    expect(html()).not.toMatch(/<(select|input)[^>]*\srequired/);
+  });
+
   it("es una busqueda con nombre para el lector de pantalla", () => {
     expect(html()).toContain('aria-label="Buscar constancias emitidas"');
   });

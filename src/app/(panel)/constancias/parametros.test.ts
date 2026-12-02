@@ -41,6 +41,41 @@ describe("leerParametros", () => {
     expect(parametros.orden).toBeUndefined();
   });
 
+  it("lee tipo y rango de fechas", () => {
+    const { filtros } = leerParametros({
+      tipo: "ORIGEN",
+      desde: "2026-01-01",
+      hasta: "2026-01-31",
+    });
+
+    expect(filtros).toEqual({
+      tipo: "ORIGEN",
+      desde: "2026-01-01",
+      hasta: "2026-01-31",
+    });
+  });
+
+  it("un tipo o una fecha que no existen caen solos", () => {
+    const { filtros } = leerParametros({
+      tipo: "BUENA_CONDUCTA",
+      desde: "2026-02-30",
+      hasta: "2026-03-01",
+      estado: "VIGENTE",
+    });
+
+    expect(filtros).toEqual({ estado: "VIGENTE", hasta: "2026-03-01" });
+  });
+
+  // Un rango escrito al reves pide lo mismo que al derecho.
+  it("un rango al reves se invierte", () => {
+    const { filtros } = leerParametros({
+      desde: "2026-05-01",
+      hasta: "2026-04-01",
+    });
+
+    expect(filtros).toEqual({ desde: "2026-04-01", hasta: "2026-05-01" });
+  });
+
   it("sin parametros, todo cae a sus defaults", () => {
     const parametros = leerParametros({});
 

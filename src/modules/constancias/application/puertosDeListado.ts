@@ -1,4 +1,8 @@
-import type { EstadoDeConstancia, OrdenDeConstancias } from "../domain";
+import type {
+  EstadoDeConstancia,
+  OrdenDeConstancias,
+  TipoDeDocumento,
+} from "../domain";
 
 /**
  * Separado de `puertos.ts` por la metrica de lineas por archivo
@@ -9,13 +13,15 @@ import type { EstadoDeConstancia, OrdenDeConstancias } from "../domain";
  */
 
 /**
- * Filtro del listado del panel. Sin `tipo`: `TIPOS_DE_DOCUMENTO` tiene un
- * solo valor hoy (`domain/tipoDeDocumento.ts`), y un filtro sobre una lista
- * cerrada de una sola opcion no deja nada que acotar -se agrega el dia que
- * exista un segundo tipo de documento.
+ * Filtro del listado del panel. `desde` y `hasta` son fechas civiles
+ * (`AAAA-MM-DD`) de emision en Merida, las dos inclusivas: «hasta el 31»
+ * incluye lo emitido el 31 a las 23:59.
  */
 export type FiltrosDeListado = {
   estado?: EstadoDeConstancia;
+  tipo?: TipoDeDocumento;
+  desde?: string;
+  hasta?: string;
 };
 
 /**

@@ -9,7 +9,9 @@ import {
 import type { FiltrosDeListado } from "../application/puertos";
 import {
   ESTADOS_DE_CONSTANCIA,
+  ETIQUETA_CORTA_DE_TIPO_DE_DOCUMENTO,
   ETIQUETA_DE_ESTADO_DE_CONSTANCIA,
+  TIPOS_DE_DOCUMENTO,
 } from "../domain";
 
 type Props = FiltrosDeListado & { q?: string | undefined };
@@ -27,18 +29,19 @@ type Props = FiltrosDeListado & { q?: string | undefined };
  * Los chips de lo puesto no viven aca sino en `ResumenDeConstancias`, junto
  * al conteo: es la misma fila la que dice cuantas hay y por que (S2).
  *
- * Sin `<select>` de tipo de documento -motivo en `FiltrosDeListado`,
- * `application/puertosDeListado.ts`.
+ * Las fechas son `type="date"` y no un selector propio: el navegador ya da
+ * el calendario y sin JavaScript se escribe a mano. Ninguno es obligatorio,
+ * asi que nada lleva `required`.
  */
-export function FiltrosDeConstancias({ q, estado }: Props) {
+export function FiltrosDeConstancias({ q, estado, tipo, desde, hasta }: Props) {
   return (
     <form
       method="get"
       action="/constancias"
       aria-label="Buscar constancias emitidas"
-      className="flex flex-wrap items-end gap-3 rounded-lg border border-caliza-divisor bg-caliza-lienzo p-4 shadow-reposo"
+      className="flex flex-col gap-3 rounded-lg border border-caliza-divisor bg-caliza-lienzo p-4 shadow-reposo"
     >
-      <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:max-w-sm sm:flex-[2_1_16rem]">
+      <div className="flex min-w-0 max-w-xl flex-col gap-1">
         <label htmlFor="q" className={CLASES_DE_ETIQUETA}>
           Buscar constancia
         </label>
@@ -57,8 +60,12 @@ export function FiltrosDeConstancias({ q, estado }: Props) {
             className={`${clasesDeCampo()} pl-9`}
           />
         </div>
+        <p id="q-ayuda" className={CLASES_DE_ETIQUETA}>
+          Por folio (VEC-2026-000018) o por el nombre del titular. No distingue
+          acentos ni mayúsculas.
+        </p>
       </div>
-      <div className="flex w-full min-w-0 flex-col sm:w-auto sm:max-w-56">
+      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
         <CampoDeLista
           id="filtro-estado"
           name="estado"
@@ -71,16 +78,63 @@ export function FiltrosDeConstancias({ q, estado }: Props) {
             ETIQUETA_DE_ESTADO_DE_CONSTANCIA,
           )}
         />
+        <CampoDeLista
+          id="filtro-tipo"
+          name="tipo"
+          etiqueta="Tipo"
+          marcador="Todos"
+          opcional
+          defaultValue={tipo ?? ""}
+          opciones={opcionesEtiquetadas(
+            TIPOS_DE_DOCUMENTO,
+            ETIQUETA_CORTA_DE_TIPO_DE_DOCUMENTO,
+          )}
+        />
+        <CampoDeFecha
+          id="filtro-desde"
+          name="desde"
+          etiqueta="Emitida desde"
+          valor={desde}
+        />
+        <CampoDeFecha
+          id="filtro-hasta"
+          name="hasta"
+          etiqueta="Emitida hasta"
+          valor={hasta}
+        />
+        <div className="[&>button]:w-full">
+          <Boton type="submit" variante="secundaria">
+            Buscar
+          </Boton>
+        </div>
       </div>
-      <div className="w-full sm:w-auto [&>button]:w-full sm:[&>button]:w-auto">
-        <Boton type="submit" variante="secundaria">
-          Buscar
-        </Boton>
-      </div>
-      <p id="q-ayuda" className={`${CLASES_DE_ETIQUETA} basis-full`}>
-        Por folio (VEC-2026-000018) o por el nombre del titular. No distingue
-        acentos ni mayúsculas.
-      </p>
     </form>
+  );
+}
+
+function CampoDeFecha({
+  id,
+  name,
+  etiqueta,
+  valor,
+}: {
+  id: string;
+  name: string;
+  etiqueta: string;
+  valor: string | undefined;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className={CLASES_DE_ETIQUETA}>
+        {etiqueta}
+      </label>
+      <input
+        id={id}
+        name={name}
+        type="date"
+        defaultValue={valor}
+        className={clasesDeCampo()}
+      />
+    </div>
   );
 }

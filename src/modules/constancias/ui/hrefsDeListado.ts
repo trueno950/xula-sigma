@@ -2,6 +2,11 @@ import { TAMANO_DE_PAGINA } from "../application/listarConstancias";
 import type { FiltrosDeListado } from "../application/puertos";
 import type { OrdenDeConstancias } from "../domain";
 
+/** En el orden en que viajan por la URL. */
+const CAMPOS_DE_FILTRO = ["estado", "tipo", "desde", "hasta"] as const;
+
+export type CampoDeFiltro = (typeof CAMPOS_DE_FILTRO)[number];
+
 type ParametrosDeListado = {
   readonly filtros?: FiltrosDeListado | undefined;
   readonly q?: string | undefined;
@@ -10,7 +15,7 @@ type ParametrosDeListado = {
 };
 
 /**
- * El `?estado=&q=&ordenar=&direccion=&limite=` de `/constancias`, sin
+ * El `?estado=&tipo=&desde=&hasta=&q=&ordenar=&direccion=&limite=` de `/constancias`, sin
  * cliente (`design.md`, "Filtros", "Buscador" y "Ordenamiento de
  * columnas"): el encabezado ordenable, "Ver mas" y la "x" del chip son
  * links con query params, nunca `useState` -mismo criterio que
@@ -24,8 +29,10 @@ export function construirHrefDeListado(
 ): string {
   const query = new URLSearchParams();
 
-  if (parametros.filtros?.estado)
-    query.set("estado", parametros.filtros.estado);
+  for (const campo of CAMPOS_DE_FILTRO) {
+    const valor = parametros.filtros?.[campo];
+    if (valor) query.set(campo, valor);
+  }
   if (parametros.q) query.set("q", parametros.q);
   if (parametros.orden) {
     query.set("ordenar", parametros.orden.campo);
@@ -65,16 +72,15 @@ export function hrefSinBusqueda({
 }
 
 /**
- * La "x" del chip de estado: quita el filtro y conserva la busqueda -y el
- * orden pedido-; `limite` se suelta a proposito, mismo criterio que
- * `hrefSinFiltro` de `reportes`: una navegacion que cambia el criterio de
- * filtrado vuelve a la primera pagina.
- *
- * Sin parametro `campo`, a diferencia de `reportes`: `FiltrosDeListado` de
- * este modulo tiene un solo campo filtrable (`estado`, sin `tipo` -decision
- * de arriba), y una union de un solo valor es la misma abstraccion
- * especulativa que `AGENTS.md` pide no escribir.
+ * La "x" del chip de un filtro: quita solo `campo` y conserva los demas
+ * filtros, la busqueda y el orden pedido; `limite` se suelta a proposito,
+ * mismo criterio que `hrefSinFiltro` de `reportes`: una navegacion que
+ * cambia el criterio de filtrado vuelve a la primera pagina.
  */
-export function hrefSinEstado({ q, orden }: ParametrosDeListado): string {
-  return construirHrefDeListado({ q, orden });
+export function hrefSinFiltro(
+  { filtros, q, orden }: ParametrosDeListado,
+  campo: CampoDeFiltro,
+): string {
+  const { [campo]: _quitado, ...resto } = filtros ?? {};
+  return construirHrefDeListado({ filtros: resto, q, orden });
 }

@@ -3,7 +3,7 @@ import {
   construirHrefDeListado,
   hrefDeVerMas,
   hrefSinBusqueda,
-  hrefSinEstado,
+  hrefSinFiltro,
 } from "./hrefsDeListado";
 
 describe("construirHrefDeListado", () => {
@@ -14,6 +14,20 @@ describe("construirHrefDeListado", () => {
   it("agrega el filtro de estado", () => {
     expect(construirHrefDeListado({ filtros: { estado: "VIGENTE" } })).toBe(
       "/constancias?estado=VIGENTE",
+    );
+  });
+
+  it("agrega tipo y rango de fechas", () => {
+    expect(
+      construirHrefDeListado({
+        filtros: {
+          tipo: "BAJOS_RECURSOS",
+          desde: "2026-01-01",
+          hasta: "2026-01-31",
+        },
+      }),
+    ).toBe(
+      "/constancias?tipo=BAJOS_RECURSOS&desde=2026-01-01&hasta=2026-01-31",
     );
   });
 
@@ -74,20 +88,50 @@ describe("hrefDeVerMas", () => {
   });
 });
 
-describe("hrefSinEstado", () => {
-  it("quita el filtro y conserva la busqueda", () => {
-    expect(hrefSinEstado({ q: "Poot" })).toBe("/constancias?q=Poot");
+describe("hrefSinFiltro", () => {
+  const todo = {
+    filtros: {
+      estado: "VIGENTE",
+      tipo: "ORIGEN",
+      desde: "2026-01-01",
+      hasta: "2026-03-31",
+    },
+    q: "Poot",
+    orden: { campo: "folio", direccion: "asc" },
+    limite: 150,
+  } as const;
+
+  it("quita el estado y conserva la busqueda", () => {
+    expect(
+      hrefSinFiltro({ q: "Poot", filtros: { estado: "VIGENTE" } }, "estado"),
+    ).toBe("/constancias?q=Poot");
   });
 
-  it("sin busqueda, vuelve a la ruta limpia", () => {
-    expect(hrefSinEstado({})).toBe("/constancias");
-  });
-
-  it("conserva el orden pedido", () => {
-    expect(hrefSinEstado({ orden: { campo: "folio", direccion: "asc" } })).toBe(
-      "/constancias?ordenar=folio&direccion=asc",
+  it("sin nada mas, vuelve a la ruta limpia", () => {
+    expect(hrefSinFiltro({ filtros: { tipo: "ORIGEN" } }, "tipo")).toBe(
+      "/constancias",
     );
   });
+
+  it.each([
+    [
+      "tipo",
+      "/constancias?estado=VIGENTE&desde=2026-01-01&hasta=2026-03-31&q=Poot&ordenar=folio&direccion=asc",
+    ],
+    [
+      "desde",
+      "/constancias?estado=VIGENTE&tipo=ORIGEN&hasta=2026-03-31&q=Poot&ordenar=folio&direccion=asc",
+    ],
+    [
+      "hasta",
+      "/constancias?estado=VIGENTE&tipo=ORIGEN&desde=2026-01-01&q=Poot&ordenar=folio&direccion=asc",
+    ],
+  ] as const)(
+    "quitar %s conserva los demas y el orden, y vuelve a la primera pagina",
+    (campo, esperado) => {
+      expect(hrefSinFiltro(todo, campo)).toBe(esperado);
+    },
+  );
 });
 
 describe("hrefSinBusqueda", () => {
