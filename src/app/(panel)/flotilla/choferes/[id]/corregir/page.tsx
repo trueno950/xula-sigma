@@ -5,6 +5,7 @@ import {
   AvisosDeFlotilla,
   comoChoferId,
   FormularioDeCorreccionDeChofer,
+  FormularioDePinDeChofer,
   gestionDeChoferes,
 } from "@/modules/flotilla";
 import { contextoActual } from "@/shared/auth";
@@ -56,6 +57,7 @@ export default async function PaginaDeCorreccionDeChofer({
     >
       <AvisosDeFlotilla error={error} />
       <FormularioDeCorreccionDeChofer chofer={chofer} />
+      <FormularioDePinDeChofer chofer={chofer} />
     </PaginaDePanel>
   );
 }

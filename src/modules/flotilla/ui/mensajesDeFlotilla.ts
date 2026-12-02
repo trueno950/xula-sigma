@@ -9,6 +9,7 @@ import {
   KmDeLlegadaMenorError,
   KmDeSalidaMenorError,
   NumeroEconomicoDuplicadoError,
+  PinInvalidoError,
   VehiculoDeBajaError,
   ViajeAbiertoError,
   ViajeCerradoError,
@@ -44,6 +45,9 @@ const ERRORES = {
     "No se pudo guardar la foto y no se registró nada. Intente de nuevo.",
   "anular-sin-confirmar":
     "Para anular la carga, marque la casilla de confirmación.",
+  "pin-invalido": "El PIN tiene que ser de 4 números.",
+  "pin-facil":
+    "Ese PIN es muy fácil de adivinar. Evite números iguales o seguidos, como 1111 o 1234.",
   generico: "No se pudo guardar. Intente de nuevo.",
 } as const;
 
@@ -54,6 +58,7 @@ const CONFIRMACIONES = {
   "vehiculo-corregido": "Datos del vehículo corregidos.",
   "chofer-corregido": "Datos del chofer corregidos.",
   "chofer-dado-de-baja": "Chofer dado de baja.",
+  "pin-asignado": "PIN asignado. Dígaselo al chofer en persona.",
   "salida-registrada": "Salida registrada.",
   "regreso-registrado": "Regreso registrado.",
   "carga-registrada": "Carga de combustible registrada.",
@@ -87,6 +92,9 @@ export function codigoDeError(error: unknown): CodigoDeError {
     return error.motivo === "DEMASIADO_GRANDE"
       ? "foto-muy-pesada"
       : "foto-no-es-imagen";
+  }
+  if (error instanceof PinInvalidoError) {
+    return error.motivo === "TRIVIAL" ? "pin-facil" : "pin-invalido";
   }
   const conocido = CODIGO_POR_ERROR.find(([clase]) => error instanceof clase);
   if (conocido) return conocido[1];

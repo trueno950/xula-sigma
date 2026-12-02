@@ -11,6 +11,7 @@ import type { ChoferGuardado } from "../application";
 const COLUMNAS = [
   { clave: "nombre", etiqueta: "Nombre", ancho: "minmax(0,2fr)" },
   { clave: "licencia", etiqueta: "Licencia vence", ancho: "minmax(0,1fr)" },
+  { clave: "pin", etiqueta: "Captura en celular", ancho: "minmax(8rem,0.8fr)" },
   { clave: "estado", etiqueta: "Estado", ancho: "minmax(7rem,0.8fr)" },
 ] as const;
 
@@ -40,6 +41,7 @@ export function ListadoDeChoferes({
               ? fechaCivilCorta(chofer.licenciaVence)
               : "Sin capturar"}
           </CeldaDeApoyo>
+          <CeldaDeApoyo>{chofer.tienePin ? "Con PIN" : "Sin PIN"}</CeldaDeApoyo>
           <span>
             <InsigniaDeEstado
               tono={chofer.bajaEn ? "neutro" : "exito"}

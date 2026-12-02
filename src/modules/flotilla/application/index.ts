@@ -16,6 +16,7 @@ export type {
   DatosDeChofer,
   DatosDeSalida,
   DatosDeVehiculo,
+  HasheoDePin,
   RepositorioDeChoferes,
   RepositorioDeVehiculos,
   RepositorioDeViajes,

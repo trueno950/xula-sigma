@@ -40,6 +40,8 @@ export type DatosDeChofer = {
 export type ChoferGuardado = DatosDeChofer & {
   id: ChoferId;
   bajaEn: Date | null;
+  /** Si puede capturar desde el celular. El hash nunca sale del repositorio. */
+  tienePin: boolean;
 };
 
 /** Lo que pasa al pedir la baja de un vehiculo activo. */
@@ -77,9 +79,18 @@ export type RepositorioDeChoferes = {
     id: ChoferId,
     datos: DatosDeChofer,
   ): Promise<boolean>;
+  /** `false` si no esta activo en el municipio. */
+  asignarPin(
+    tx: TransaccionTenant,
+    id: ChoferId,
+    digest: string,
+  ): Promise<boolean>;
   porId(tx: TransaccionTenant, id: ChoferId): Promise<ChoferGuardado | null>;
   listar(tx: TransaccionTenant): Promise<readonly ChoferGuardado[]>;
 };
+
+/** Hashea un PIN ya validado. Lo implementa `shared/auth`. */
+export type HasheoDePin = (pin: string) => Promise<string>;
 
 /** Lo que la salida necesita saber de la unidad, leido con la fila bloqueada. */
 export type UnidadParaSalida = {

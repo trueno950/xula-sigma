@@ -27,7 +27,11 @@ Playwright. Scope de commits: `operacion`.
   chofer un PIN de 4 dígitos (se guarda con hash, nunca en claro) y puede
   cambiarlo. Cada unidad tiene un QR imprimible desde su ficha que abre
   `/chofer/<unidad>`. La pantalla no pide cuenta: el chofer elige su nombre y
-  escribe su PIN en cada captura. Tras 5 PIN equivocados del mismo chofer en
+  escribe su PIN en cada captura. A «¿cómo dice el chofer quién es antes de
+  poner su PIN?»: «Toca su nombre (Recomendado)», que decía: «Lista de
+  choferes activos como «Jorge C.» (nombre e inicial), toca el suyo y pone
+  su PIN.» Un PIN de dígitos iguales o en serie (1111, 1234) se rechaza
+  (supuesto). Tras 5 PIN equivocados del mismo chofer en
   15 minutos se rechaza todo intento de ese chofer hasta que pase la ventana.
 - **S5** — Captura del chofer: una sola pantalla con «Salgo» (motivo,
   destino, km y foto del odómetro), «Regresé» (km y foto del odómetro) y
@@ -46,7 +50,7 @@ Playwright. Scope de commits: `operacion`.
 |---|---|---|---|---|
 | T1 | S3 | inline | hecho | ver L3 |
 | T2 | S2, S3, S6 | inline | hecho | ver L4 |
-| T3 | S4, S6 | inline | pendiente | |
+| T3 | S4, S6 | inline | hecho | ver L5 |
 | T4 | S5, S6 | inline | pendiente | |
 
 - T1: `shared/almacen` con la conexión a R2 que comparte el escudo y un
@@ -99,3 +103,15 @@ PR 2 = T3 y T4.
   reducción (`medidaReducida`) se escribió con su test en el mismo paso, sin
   RED aparte. `pnpm test` 5015 en verde; `pnpm check` limpio; E2E de fotos,
   combustible y flotilla 8/8.
+- **L5** (2026-12-02) — El usuario eligió «Toca su nombre (Recomendado)».
+  T3 en `feat/acceso-de-chofer`: migración `0033_pin_de_chofer`
+  (`choferes.pin_hash` con CHECK de prefijo argon2id, `pin_asignado_en`, y
+  el tipo `chofer` en el CHECK de `intentos_acceso` con límite 5 por
+  ventana), `hashDePin` en `shared/auth`, `validarPin` en el dominio,
+  `asignarPin` solo para `ADMIN_MUNICIPAL` con traza `ASIGNACION_DE_PIN`,
+  formulario en la corrección del chofer, «Con PIN»/«Sin PIN» en el
+  listado, y la hoja imprimible `/flotilla/vehiculos/[id]/qr` (el layout
+  del panel esconde la navegación al imprimir). RED observado en el
+  dominio, el hash, la asignación contra Postgres y la acción; el trazo del
+  QR y la hoja se escribieron con su test en el mismo paso. `pnpm test` 5046
+  en verde, `pnpm check` limpio, E2E de PIN y flotilla 6/6.

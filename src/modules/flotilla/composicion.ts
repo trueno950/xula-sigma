@@ -1,4 +1,5 @@
 import { almacenDeArchivos } from "@/shared/almacen";
+import { hashDePin } from "@/shared/auth/pinDeChofer";
 import {
   crearBitacoraDeViajes,
   crearConsultasDeViajes,
@@ -28,6 +29,7 @@ export const gestionDeVehiculos = crearGestionDeVehiculos(
 );
 export const gestionDeChoferes = crearGestionDeChoferes(
   repositorioDeChoferesSql,
+  hashDePin,
 );
 export const bitacoraDeViajes = crearBitacoraDeViajes(
   repositorioDeViajesSql,

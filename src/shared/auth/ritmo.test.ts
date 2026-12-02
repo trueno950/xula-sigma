@@ -75,11 +75,11 @@ describe("superaElLimite", () => {
 });
 
 describe("los limites del diseno", () => {
-  it("son 5 por correo, 20 por IP y 30 por folio, en 15 minutos", () => {
+  it("son 5 por correo, 20 por IP, 30 por folio y 5 por chofer, en 15 minutos", () => {
     // Estan aca escritos como assert y no solo como constante porque son
     // una decision, no un detalle. El racional de cada numero vive en el
     // comentario de `LIMITES` en `ritmo.ts`, no aca.
-    expect(LIMITES).toEqual({ correo: 5, ip: 20, folio: 30 });
+    expect(LIMITES).toEqual({ correo: 5, ip: 20, folio: 30, chofer: 5 });
     expect(VENTANA_MINUTOS).toBe(15);
   });
 });

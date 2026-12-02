@@ -71,9 +71,16 @@ export const choferes = pgTable(
     licenciaVence: date(),
     bajaEn: timestamp({ withTimezone: true }),
     creadoEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** El hash argon2id del PIN de captura; nunca sale de la infraestructura. */
+    pinHash: text(),
+    pinAsignadoEn: timestamp({ withTimezone: true }),
   },
   (t) => [
     index("choferes_tenant_idx").on(t.ayuntamientoId),
+    check(
+      "choferes_pin_es_hash",
+      sql`${t.pinHash} IS NULL OR ${t.pinHash} LIKE '$argon2id$%'`,
+    ),
     unique("choferes_id_tenant_key").on(t.id, t.ayuntamientoId),
     check("choferes_nombre_acotado", largo("nombre", LIMITES.nombreDeChofer)),
     politicaTenant("choferes"),

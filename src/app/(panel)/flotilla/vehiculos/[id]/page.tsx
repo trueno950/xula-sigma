@@ -55,11 +55,18 @@ export default async function PaginaDeVehiculo({
       ancho="detalle"
       accion={
         corrige ? (
-          <EnlaceDeAccion
-            href={`/flotilla/vehiculos/${ficha.vehiculo.id}/corregir`}
-          >
-            Corregir datos
-          </EnlaceDeAccion>
+          <div className="flex flex-wrap gap-2">
+            <EnlaceDeAccion
+              href={`/flotilla/vehiculos/${ficha.vehiculo.id}/qr`}
+            >
+              QR para el chofer
+            </EnlaceDeAccion>
+            <EnlaceDeAccion
+              href={`/flotilla/vehiculos/${ficha.vehiculo.id}/corregir`}
+            >
+              Corregir datos
+            </EnlaceDeAccion>
+          </div>
         ) : undefined
       }
       migaja={

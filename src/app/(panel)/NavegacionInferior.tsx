@@ -46,7 +46,7 @@ export function NavegacionInferior({
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed inset-x-0 bottom-0 z-20 flex items-stretch gap-1 border-t border-caliza-divisor bg-caliza-lienzo px-2 pt-1 pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 flex items-stretch gap-1 border-t border-caliza-divisor bg-caliza-lienzo px-2 pt-1 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       {principales.map(({ nombre, ruta: destino, Icono }) => {
         const activo = estaActivo(ruta, destino);

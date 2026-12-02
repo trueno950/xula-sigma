@@ -56,3 +56,9 @@ export {
   validarRegreso,
   validarSalida,
 } from "./odometro";
+export {
+  LARGO_DE_PIN,
+  type MotivoDePinInvalido,
+  PinInvalidoError,
+  validarPin,
+} from "./pin";

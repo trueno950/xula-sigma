@@ -384,6 +384,7 @@ que devuelva, y devolverlo sería código muerto.
 | `registrarRegresoAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `registrarCargaAction` | `flotilla` | Server Component, `<form action={...}>` |
 | `anularCargaAction` | `flotilla` | Server Component, `<form action={...}>` |
+| `asignarPinAction` | `flotilla` | Server Component, `<form action={...}>` |
 
 Notas que no caben en la tabla, una por fila que las necesita:
 
@@ -806,6 +807,16 @@ Notas que no caben en la tabla, una por fila que las necesita:
   palacio; redactan además `FotoInvalidaError` (`foto-muy-pesada`,
   `foto-no-es-imagen`) y `FotoNoGuardadaError` (`foto-no-guardada`, nada de
   la captura se guarda).
+- `asignarPinAction` (`flotilla`, S4 de `odd/tasks/captura-de-chofer.md`):
+  el `<form>` de «PIN para capturar desde el celular», debajo de la
+  corrección del chofer. Mismo motivo que `corregirChoferAction`: ninguna
+  hoja cliente de por medio. Solo `ADMIN_MUNICIPAL`; el PIN no lleva
+  `required` ni `pattern` (el mensaje lo escribiría el navegador) y el
+  servidor lo valida con `validarPin`: redacta `pin-invalido` -no son cuatro
+  números- y `pin-facil` -iguales o seguidos-, además de `NoAutorizadoError`
+  y `NoEncontradoError`, que cae al listado. Guarda solo el hash argon2id y
+  el PIN no viaja en la URL ni al log. El éxito vuelve al listado, que dice
+  «Con PIN» o «Sin PIN» y nunca el PIN.
 - `registrarCargaAction`/`anularCargaAction` (`flotilla`, S2-S5 de
   `odd/tasks/combustible.md`): mismo motivo y mismo catalogo que las de
   viajes. La carga la capturan `OPERADOR` y `ADMIN_MUNICIPAL`

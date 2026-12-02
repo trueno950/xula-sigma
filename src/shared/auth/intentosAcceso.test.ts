@@ -9,7 +9,7 @@ import { TIPOS_INTENTO } from "./intentosAcceso";
  * `constancias-oficios`, seccion 12).
  */
 describe("TIPOS_INTENTO", () => {
-  it("incluye folio ademas de correo e ip", () => {
-    expect(TIPOS_INTENTO).toEqual(["correo", "ip", "folio"]);
+  it("incluye folio y chofer ademas de correo e ip", () => {
+    expect(TIPOS_INTENTO).toEqual(["correo", "ip", "folio", "chofer"]);
   });
 });
