@@ -70,9 +70,20 @@ async function salidaEnCurso(
   return { soltar, transaccion };
 }
 
-/** Margen para que la operacion concurrente llegue a esperar el lock. */
-const aEsperarElLock = () =>
-  new Promise((resolver) => setTimeout(resolver, 300));
+/**
+ * Espera a que la operacion concurrente este de verdad bloqueada en el lock.
+ * Un tiempo fijo podria soltar antes de que llegue, y el test pasaria sin
+ * probar la carrera. `pg_locks` lo ve cualquier rol.
+ */
+async function aEsperarElLock() {
+  for (let intento = 0; intento < 100; intento++) {
+    const [fila] = await owner<{ esperando: number }[]>`
+      SELECT count(*)::int AS esperando FROM pg_locks WHERE NOT granted`;
+    if ((fila?.esperando ?? 0) > 0) return;
+    await new Promise((resolver) => setTimeout(resolver, 50));
+  }
+  throw new Error("La operacion concurrente nunca llego a esperar el lock.");
+}
 
 describe("flotilla bajo concurrencia", () => {
   it("una baja que espero a una salida ve el viaje que esa salida abrio", async () => {
