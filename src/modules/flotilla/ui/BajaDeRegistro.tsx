@@ -12,6 +12,11 @@ type Props = {
   etiqueta: string;
   opciones: readonly { valor: string; etiqueta: string }[];
   accion: (formData: FormData) => Promise<void>;
+  /** Lo que dice la casilla; por omision, la de una baja. */
+  confirmacion?: string;
+  boton?: string;
+  /** Campos fijos que la accion necesita, como la ficha a la que vuelve. */
+  ocultos?: Readonly<Record<string, string>>;
 };
 
 /**
@@ -26,6 +31,9 @@ export function BajaDeRegistro({
   etiqueta,
   opciones,
   accion,
+  confirmacion = "Confirmo la baja. Deja de aparecer para nuevos viajes.",
+  boton = "Dar de baja",
+  ocultos = {},
 }: Props) {
   if (opciones.length === 0) return null;
 
@@ -34,6 +42,9 @@ export function BajaDeRegistro({
       action={accion}
       className="flex flex-col gap-3 rounded-lg border border-caliza-divisor bg-caliza-lienzo p-4 shadow-reposo"
     >
+      {Object.entries(ocultos).map(([nombre, valor]) => (
+        <input key={nombre} type="hidden" name={nombre} value={valor} />
+      ))}
       <GrupoDeCampos titulo={titulo} nivel="subseccion">
         <CampoDeLista
           id={`baja-${campo}`}
@@ -50,12 +61,12 @@ export function BajaDeRegistro({
             required
             className={`size-5 shrink-0 accent-senial-error ${ANILLO_DE_FOCO}`}
           />
-          Confirmo la baja. Deja de aparecer para nuevos viajes.
+          {confirmacion}
         </label>
       </GrupoDeCampos>
       <div>
         <Boton type="submit" variante="secundaria">
-          Dar de baja
+          {boton}
         </Boton>
       </div>
     </form>

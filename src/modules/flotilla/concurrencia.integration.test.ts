@@ -12,8 +12,12 @@ import {
   sembrar,
 } from "@/shared/tenancy/municipiosDePrueba";
 import { cerrarConexion } from "@/shared/tenancy/withTenant";
-import { bitacoraDeViajes, gestionDeVehiculos } from "./composicion";
-import { ViajeAbiertoError } from "./domain";
+import {
+  bitacoraDeViajes,
+  controlDeCombustible,
+  gestionDeVehiculos,
+} from "./composicion";
+import { KmDeCargaMenorError, ViajeAbiertoError } from "./domain";
 import { unidadDePrueba } from "./flotillaDePrueba";
 
 let gente: GentePorMunicipio;
@@ -25,7 +29,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await owner`TRUNCATE viajes, vehiculos, choferes`;
+  await owner`TRUNCATE cargas_de_combustible, viajes, vehiculos, choferes`;
 });
 
 afterAll(async () => {
@@ -35,13 +39,30 @@ afterAll(async () => {
 });
 
 /**
- * Una salida que tomo la fila del vehiculo y abrio su viaje, sin confirmar
- * todavia. `soltar` hace el COMMIT: hasta entonces, quien pida la misma
- * fila con FOR UPDATE espera.
+ * Una escritura que tomo la fila del vehiculo y guardo su fila, sin
+ * confirmar todavia: por omision, una salida que abrio su viaje. `soltar`
+ * hace el COMMIT: hasta entonces, quien pida la misma fila con FOR UPDATE
+ * espera.
  */
-async function salidaEnCurso(
-  unidad: Awaited<ReturnType<typeof unidadDePrueba>>,
-) {
+type Unidad = Awaited<ReturnType<typeof unidadDePrueba>>;
+type TxParalela = Parameters<Parameters<typeof enTransaccionParalela>[1]>[0];
+type Guardar = (
+  tx: TxParalela,
+  datos: Unidad & { registradoPor: string },
+) => Promise<unknown>;
+
+const abrirViaje: Guardar = (tx, { vehiculoId, choferId, registradoPor }) =>
+  tx`INSERT INTO viajes (ayuntamiento_id, vehiculo_id, chofer_id,
+      registrado_por_usuario_id, motivo, destino, km_salida)
+    VALUES (${motul}, ${vehiculoId}, ${choferId},
+      ${registradoPor}, 'OBRA_PUBLICA', 'Kini', 1000)`;
+
+const cargarA2000: Guardar = (tx, { vehiculoId, registradoPor }) =>
+  tx`INSERT INTO cargas_de_combustible (ayuntamiento_id, vehiculo_id, litros,
+      km, folio, registrado_por_usuario_id)
+    VALUES (${motul}, ${vehiculoId}, 40, 2000, 'T-1', ${registradoPor})`;
+
+async function salidaEnCurso(unidad: Unidad, guardar: Guardar = abrirViaje) {
   let soltar = () => {};
   const liberada = new Promise<void>((resolver) => {
     soltar = resolver;
@@ -56,10 +77,7 @@ async function salidaEnCurso(
 
   const transaccion = enTransaccionParalela(motul, async (tx) => {
     await tx`SELECT id FROM vehiculos WHERE id = ${unidad.vehiculoId} FOR UPDATE`;
-    await tx`INSERT INTO viajes (ayuntamiento_id, vehiculo_id, chofer_id,
-        registrado_por_usuario_id, motivo, destino, km_salida)
-      VALUES (${motul}, ${unidad.vehiculoId}, ${unidad.choferId},
-        ${registradoPor}, 'OBRA_PUBLICA', 'Kini', 1000)`;
+    await guardar(tx, { ...unidad, registradoPor });
     // El xid de 32 bits es el que `pg_locks.transactionid` muestra.
     const [{ xid } = { xid: "" }] = await tx<{ xid: string }[]>`
       SELECT (txid_current() % 4294967296)::text AS xid`;
@@ -128,5 +146,28 @@ describe("flotilla bajo concurrencia", () => {
     await transaccion;
 
     expect(await salida).toBeInstanceOf(ViajeAbiertoError);
+  });
+
+  it("una carga que espero a otra ve el km que esa otra guardo", async () => {
+    const unidad = await unidadDePrueba(motul);
+    const { soltar, transaccion, xid } = await salidaEnCurso(
+      unidad,
+      cargarA2000,
+    );
+
+    const carga = controlDeCombustible
+      .registrar(
+        { vehiculoId: unidad.vehiculoId, litros: 40, km: 1500, folio: "T-2" },
+        admin(),
+      )
+      .then(
+        () => "cargo",
+        (error: unknown) => error,
+      );
+    await aEsperarElLock(xid);
+    soltar();
+    await transaccion;
+
+    expect(await carga).toBeInstanceOf(KmDeCargaMenorError);
   });
 });

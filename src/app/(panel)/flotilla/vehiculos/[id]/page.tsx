@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import {
   AvisosDeFlotilla,
+  CombustibleDeVehiculo,
   comoVehiculoId,
   consultasDeViajes,
+  controlDeCombustible,
   FichaDeVehiculo,
 } from "@/modules/flotilla";
 import { contextoActual } from "@/shared/auth";
@@ -36,13 +38,15 @@ export default async function PaginaDeVehiculo({
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
   // Una unidad de otro municipio no se lee bajo RLS: responde 404 (regla 8).
-  const ficha = await consultasDeViajes.ficha(
-    comoVehiculoId(id.data),
+  const vehiculoId = comoVehiculoId(id.data);
+  const ficha = await consultasDeViajes.ficha(vehiculoId, contexto);
+  if (!ficha) notFound();
+  const combustible = await controlDeCombustible.deVehiculo(
+    vehiculoId,
     contexto,
   );
-  if (!ficha) notFound();
-  const corrige =
-    puedeAdministrarFlotilla(contexto.usuario.rol) && !ficha.vehiculo.bajaEn;
+  const administra = puedeAdministrarFlotilla(contexto.usuario.rol);
+  const corrige = administra && !ficha.vehiculo.bajaEn;
   const avisos = avisosDe(await searchParams);
 
   return (
@@ -71,6 +75,11 @@ export default async function PaginaDeVehiculo({
     >
       <AvisosDeFlotilla {...avisos} />
       <FichaDeVehiculo ficha={ficha} />
+      <CombustibleDeVehiculo
+        vehiculoId={ficha.vehiculo.id}
+        {...combustible}
+        puedeAnular={administra}
+      />
     </PaginaDePanel>
   );
 }
