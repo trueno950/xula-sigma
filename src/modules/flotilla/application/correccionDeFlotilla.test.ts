@@ -24,14 +24,6 @@ const contextoCon = (
 const ADMIN = contextoCon("ADMIN_MUNICIPAL");
 const VEHICULO = "33333333-3333-4333-8333-333333333333" as VehiculoId;
 const CHOFER = "44444444-4444-4444-8444-444444444444" as ChoferId;
-const _datosDeVehiculo = {
-  numeroEconomico: "U-01",
-  placas: "YUC-123",
-  descripcion: "Nissan NP300",
-  tipo: "CAMIONETA" as const,
-  odometroInicial: 1000,
-};
-
 const vehiculos = {
   crear: vi.fn(),
   darDeBaja: vi.fn(),

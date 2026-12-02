@@ -777,7 +777,9 @@ Notas que no caben en la tabla, una por fila que las necesita:
   mismo motivo y mismo catalogo que las cuatro de arriba, con los campos del
   alta llenos. El id va en un campo oculto y se valida como uuid; sin uno
   valido no hay formulario al que volver y caen al listado. El rechazo vuelve
-  a `/corregir`; el exito, a la ficha de la unidad o al listado de choferes.
+  a `/corregir`, salvo `NoEncontradoError`, que cae al listado: ese formulario
+  responde 404 para un registro de baja y el mensaje se perderia. El exito
+  vuelve a la ficha de la unidad o al listado de choferes.
   Redactan `NoAutorizadoError`, `NoEncontradoError` -de otro municipio o de
   baja- y, la de vehiculo, `NumeroEconomicoDuplicadoError`. **El odometro
   inicial no se corrige**: el esquema no lo lee y el caso de uso no lo recibe,

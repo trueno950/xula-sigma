@@ -14,6 +14,12 @@ type Envio = {
   ok: CodigoDeConfirmacion;
   /** Donde se corrige el rechazo, si no es `ruta`: el formulario mismo. */
   rutaDeError?: string;
+  /**
+   * Donde cae un registro que ya no existe. El formulario de una correccion
+   * responde 404 para una unidad de baja, asi que su rechazo no puede volver
+   * ahi: se perderia el mensaje.
+   */
+  rutaSiNoExiste?: string;
   trabajo: (contexto: ContextoActual) => Promise<unknown>;
 };
 
@@ -29,6 +35,7 @@ export async function ejecutar({
   ruta,
   ok,
   rutaDeError = ruta,
+  rutaSiNoExiste = rutaDeError,
   trabajo,
 }: Envio): Promise<void> {
   const contexto = await contextoActual();
@@ -37,7 +44,11 @@ export async function ejecutar({
   try {
     await trabajo(contexto);
   } catch (error) {
-    volverConError(rutaDeError, codigoDeError(error));
+    const codigo = codigoDeError(error);
+    volverConError(
+      codigo === "no-encontrado" ? rutaSiNoExiste : rutaDeError,
+      codigo,
+    );
   }
 
   revalidatePath("/flotilla", "layout");

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NoEncontradoError } from "@/shared/lib/errores";
 import { NumeroEconomicoDuplicadoError } from "../../domain";
 
 class Redireccion extends Error {
@@ -43,14 +44,6 @@ const vehiculo = {
   tipo: "CAMIONETA",
   odometroInicial: "12480",
 };
-const _salida = {
-  vehiculoId: UUID,
-  choferId: UUID,
-  motivo: "OBRA_PUBLICA",
-  destino: "Kini",
-  kmSalida: "12500",
-};
-
 // Ver `acciones.test.ts`: `reset` para que un rechazo no se filtre.
 beforeEach(() => vi.resetAllMocks());
 
@@ -146,6 +139,53 @@ describe("correccion", () => {
         ),
       ),
     ).toBe(`/flotilla/choferes/${UUID}/corregir?error=datos-invalidos`);
+    expect(composicion.gestionDeChoferes.corregir).not.toHaveBeenCalled();
+  });
+});
+
+describe("correccion de un registro que ya no existe", () => {
+  it.each([
+    {
+      caso: "la unidad",
+      enviar: () =>
+        corregirVehiculoAction(
+          formulario({
+            vehiculoId: UUID,
+            numeroEconomico: "P-03",
+            placas: "YUC-1",
+            descripcion: "Nissan",
+            tipo: "CAMIONETA",
+          }),
+        ),
+      corregir: composicion.gestionDeVehiculos.corregir,
+      destino: "/flotilla/vehiculos?error=no-encontrado",
+    },
+    {
+      caso: "el chofer",
+      enviar: () =>
+        corregirChoferAction(
+          formulario({ choferId: UUID, nombre: "Jose Can", licenciaVence: "" }),
+        ),
+      corregir: composicion.gestionDeChoferes.corregir,
+      destino: "/flotilla/choferes?error=no-encontrado",
+    },
+  ])(
+    "$caso que se dio de baja mientras se corregia vuelve al listado con su mensaje",
+    async ({ enviar, corregir, destino }) => {
+      corregir.mockRejectedValue(new NoEncontradoError());
+
+      expect(await destinoDe(enviar())).toBe(destino);
+    },
+  );
+
+  it("un chofer con un id que no es uuid vuelve al listado", async () => {
+    expect(
+      await destinoDe(
+        corregirChoferAction(
+          formulario({ choferId: "x", nombre: "Jose Can", licenciaVence: "" }),
+        ),
+      ),
+    ).toBe("/flotilla/choferes?error=datos-invalidos");
     expect(composicion.gestionDeChoferes.corregir).not.toHaveBeenCalled();
   });
 });

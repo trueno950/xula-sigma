@@ -131,3 +131,11 @@ Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
   (`CamposDeVehiculo`, `CamposDeChofer`). RED observado en los casos de uso.
   E2E 5/5. La migración 0029 en cada entorno queda para quien despliega: no
   hay autorización para operar bases remotas.
+- **L9** — Revisión de `c468390` aprobada. Corregido: un registro dado de
+  baja mientras se corregía caía en un 404 sin mensaje; ahora el rechazo
+  `no-encontrado` vuelve al listado (`rutaSiNoExiste` en `borde.ts`, RED
+  observado). Se quitaron fixtures muertos y la doble validación del id, y
+  se probó el id inválido del chofer. Sin cambio: la traza de una corrección
+  guarda el id y no los valores previos, igual que las demás escrituras del
+  proyecto; guardar el antes y el después sería un cambio de la bitácora
+  entera.

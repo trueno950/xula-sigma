@@ -6,7 +6,6 @@ import { comoChoferId } from "../../domain";
 import { ejecutar, volverConError } from "./borde";
 import { datosDeChofer } from "./campos";
 
-const esquema = datosDeChofer.extend({ choferId: z.uuid() });
 const RUTA = "/flotilla/choferes";
 
 export async function corregirChoferAction(formData: FormData): Promise<void> {
@@ -15,15 +14,19 @@ export async function corregirChoferAction(formData: FormData): Promise<void> {
   if (!id.success) return volverConError(RUTA, "datos-invalidos");
   const formulario = `${RUTA}/${id.data}/corregir`;
 
-  const analisis = esquema.safeParse(entrada);
+  const analisis = datosDeChofer.safeParse(entrada);
   if (!analisis.success) return volverConError(formulario, "datos-invalidos");
-  const { choferId, ...datos } = analisis.data;
 
   await ejecutar({
     ruta: RUTA,
     rutaDeError: formulario,
+    rutaSiNoExiste: RUTA,
     ok: "chofer-corregido",
     trabajo: (contexto) =>
-      gestionDeChoferes.corregir(comoChoferId(choferId), datos, contexto),
+      gestionDeChoferes.corregir(
+        comoChoferId(id.data),
+        analisis.data,
+        contexto,
+      ),
   });
 }
