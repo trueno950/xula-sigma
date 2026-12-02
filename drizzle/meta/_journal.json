@@ -225,6 +225,13 @@
       "when": 1796222000527,
       "tag": "0031_anular_cargas",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796232036806,
+      "tag": "0032_fotos_de_flotilla",
+      "breakpoints": true
     }
   ]
 }
