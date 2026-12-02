@@ -150,6 +150,15 @@ test("un refresco con datos distintos redibuja los pines y conserva el zoom (S1)
   const alejar = region.getByRole("button", { name: "Zoom out" });
   await alejar.evaluate((nodo) => nodo.setAttribute("data-mapa-original", ""));
 
+  // La leyenda arranca plegada: se espera a que el cliente la pliegue y se
+  // abre con un clic, como lo haria la operadora.
+  const leyenda = page.getByRole("region", { name: "Leyenda del mapa" });
+  await expect(leyenda.locator("details").first()).toHaveJSProperty(
+    "open",
+    false,
+  );
+  await leyenda.locator("summary").first().click();
+
   await ponerObraEnEjecucion();
   await page.getByRole("button", { name: "Actualizar ahora" }).click();
   // Los datos nuevos llegaron cuando la leyenda ya cuenta el estado nuevo.
