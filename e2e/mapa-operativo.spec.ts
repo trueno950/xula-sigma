@@ -425,7 +425,9 @@ test("mapa operativo publica la leyenda dentro del mapa, con sus conteos", async
   });
   const porEstado = leyenda.getByRole("list", { name: "Conteo por estado" });
 
+  // Arranca plegada en cualquier ancho; un clic en su cabecera la abre.
   await expect(leyenda).toBeVisible();
+  await leyenda.locator("summary").first().click();
   await expect(deReportes).toContainText(/Bache\s*1/);
   await expect(deIntervenciones).toContainText(/Obra\s*1/);
   await expect(deIntervenciones).toContainText(/Mantenimiento\s*1/);
@@ -575,6 +577,10 @@ test("a 390px los filtros se pliegan detras de «Filtros (N)»", async ({
   ).toBeLessThan(80);
   // La leyenda tambien arranca plegada: abierta tapa casi todo el mapa.
   await expect(pliegueDeLeyenda(page)).toHaveJSProperty("open", false);
+  // Ocultar el listado solo existe donde va al lado del mapa.
+  await expect(
+    page.getByRole("button", { name: "Ocultar listado" }),
+  ).toBeHidden();
 
   await plegable.click();
   await expect(pliegue).toHaveJSProperty("open", true);
@@ -602,9 +608,10 @@ test("a 1440px el mapa y su panel van lado a lado", async ({ page }, info) => {
   await elegirTerritorio(page, escenario.origenId);
 
   // Desde 1024px la barra esta abierta de entrada: la abre el cliente al
-  // montar, no el HTML del servidor.
+  // montar, no el HTML del servidor. La leyenda no: abierta tapaba casi la
+  // mitad del mapa, y se abre con un clic.
   await expect(pliegueDeFiltros(page)).toHaveJSProperty("open", true);
-  await expect(pliegueDeLeyenda(page)).toHaveJSProperty("open", true);
+  await expect(pliegueDeLeyenda(page)).toHaveJSProperty("open", false);
 
   const figura = page.getByRole("figure", { name: "Mapa de hechos por calle" });
   const panel = page.getByRole("region", { name: "Calles del mapa" });

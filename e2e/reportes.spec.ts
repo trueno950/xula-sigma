@@ -121,6 +121,14 @@ test("el administrador cambia el umbral y la bandeja y el mapa lo reflejan", asy
   ).toBeVisible();
 
   await page.goto(urlDe("motul", "/mapa-operativo"));
+  // La leyenda arranca plegada: se espera a que el cliente la pliegue y se
+  // abre con un clic, como lo haria la operadora.
+  const leyenda = page.getByRole("region", { name: "Leyenda del mapa" });
+  await expect(leyenda.locator("details").first()).toHaveJSProperty(
+    "open",
+    false,
+  );
+  await leyenda.locator("summary").first().click();
   const conteoDeAtrasados = page.getByRole("list", {
     name: "Conteo de atrasados",
   });

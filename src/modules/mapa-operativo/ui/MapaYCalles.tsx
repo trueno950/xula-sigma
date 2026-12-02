@@ -8,7 +8,6 @@ import type { CajaDeMapa, MarcadorDeMapa, PanelDeCalles } from "../domain";
 import type { FondoDeMapa } from "./fondosDelMapa";
 import { ListaDeMarcadores } from "./ListaDeMarcadores";
 import { MapaVisual } from "./MapaVisual";
-import { callesConHechos } from "./resumenDelMapa";
 import { SelectorDeFondo } from "./SelectorDeFondo";
 
 const ID_DEL_LISTADO = "listado-del-mapa";
@@ -65,24 +64,23 @@ export function MapaYCalles({
         data-imprimible
         className="relative flex [&:fullscreen]:rounded-none [&:fullscreen]:border-0 min-h-[60dvh] flex-col overflow-hidden rounded-lg border border-caliza-divisor bg-caliza-lienzo shadow-reposo lg:min-h-[max(560px,calc(100dvh-16rem))]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-caliza-divisor px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-caliza-divisor px-3 py-2">
+          <span data-no-imprimir className="contents">
+            <SelectorDeFondo fondo={fondo} onCambio={setFondo} />
+          </span>
           <span className="text-[13px] font-medium text-caliza-apagada">
             Ubicación aproximada de la calle
           </span>
-          <div className="ml-auto flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[14px] tabular-nums text-caliza-apagada">
-              {callesConHechos(marcadores.length)}
-            </span>
-            <span data-no-imprimir className="contents">
-              <SelectorDeFondo fondo={fondo} onCambio={setFondo} />
-            </span>
+          {/* El boton solo existe desde 1024px, donde el listado va al lado.
+              Va envuelto: `hidden` en el propio boton perdia contra el
+              `inline-flex` de `clasesDeBoton` y aparecia en el telefono. */}
+          <div data-no-imprimir className="ml-auto hidden lg:block">
             <button
               type="button"
               aria-expanded={listadoAbierto}
               aria-controls={ID_DEL_LISTADO}
-              data-no-imprimir
               onClick={() => setListadoAbierto((abierto) => !abierto)}
-              className={`${clasesDeBoton("fantasma")} hidden h-9 px-3 text-[13px] lg:inline-flex`}
+              className={`${clasesDeBoton("fantasma")} h-9 px-3 text-[13px]`}
             >
               <IconoDelListado size={16} aria-hidden="true" />
               {listadoAbierto ? "Ocultar listado" : "Mostrar listado"}
