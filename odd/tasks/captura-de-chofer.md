@@ -50,8 +50,8 @@ Playwright. Scope de commits: `operacion`.
 |---|---|---|---|---|
 | T1 | S3 | inline | hecho | ver L3 |
 | T2 | S2, S3, S6 | inline | hecho | ver L4 |
-| T3 | S4, S6 | inline | hecho | ver L5 |
-| T4 | S5, S6 | inline | en curso | ver L6 |
+| T3 | S4, S6 | inline | hecho | ef45b7f |
+| T4 | S5, S6 | inline | hecho | 2fed3c6, d9b5240 |
 
 - T1: `shared/almacen` con la conexión a R2 que comparte el escudo y un
   almacén de archivos privados (guardar y leer por clave, con tipo de
