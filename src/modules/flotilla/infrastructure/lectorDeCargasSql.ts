@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { LectorDeCargas } from "../application/puertosDeCombustible";
 import { cargasDeCombustible, vehiculos } from "./esquema";
+import { fotosDeLaFila } from "./fotosDeLaFila";
 
 /** El dia civil de la carga: el servidor corre en UTC. */
 const diaDeCarga = sql<string>`to_char(${cargasDeCombustible.cargadaEn} AT TIME ZONE 'America/Merida', 'YYYY-MM-DD')`;
@@ -18,6 +19,7 @@ export const lectorDeCargasSql: LectorDeCargas = {
           folio: cargasDeCombustible.folio,
           cargadaEn: cargasDeCombustible.cargadaEn,
           diaDeCarga,
+          fotos: fotosDeLaFila("carga_id", cargasDeCombustible.id),
         })
         .from(cargasDeCombustible)
         .innerJoin(vehiculos, eq(vehiculos.id, cargasDeCombustible.vehiculoId))

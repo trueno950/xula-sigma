@@ -5,6 +5,7 @@ import { bitacoraDeViajes } from "../../composicion";
 import { comoViajeId } from "../../domain";
 import { ejecutar, volverConError } from "./borde";
 import { km } from "./campos";
+import { fotoDe } from "./fotos";
 
 const esquema = z.object({
   viajeId: z.uuid(),
@@ -27,6 +28,7 @@ export async function registrarRegresoAction(
     );
   }
   const viajeId = comoViajeId(analisis.data.viajeId);
+  const fotoDelOdometro = await fotoDe(formData, "fotoDelOdometro");
 
   await ejecutar({
     ruta: "/flotilla",
@@ -34,7 +36,7 @@ export async function registrarRegresoAction(
     rutaDeError: `/flotilla/viajes/${viajeId}/regreso`,
     trabajo: (contexto) =>
       bitacoraDeViajes.regreso(
-        { viajeId, kmLlegada: analisis.data.kmLlegada },
+        { viajeId, kmLlegada: analisis.data.kmLlegada, fotoDelOdometro },
         contexto,
       ),
   });

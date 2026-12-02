@@ -1,6 +1,7 @@
 import type { TransaccionTenant } from "@/shared/tenancy/withTenant";
 import type { ChoferId, MotivoDeViaje, VehiculoId, ViajeId } from "../domain";
 import type { VehiculoGuardado } from "./puertos";
+import type { FotoDeCaptura } from "./puertosDeFotos";
 
 /** Un viaje como lo lee una persona: la unidad y el chofer por su nombre. */
 export type ViajeLeido = {
@@ -15,6 +16,8 @@ export type ViajeLeido = {
   kmSalida: number;
   regresaEn: Date | null;
   kmLlegada: number | null;
+  /** La de salida y la de regreso, las que haya. */
+  fotos: readonly FotoDeCaptura[];
 };
 
 export const ESTADOS_DE_VIAJE = ["abiertos", "cerrados"] as const;

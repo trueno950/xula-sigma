@@ -30,6 +30,9 @@ const ENTORNO = {
     process.env.BETTER_AUTH_SECRET ?? "secreto-de-prueba-no-usar-en-produccion",
   PIMIENTA_INTENTOS:
     process.env.PIMIENTA_INTENTOS ?? "pimienta-de-prueba-no-usar-en-produccion",
+  // Sin credenciales de R2 en CI: las fotos de flotilla van a la memoria del
+  // servidor (`shared/almacen/almacenDeArchivos.ts`).
+  XULA_ALMACEN_EN_MEMORIA: "1",
 };
 
 Object.assign(process.env, ENTORNO);

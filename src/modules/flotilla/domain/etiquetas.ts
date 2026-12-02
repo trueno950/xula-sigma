@@ -1,4 +1,5 @@
 import type { MotivoDeViaje, TipoDeVehiculo } from "./catalogos";
+import type { MomentoDeFoto } from "./fotos";
 
 export const ETIQUETA_DE_TIPO_DE_VEHICULO: Record<TipoDeVehiculo, string> = {
   AUTOMOVIL: "Automóvil",
@@ -19,4 +20,11 @@ export const ETIQUETA_DE_MOTIVO_DE_VIAJE: Record<MotivoDeViaje, string> = {
   SEGURIDAD_PUBLICA: "Seguridad pública",
   MANTENIMIENTO_DE_UNIDAD: "Mantenimiento de la unidad",
   OTRO: "Otro",
+};
+
+export const ETIQUETA_DE_MOMENTO_DE_FOTO: Record<MomentoDeFoto, string> = {
+  SALIDA: "Salida",
+  REGRESO: "Regreso",
+  ODOMETRO_DE_CARGA: "Odómetro",
+  TICKET_DE_CARGA: "Ticket",
 };

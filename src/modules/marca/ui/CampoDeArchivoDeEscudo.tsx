@@ -32,7 +32,7 @@ type Props = {
  * Action**: el `<form action>` sigue siendo el del servidor y el envio sin
  * JavaScript es el POST nativo de siempre (S6). Lo que agrega es el unico
  * rechazo que el servidor no puede dar: un archivo que el transporte de Next
- * ni siquiera admite —corta en 2 MB— nunca llega a la accion, y antes eso
+ * ni siquiera admite —corta en 10 MB— nunca llega a la accion, y antes eso
  * terminaba en una pagina de error del framework. Con esto el archivo se
  * descarta en el navegador, con la oracion del catalogo, y el campo queda
  * vacio para que no se reenvie (S9).

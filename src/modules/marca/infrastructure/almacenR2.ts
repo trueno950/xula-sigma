@@ -2,14 +2,18 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
-  S3Client,
 } from "@aws-sdk/client-s3";
+import {
+  clienteR2 as clienteDe,
+  configuracionR2 as configuracion,
+} from "@/shared/almacen/clienteR2";
 import type { AlmacenDeAssets, LectorDeAssets } from "../application/puertos";
 import { claveTenantDesdeUrl } from "../domain/claveDesdeUrl";
 
 /**
- * Adaptador contra R2. Es el unico archivo del repo que importa
- * `@aws-sdk/client-s3` — lo confina la regla
+ * Adaptador contra R2 del escudo. Comparte la conexion con los archivos
+ * privados (`shared/almacen/clienteR2.ts`); `@aws-sdk/client-s3` solo se
+ * importa desde aca y desde `shared/almacen`, lo confina la regla
  * `s3-solo-desde-el-almacen-de-assets` de `.dependency-cruiser.cjs`.
  *
  * Las `R2_*` se leen y se validan de forma perezosa, dentro de la primera
@@ -20,57 +24,6 @@ import { claveTenantDesdeUrl } from "../domain/claveDesdeUrl";
  * pantalla — sin ellas la aplicacion arranca igual, y solo el primer
  * intento de subida falla.
  */
-
-type ConfiguracionR2 = {
-  endpoint: string;
-  bucket: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-  urlPublica: string;
-};
-
-let clienteCache: S3Client | undefined;
-let configuracionCache: ConfiguracionR2 | undefined;
-
-function configuracion(): ConfiguracionR2 {
-  if (configuracionCache) return configuracionCache;
-
-  const endpoint = process.env.R2_ENDPOINT;
-  const bucket = process.env.R2_BUCKET;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-  const urlPublica = process.env.R2_PUBLIC_URL;
-
-  if (!endpoint || !bucket || !accessKeyId || !secretAccessKey || !urlPublica) {
-    throw new Error(
-      "Falta configuracion de R2 (R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, " +
-        "R2_SECRET_ACCESS_KEY o R2_PUBLIC_URL). Ver .env.example.",
-    );
-  }
-
-  configuracionCache = {
-    endpoint,
-    bucket,
-    accessKeyId,
-    secretAccessKey,
-    urlPublica,
-  };
-
-  return configuracionCache;
-}
-
-function clienteDe(config: ConfiguracionR2): S3Client {
-  clienteCache ??= new S3Client({
-    region: "auto",
-    endpoint: config.endpoint,
-    credentials: {
-      accessKeyId: config.accessKeyId,
-      secretAccessKey: config.secretAccessKey,
-    },
-  });
-
-  return clienteCache;
-}
 
 /**
  * El PUT y el DELETE efectivos contra R2, y que `R2_PUBLIC_URL/{clave}`

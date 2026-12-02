@@ -5,6 +5,7 @@ import type {
 } from "../application/puertosDeLectura";
 import { columnasDeVehiculo } from "./columnasDeVehiculo";
 import { choferes, vehiculos, viajes } from "./esquema";
+import { fotosDeLaFila } from "./fotosDeLaFila";
 
 const columnas = {
   id: viajes.id,
@@ -18,6 +19,7 @@ const columnas = {
   kmSalida: viajes.kmSalida,
   regresaEn: viajes.regresaEn,
   kmLlegada: viajes.kmLlegada,
+  fotos: fotosDeLaFila("viaje_id", viajes.id),
 };
 
 /** El dia civil de la salida: el servidor corre en UTC. */

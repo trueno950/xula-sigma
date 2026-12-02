@@ -108,8 +108,10 @@ module.exports = {
       severity: "error",
       comment:
         "Espejo de auth-solo-desde-shared-auth. @aws-sdk/client-s3 firma con " +
-        "SigV4 y solo el adaptador de R2 lo toca.",
-      from: { pathNot: "^src/modules/marca/infrastructure/" },
+        "SigV4 y solo los adaptadores de R2 lo tocan.",
+      from: {
+        pathNot: "^src/(modules/marca/infrastructure|shared/almacen)/",
+      },
       // Se compara contra `resolved`, que con pnpm es
       // node_modules/.pnpm/@aws-sdk+client-s3@X/node_modules/@aws-sdk/client-s3/…
       // Un patron anclado al nombre del paquete no matchea nunca — la

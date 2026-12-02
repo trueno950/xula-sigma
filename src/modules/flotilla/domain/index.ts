@@ -23,16 +23,27 @@ export {
   ViajeCerradoError,
 } from "./errores";
 export {
+  ETIQUETA_DE_MOMENTO_DE_FOTO,
   ETIQUETA_DE_MOTIVO_DE_VIAJE,
   ETIQUETA_DE_TIPO_DE_VEHICULO,
 } from "./etiquetas";
+export {
+  FotoInvalidaError,
+  FotoNoGuardadaError,
+  MOMENTOS_DE_FOTO,
+  MOMENTOS_DE_VIAJE,
+  type MomentoDeFoto,
+  type MotivoDeFotoInvalida,
+} from "./fotos";
 export {
   type CargaId,
   type ChoferId,
   comoCargaId,
   comoChoferId,
+  comoFotoId,
   comoVehiculoId,
   comoViajeId,
+  type FotoId,
   type VehiculoId,
   type ViajeId,
 } from "./identificadores";

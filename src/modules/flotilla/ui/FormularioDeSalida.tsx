@@ -6,6 +6,7 @@ import {
   MOTIVOS_DE_VIAJE,
 } from "../domain";
 import { registrarSalidaAction } from "./actions/registrarSalidaAction";
+import { CampoDeFoto } from "./CampoDeFoto";
 import { kilometros } from "./formatos";
 
 type Props = {
@@ -72,6 +73,12 @@ export function FormularioDeSalida({ vehiculos, choferes }: Props) {
         etiqueta="Destino"
         ayuda="Lugar o comisaría, por ejemplo Mérida o Kini. Sin nombres de personas ni motivos de salud."
         maxLength={LIMITES.destino.max}
+      />
+      <CampoDeFoto
+        id="fotoDelOdometro"
+        name="fotoDelOdometro"
+        etiqueta="Foto del odómetro"
+        ayuda={"Opcional. Que se lea el kilometraje del tablero."}
       />
       <div>
         <Boton type="submit">Registrar salida</Boton>

@@ -37,7 +37,7 @@ type Props = {
  *
  * El campo es la unica hoja cliente (`CampoDeArchivoDeEscudo`), y no envuelve
  * la accion: agrega el rechazo por peso que el servidor no puede dar porque
- * el archivo ni llega —el transporte corta en 2 MB—.
+ * el archivo ni llega —el transporte corta en 10 MB—.
  */
 export function FormularioDeEscudo({ error }: Props) {
   return (

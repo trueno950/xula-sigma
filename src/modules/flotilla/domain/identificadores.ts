@@ -4,6 +4,7 @@ export type VehiculoId = string & { readonly [marca]: "VehiculoId" };
 export type ChoferId = string & { readonly [marca]: "ChoferId" };
 export type ViajeId = string & { readonly [marca]: "ViajeId" };
 export type CargaId = string & { readonly [marca]: "CargaId" };
+export type FotoId = string & { readonly [marca]: "FotoId" };
 
 const PATRON_UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -21,3 +22,4 @@ export const comoVehiculoId = comoId<VehiculoId>("VehiculoId");
 export const comoChoferId = comoId<ChoferId>("ChoferId");
 export const comoViajeId = comoId<ViajeId>("ViajeId");
 export const comoCargaId = comoId<CargaId>("CargaId");
+export const comoFotoId = comoId<FotoId>("FotoId");

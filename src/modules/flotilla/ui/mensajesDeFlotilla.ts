@@ -3,6 +3,8 @@ import { datosSegurosDeError } from "@/shared/lib/registroDeError";
 import {
   ChoferDeBajaError,
   FolioDeCargaDuplicadoError,
+  FotoInvalidaError,
+  FotoNoGuardadaError,
   KmDeCargaMenorError,
   KmDeLlegadaMenorError,
   KmDeSalidaMenorError,
@@ -36,6 +38,10 @@ const ERRORES = {
     "El kilometraje de la carga es menor que el último registrado del vehículo.",
   "folio-duplicado":
     "Ese folio ya está registrado en otra carga de la unidad. Revise el vale o el ticket.",
+  "foto-muy-pesada": "La foto pesa más de 8 MB. Tómela de nuevo o elija otra.",
+  "foto-no-es-imagen": "La foto tiene que ser JPG o PNG.",
+  "foto-no-guardada":
+    "No se pudo guardar la foto y no se registró nada. Intente de nuevo.",
   "anular-sin-confirmar":
     "Para anular la carga, marque la casilla de confirmación.",
   generico: "No se pudo guardar. Intente de nuevo.",
@@ -73,9 +79,15 @@ const CODIGO_POR_ERROR: readonly [
   [ViajeCerradoError, "viaje-cerrado"],
   [KmDeCargaMenorError, "km-de-carga-menor"],
   [FolioDeCargaDuplicadoError, "folio-duplicado"],
+  [FotoNoGuardadaError, "foto-no-guardada"],
 ];
 
 export function codigoDeError(error: unknown): CodigoDeError {
+  if (error instanceof FotoInvalidaError) {
+    return error.motivo === "DEMASIADO_GRANDE"
+      ? "foto-muy-pesada"
+      : "foto-no-es-imagen";
+  }
   const conocido = CODIGO_POR_ERROR.find(([clase]) => error instanceof clase);
   if (conocido) return conocido[1];
 

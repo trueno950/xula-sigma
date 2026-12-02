@@ -11,6 +11,7 @@ import {
   validarCarga,
 } from "../domain";
 import { escribir } from "./escritura";
+import { revisarFotos } from "./fotos";
 import type {
   CargaGuardada,
   CargaListada,
@@ -19,6 +20,13 @@ import type {
   LectorDeCargas,
   RepositorioDeCargas,
 } from "./puertosDeCombustible";
+import type { GuardadoDeFotos } from "./puertosDeFotos";
+
+/** Las dos fotos de una carga, opcionales en la captura del palacio. */
+type FotosDeCarga = {
+  fotoDelOdometro?: Uint8Array | undefined;
+  fotoDelTicket?: Uint8Array | undefined;
+};
 
 /** Cuantas cargas pinta el listado; las demas se alcanzan con los filtros. */
 export const LIMITE_DE_CARGAS = 200;
@@ -69,13 +77,22 @@ function promedioDeRendimiento(cargas: readonly CargaListada[]) {
 export function crearControlDeCombustible({
   repositorio,
   lector,
+  guardarFotos,
 }: {
   repositorio: RepositorioDeCargas;
   lector: LectorDeCargas;
+  guardarFotos: GuardadoDeFotos;
 }) {
   return {
-    registrar: (datos: DatosDeCarga, contexto: ContextoActual) =>
-      escribir(contexto, {
+    registrar: async (
+      { fotoDelOdometro, fotoDelTicket, ...datos }: DatosDeCarga & FotosDeCarga,
+      contexto: ContextoActual,
+    ) => {
+      const fotos = revisarFotos({
+        ODOMETRO_DE_CARGA: fotoDelOdometro,
+        TICKET_DE_CARGA: fotoDelTicket,
+      });
+      return escribir(contexto, {
         permiso: puedeEscribir,
         accion: "CARGA_DE_COMBUSTIBLE",
         entidad: "cargas_de_combustible",
@@ -87,13 +104,20 @@ export function crearControlDeCombustible({
           if (!unidad) throw new NoEncontradoError();
           if (unidad.deBaja) throw new VehiculoDeBajaError();
           validarCarga({ ultimoKm: unidad.ultimoKm, km: datos.km });
-          return repositorio.crear(tx, {
+          const cargaId = await repositorio.crear(tx, {
             ...datos,
             ayuntamientoId: contexto.ayuntamientoId,
             registradoPorUsuarioId: contexto.usuario.id,
           });
+          await guardarFotos(tx, {
+            ayuntamientoId: contexto.ayuntamientoId,
+            destino: { cargaId },
+            fotos,
+          });
+          return cargaId;
         },
-      }),
+      });
+    },
 
     /**
      * Una carga no se corrige: se anula y se captura otra. Asi queda la

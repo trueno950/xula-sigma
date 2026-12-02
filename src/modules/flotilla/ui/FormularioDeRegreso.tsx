@@ -3,6 +3,7 @@ import { Boton, Campo, FichaDeDatos, FilaDeFicha } from "@/shared/ui";
 import type { ViajeLeido } from "../application";
 import { ETIQUETA_DE_MOTIVO_DE_VIAJE } from "../domain";
 import { registrarRegresoAction } from "./actions/registrarRegresoAction";
+import { CampoDeFoto } from "./CampoDeFoto";
 import { kilometros } from "./formatos";
 
 /** El viaje que regresa, a la vista, y el unico dato que falta: los km. */
@@ -32,6 +33,12 @@ export function FormularioDeRegreso({ viaje }: { viaje: ViajeLeido }) {
           ayuda={`No puede ser menor que ${kilometros(viaje.kmSalida)}.`}
           inputMode="numeric"
           tipografia="dato"
+        />
+        <CampoDeFoto
+          id="fotoDelOdometro"
+          name="fotoDelOdometro"
+          etiqueta="Foto del odómetro"
+          ayuda={"Opcional. Que se lea el kilometraje del tablero."}
         />
         <div>
           <Boton type="submit">Registrar regreso</Boton>
