@@ -72,15 +72,24 @@ describe("LeyendaDelMapa", () => {
       /<details class="[^"]*"><summary[^>]*>Cómo leer un pin/,
     );
 
-    expect(texto).toContain("Número negro: su fila en el panel");
-    expect(texto).toContain("Número blanco: hechos en la calle");
-    expect(texto).toContain(
-      "Aro de colores: el avance de los hechos de la calle",
-    );
-    expect(texto).toContain("Marca de obra: hay reportes y obras");
-    expect(texto).toContain(
-      "Círculo negro: varias calles cercanas; haga clic para acercarse",
-    );
+    // Cada senal es el termino de su definicion: la que se ve en el mapa va
+    // en el <dt> y lo que significa, en su <dd>.
+    const pares = [
+      ...html.matchAll(/<dt[^>]*>([^<]*)<\/dt><dd[^>]*>([^<]*)<\/dd>/g),
+    ].map(([, senal, significado]) => [senal, significado]);
+    // Cada senal dice donde esta en el pin y para que sirve.
+    expect(pares.map(([senal]) => senal)).toEqual([
+      "Número negro, arriba a la derecha",
+      "Número blanco, abajo a la izquierda",
+      "Aro de colores",
+      "Casco, abajo a la derecha",
+      "Círculo oscuro con número",
+    ]);
+    expect(pares[0]?.[1]).toContain("número de la calle en el listado");
+    expect(pares[1]?.[1]).toContain("Cuántos reportes y obras");
+    expect(pares[2]?.[1]).toContain("«Por estado»");
+    expect(pares[4]?.[1]).toContain("Haga clic para acercarse");
+    expect(texto).toContain("Cómo leer un pin");
   });
 
   it("no dibuja una leyenda vacia", () => {

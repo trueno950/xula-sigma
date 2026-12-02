@@ -18,8 +18,10 @@ const opcionesDeCatalogo = (valores: readonly string[]) =>
 const combinar = (...listas: readonly (readonly string[])[]) =>
   Array.from(new Set(listas.flat()));
 
+// Territorio va mas ancho: «Todo el municipio» y los nombres de comisaria
+// son los textos mas largos de la barra y se cortaban a 1366px.
 const CAMPOS =
-  "grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto_auto] lg:items-end";
+  "grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))_auto_auto] lg:items-end";
 
 type Props = FiltrosDeMapa & {
   territorios: readonly TerritorioDeMapa[];

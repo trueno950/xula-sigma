@@ -28,11 +28,23 @@ const GRUPO = "flex flex-col gap-1";
  * la burbuja (`htmlDeBurbuja.ts`) se confunde con un pin.
  */
 const LECTURA_DEL_PIN = [
-  "Número negro: su fila en el panel.",
-  "Número blanco: hechos en la calle.",
-  "Aro de colores: el avance de los hechos de la calle.",
-  "Marca de obra: hay reportes y obras en la misma calle.",
-  "Círculo negro: varias calles cercanas; haga clic para acercarse.",
+  [
+    "Número negro, arriba a la derecha",
+    "El número de la calle en el listado. Búsquelo ahí para ver sus reportes y obras.",
+  ],
+  [
+    "Número blanco, abajo a la izquierda",
+    "Cuántos reportes y obras hay en esa calle. Solo aparece si hay más de uno.",
+  ],
+  [
+    "Aro de colores",
+    "Se reparte con los colores de «Por estado»: cuanto más espacio ocupa un color, más hechos van en ese estado.",
+  ],
+  ["Casco, abajo a la derecha", "En la calle hay reportes y también obras."],
+  [
+    "Círculo oscuro con número",
+    "Junta varias calles cercanas; el número es el total de hechos. Haga clic para acercarse y verlas por separado.",
+  ],
 ] as const;
 
 /**
@@ -164,13 +176,19 @@ export function LeyendaDelMapa({ leyenda }: { leyenda: Leyenda }) {
             >
               Cómo leer un pin
             </summary>
-            <ul aria-label="Cómo leer un pin" className={GRUPO}>
-              {LECTURA_DEL_PIN.map((renglon) => (
-                <li key={renglon} className="text-[13px] text-caliza-apagada">
-                  {renglon}
-                </li>
+            {/* La senal en tinta y fuerte, su significado apagado debajo: se
+                busca por lo que se ve en el pin y se lee lo que quiere decir. */}
+            <dl
+              aria-label="Cómo leer un pin"
+              className="flex flex-col gap-2.5 pb-1 text-[13px] leading-snug"
+            >
+              {LECTURA_DEL_PIN.map(([senal, significado]) => (
+                <div key={senal} className="flex flex-col gap-0.5">
+                  <dt className="font-semibold text-caliza-tinta">{senal}</dt>
+                  <dd className="text-caliza-apagada">{significado}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           </details>
         </div>
       </PliegueDeLeyenda>
