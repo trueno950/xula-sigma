@@ -34,6 +34,23 @@ export function crearGestionDeChoferes(repositorio: RepositorioDeChoferes) {
         },
       }),
 
+    corregir: (id: ChoferId, datos: DatosDeChofer, contexto: ContextoActual) =>
+      escribir(contexto, {
+        permiso: puedeAdministrarFlotilla,
+        accion: "CORRECCION_DE_CHOFER",
+        entidad: "choferes",
+        trabajo: async (tx) => {
+          if (!(await repositorio.corregir(tx, id, datos))) {
+            throw new NoEncontradoError();
+          }
+          return id;
+        },
+      }),
+
+    /** Sin guarda de rol, como el listado. */
+    porId: (id: ChoferId, contexto: ContextoActual) =>
+      withTenant(contexto.ayuntamientoId, (tx) => repositorio.porId(tx, id)),
+
     listar: (contexto: ContextoActual) =>
       withTenant(contexto.ayuntamientoId, (tx) => repositorio.listar(tx)),
   };

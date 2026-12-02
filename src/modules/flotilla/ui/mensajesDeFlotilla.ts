@@ -37,6 +37,8 @@ const CONFIRMACIONES = {
   "vehiculo-registrado": "Vehículo registrado.",
   "vehiculo-dado-de-baja": "Vehículo dado de baja.",
   "chofer-registrado": "Chofer registrado.",
+  "vehiculo-corregido": "Datos del vehículo corregidos.",
+  "chofer-corregido": "Datos del chofer corregidos.",
   "chofer-dado-de-baja": "Chofer dado de baja.",
   "salida-registrada": "Salida registrada.",
   "regreso-registrado": "Regreso registrado.",

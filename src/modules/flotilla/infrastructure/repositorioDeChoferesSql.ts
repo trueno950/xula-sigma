@@ -2,6 +2,13 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { RepositorioDeChoferes } from "../application/puertos";
 import { choferes } from "./esquema";
 
+const columnas = {
+  id: choferes.id,
+  nombre: choferes.nombre,
+  licenciaVence: choferes.licenciaVence,
+  bajaEn: choferes.bajaEn,
+};
+
 export const repositorioDeChoferesSql: RepositorioDeChoferes = {
   async crear(tx, datos) {
     const [fila] = await tx
@@ -21,14 +28,26 @@ export const repositorioDeChoferesSql: RepositorioDeChoferes = {
     return filas.length > 0;
   },
 
+  async corregir(tx, id, datos) {
+    const filas = await tx
+      .update(choferes)
+      .set(datos)
+      .where(and(eq(choferes.id, id), isNull(choferes.bajaEn)))
+      .returning({ id: choferes.id });
+    return filas.length > 0;
+  },
+
+  async porId(tx, id) {
+    const [fila] = await tx
+      .select(columnas)
+      .from(choferes)
+      .where(eq(choferes.id, id));
+    return fila ?? null;
+  },
+
   listar(tx) {
     return tx
-      .select({
-        id: choferes.id,
-        nombre: choferes.nombre,
-        licenciaVence: choferes.licenciaVence,
-        bajaEn: choferes.bajaEn,
-      })
+      .select(columnas)
       .from(choferes)
       .orderBy(sql`${choferes.bajaEn} IS NOT NULL`, asc(choferes.nombre));
   },

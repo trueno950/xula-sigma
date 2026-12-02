@@ -7,6 +7,7 @@ export { crearGestionDeChoferes } from "./gestionDeChoferes";
 export { crearGestionDeVehiculos } from "./gestionDeVehiculos";
 export type {
   ChoferGuardado,
+  CorreccionDeVehiculo,
   DatosDeChofer,
   DatosDeSalida,
   DatosDeVehiculo,

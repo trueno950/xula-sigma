@@ -2,18 +2,32 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import {
+  AvisosDeFlotilla,
   comoVehiculoId,
   consultasDeViajes,
   FichaDeVehiculo,
 } from "@/modules/flotilla";
 import { contextoActual } from "@/shared/auth";
-import { Migaja, PaginaDePanel, PantallaDeMensaje } from "@/shared/ui";
+import { puedeAdministrarFlotilla } from "@/shared/auth/roles";
+import {
+  EnlaceDeAccion,
+  Migaja,
+  PaginaDePanel,
+  PantallaDeMensaje,
+} from "@/shared/ui";
+import { avisosDe } from "../../avisos";
 
 export const metadata: Metadata = { title: "Vehículo" };
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, unknown>>;
+};
 
-export default async function PaginaDeVehiculo({ params }: Props) {
+export default async function PaginaDeVehiculo({
+  params,
+  searchParams,
+}: Props) {
   const contexto = await contextoActual();
   if (!contexto) {
     return <PantallaDeMensaje mensaje="No se pudo determinar su sesión." />;
@@ -27,11 +41,23 @@ export default async function PaginaDeVehiculo({ params }: Props) {
     contexto,
   );
   if (!ficha) notFound();
+  const corrige =
+    puedeAdministrarFlotilla(contexto.usuario.rol) && !ficha.vehiculo.bajaEn;
+  const avisos = avisosDe(await searchParams);
 
   return (
     <PaginaDePanel
       titulo={ficha.vehiculo.numeroEconomico}
       ancho="detalle"
+      accion={
+        corrige ? (
+          <EnlaceDeAccion
+            href={`/flotilla/vehiculos/${ficha.vehiculo.id}/corregir`}
+          >
+            Corregir datos
+          </EnlaceDeAccion>
+        ) : undefined
+      }
       migaja={
         <Migaja
           etiqueta="Ruta"
@@ -43,6 +69,7 @@ export default async function PaginaDeVehiculo({ params }: Props) {
         />
       }
     >
+      <AvisosDeFlotilla {...avisos} />
       <FichaDeVehiculo ficha={ficha} />
     </PaginaDePanel>
   );

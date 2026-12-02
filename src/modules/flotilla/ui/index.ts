@@ -1,6 +1,8 @@
 export { AvisosDeFlotilla } from "./AvisosDeFlotilla";
 export { altaDeChoferAction } from "./actions/altaDeChoferAction";
 export { altaDeVehiculoAction } from "./actions/altaDeVehiculoAction";
+export { corregirChoferAction } from "./actions/corregirChoferAction";
+export { corregirVehiculoAction } from "./actions/corregirVehiculoAction";
 export { darDeBajaChoferAction } from "./actions/darDeBajaChoferAction";
 export { darDeBajaVehiculoAction } from "./actions/darDeBajaVehiculoAction";
 export { registrarRegresoAction } from "./actions/registrarRegresoAction";
@@ -10,6 +12,8 @@ export { FichaDeVehiculo } from "./FichaDeVehiculo";
 export { FiltrosDeViajes } from "./FiltrosDeViajes";
 export { FormularioDeAltaDeChofer } from "./FormularioDeAltaDeChofer";
 export { FormularioDeAltaDeVehiculo } from "./FormularioDeAltaDeVehiculo";
+export { FormularioDeCorreccionDeChofer } from "./FormularioDeCorreccionDeChofer";
+export { FormularioDeCorreccionDeVehiculo } from "./FormularioDeCorreccionDeVehiculo";
 export { FormularioDeRegreso } from "./FormularioDeRegreso";
 export { FormularioDeSalida } from "./FormularioDeSalida";
 export { kilometros } from "./formatos";
