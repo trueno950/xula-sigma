@@ -41,10 +41,10 @@ con su kilometraje, como base del control de combustible posterior. Rama
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| T1 | S3-S6, S8 | inline | hecho | ver L3 |
-| T2 | S2-S4, S8 | inline | hecho | ver L3 |
-| T3 | S5, S6, S8 | inline | hecho | ver L4 |
-| T4 | S7, S8 | inline | pendiente | |
+| T1 | S3-S6, S8 | inline | hecho | 3224411 |
+| T2 | S2-S4, S8 | inline | hecho | 3224411 |
+| T3 | S5, S6, S8 | inline | hecho | c2ff484 |
+| T4 | S7, S8 | inline | hecho | ver L5 |
 
 - T1: módulo `flotilla` con sus cuatro capas, dominio (tipos, motivos, reglas
   del odómetro), migración 0029 con tres tablas y tests de aislamiento.
@@ -86,3 +86,10 @@ Ruta inline en las cuatro: dependen una de otra, no hay unidades paralelas.
   los roles: el mostrador captura los viajes. Se agregaron los títulos de las
   siete pantallas (faltaban desde T2: `titulos.test.ts` no corre en
   `pnpm check`). `pnpm test` 4863 en verde con la base; `pnpm check` limpio.
+- **L5** — T4: historial en `/flotilla` con filtros por GET (unidad, chofer,
+  en camino o con regreso, rango de días de salida en Mérida), hasta 200
+  viajes; ficha `/flotilla/vehiculos/[id]` con último km, km del mes y sus
+  10 últimos viajes. Supuesto: un viaje cuenta en el mes en que salió.
+  E2E `e2e/flotilla.spec.ts` 4/4 (uno sin JavaScript); `pnpm test` 4872 en
+  verde; `pnpm check` limpio. Pendiente fuera de esta entrega: la
+  corrección de vehículos y choferes de S3 y S4 (solo alta y baja).

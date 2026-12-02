@@ -1,5 +1,9 @@
-import { desc, eq, isNull } from "drizzle-orm";
-import type { LectorDeViajes } from "../application/puertosDeLectura";
+import { and, desc, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
+import type {
+  FiltrosDeViajes,
+  LectorDeViajes,
+} from "../application/puertosDeLectura";
+import { columnasDeVehiculo } from "./columnasDeVehiculo";
 import { choferes, vehiculos, viajes } from "./esquema";
 
 const columnas = {
@@ -15,6 +19,18 @@ const columnas = {
   regresaEn: viajes.regresaEn,
   kmLlegada: viajes.kmLlegada,
 };
+
+/** El dia civil de la salida: el servidor corre en UTC. */
+const diaDeSalida = sql`(${viajes.saleEn} AT TIME ZONE 'America/Merida')::date`;
+
+const condiciones = (filtros: FiltrosDeViajes): SQL[] => [
+  ...(filtros.vehiculoId ? [eq(viajes.vehiculoId, filtros.vehiculoId)] : []),
+  ...(filtros.choferId ? [eq(viajes.choferId, filtros.choferId)] : []),
+  ...(filtros.estado === "abiertos" ? [isNull(viajes.regresaEn)] : []),
+  ...(filtros.estado === "cerrados" ? [isNotNull(viajes.regresaEn)] : []),
+  ...(filtros.desde ? [sql`${diaDeSalida} >= ${filtros.desde}::date`] : []),
+  ...(filtros.hasta ? [sql`${diaDeSalida} <= ${filtros.hasta}::date`] : []),
+];
 
 const consulta = (tx: Parameters<LectorDeViajes["abiertos"]>[0]) =>
   tx
@@ -33,5 +49,39 @@ export const lectorDeViajesSql: LectorDeViajes = {
   async porId(tx, id) {
     const [fila] = await consulta(tx).where(eq(viajes.id, id));
     return fila ?? null;
+  },
+
+  listar(tx, { filtros, limite }) {
+    return consulta(tx)
+      .where(and(...condiciones(filtros)))
+      .orderBy(desc(viajes.saleEn))
+      .limit(limite);
+  },
+
+  async vehiculo(tx, id) {
+    const [fila] = await tx
+      .select(columnasDeVehiculo)
+      .from(vehiculos)
+      .where(eq(vehiculos.id, id));
+    return fila ?? null;
+  },
+
+  async kmDelMes(tx, id) {
+    // Un viaje cuenta en el mes en que salio, aunque regrese en el siguiente.
+    const [fila] = await tx
+      .select({
+        km: sql<number>`COALESCE(sum(${viajes.kmLlegada} - ${viajes.kmSalida}), 0)`.mapWith(
+          Number,
+        ),
+      })
+      .from(viajes)
+      .where(
+        and(
+          eq(viajes.vehiculoId, id),
+          isNotNull(viajes.regresaEn),
+          sql`date_trunc('month', ${diaDeSalida}) = date_trunc('month', (now() AT TIME ZONE 'America/Merida')::date)`,
+        ),
+      );
+    return fila?.km ?? 0;
   },
 };

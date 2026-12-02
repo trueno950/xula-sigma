@@ -1,7 +1,11 @@
-export type {
-  ChoferGuardado,
-  VehiculoGuardado,
-  ViajeLeido,
+export {
+  type ChoferGuardado,
+  ESTADOS_DE_VIAJE,
+  type FichaDeVehiculo as DatosDeFichaDeVehiculo,
+  type FiltrosDeViajes as DatosDeFiltrosDeViajes,
+  LIMITE_DE_HISTORIAL,
+  type VehiculoGuardado,
+  type ViajeLeido,
 } from "./application";
 export {
   bitacoraDeViajes,
@@ -9,5 +13,5 @@ export {
   gestionDeChoferes,
   gestionDeVehiculos,
 } from "./composicion";
-export { comoViajeId } from "./domain";
+export { comoChoferId, comoVehiculoId, comoViajeId } from "./domain";
 export * from "./ui";

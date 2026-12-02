@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { vehiculos } from "./esquema";
 
 /*
  * Lo que se calcula de un vehiculo a partir de sus viajes. Columnas
@@ -17,3 +18,16 @@ export const enViaje = sql<boolean>`EXISTS (
   SELECT 1 FROM viajes v
   WHERE v.vehiculo_id = "vehiculos"."id" AND v.regresa_en IS NULL
 )`.mapWith(Boolean);
+
+/** Un `VehiculoGuardado` tal como lo leen el listado y la ficha. */
+export const columnasDeVehiculo = {
+  id: vehiculos.id,
+  numeroEconomico: vehiculos.numeroEconomico,
+  placas: vehiculos.placas,
+  descripcion: vehiculos.descripcion,
+  tipo: vehiculos.tipo,
+  odometroInicial: vehiculos.odometroInicial,
+  bajaEn: vehiculos.bajaEn,
+  ultimoKm,
+  enViaje,
+};

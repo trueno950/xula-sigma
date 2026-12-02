@@ -13,7 +13,7 @@ const COLUMNAS = [
   { clave: "unidad", etiqueta: "Unidad", ancho: "minmax(0,1.4fr)" },
   { clave: "chofer", etiqueta: "Chofer", ancho: "minmax(0,1.2fr)" },
   { clave: "destino", etiqueta: "Destino", ancho: "minmax(0,1.2fr)" },
-  { clave: "salio", etiqueta: "Salió", ancho: "minmax(0,1fr)" },
+  { clave: "salio", etiqueta: "Salió", ancho: "minmax(10.5rem,1fr)" },
   { clave: "km", etiqueta: "Km al salir", ancho: "minmax(6rem,0.7fr)" },
 ] as const;
 

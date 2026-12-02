@@ -34,7 +34,11 @@ export function ListadoDeVehiculos({
       {vehiculos.map((vehiculo) => {
         const estado = estadoDe(vehiculo);
         return (
-          <FilaDeTabla key={vehiculo.id}>
+          <FilaDeTabla
+            key={vehiculo.id}
+            href={`/flotilla/vehiculos/${vehiculo.id}`}
+            etiquetaAccesible={`Ver la ficha de ${vehiculo.numeroEconomico}, ${vehiculo.descripcion}`}
+          >
             <CeldaPrincipal>{vehiculo.numeroEconomico}</CeldaPrincipal>
             <CeldaDeApoyo>{`${vehiculo.descripcion} · ${vehiculo.placas}`}</CeldaDeApoyo>
             <CeldaDeApoyo>

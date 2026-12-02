@@ -1,7 +1,7 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { RepositorioDeVehiculos } from "../application/puertos";
 import { NumeroEconomicoDuplicadoError } from "../domain";
-import { enViaje, ultimoKm } from "./columnasDeVehiculo";
+import { columnasDeVehiculo, enViaje } from "./columnasDeVehiculo";
 import { vehiculos } from "./esquema";
 import { violaRestriccionUnica } from "./violacionDeRestriccion";
 
@@ -42,17 +42,7 @@ export const repositorioDeVehiculosSql: RepositorioDeVehiculos = {
 
   listar(tx) {
     return tx
-      .select({
-        id: vehiculos.id,
-        numeroEconomico: vehiculos.numeroEconomico,
-        placas: vehiculos.placas,
-        descripcion: vehiculos.descripcion,
-        tipo: vehiculos.tipo,
-        odometroInicial: vehiculos.odometroInicial,
-        bajaEn: vehiculos.bajaEn,
-        ultimoKm,
-        enViaje,
-      })
+      .select(columnasDeVehiculo)
       .from(vehiculos)
       .orderBy(
         sql`${vehiculos.bajaEn} IS NOT NULL`,

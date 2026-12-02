@@ -1,5 +1,8 @@
 export { crearBitacoraDeViajes } from "./bitacoraDeViajes";
-export { crearConsultasDeViajes } from "./consultasDeViajes";
+export {
+  crearConsultasDeViajes,
+  LIMITE_DE_HISTORIAL,
+} from "./consultasDeViajes";
 export { crearGestionDeChoferes } from "./gestionDeChoferes";
 export { crearGestionDeVehiculos } from "./gestionDeVehiculos";
 export type {
@@ -15,4 +18,11 @@ export type {
   VehiculoGuardado,
   ViajeParaRegreso,
 } from "./puertos";
-export type { LectorDeViajes, ViajeLeido } from "./puertosDeLectura";
+export {
+  ESTADOS_DE_VIAJE,
+  type EstadoDeViaje,
+  type FichaDeVehiculo,
+  type FiltrosDeViajes,
+  type LectorDeViajes,
+  type ViajeLeido,
+} from "./puertosDeLectura";
